@@ -706,3 +706,13 @@
 }
 .settings-nav-danger { color: #dc2626 !important; }
 .settings-nav-danger.active { background: #fef2f2 !important; color: #dc2626 !important; }
+
+/* Therapy questionnaire answers */
+.settings-q-section { border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; margin-top: 12px; overflow: hidden; }
+.settings-q-section > summary { display: flex; align-items: center; gap: 8px; padding: 14px 16px; cursor: pointer; font-weight: 700; color: #0f172a; list-style: none; }
+.settings-q-section > summary::-webkit-details-marker { display: none; }
+.settings-q-section > summary > span:first-child { flex: 1; }
+.settings-q-count { font-size: 12px; color: #64748b; background: #f1f5f9; border-radius: 10px; padding: 2px 8px; }
+.settings-q-row { padding: 10px 16px; border-top: 1px solid #f1f5f9; }
+.settings-q-label { font-size: 13px; color: #64748b; }
+.settings-q-value { font-size: 15px; color: #0f172a; font-weight: 600; margin-top: 3px; }

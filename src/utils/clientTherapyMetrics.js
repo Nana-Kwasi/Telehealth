@@ -350,6 +350,9 @@ export const QUESTIONNAIRE_FIELD_LABELS = {
 };
 
 const QUESTIONNAIRE_SKIP = new Set([
+  'individualConsent',
+  'consentComplete',
+  'addingService',
   'id',
   'authUid',
   'therapistId',
@@ -425,7 +428,7 @@ export function getQuestionnaireOverviewRows(client) {
   return rows;
 }
 
-export function getQuestionnaireGroupedSections(client) {
+export function getQuestionnaireGroupedSections(client, { questionnaireOnly = false } = {}) {
   if (!client) return [];
 
   const seen = new Set();
@@ -503,7 +506,8 @@ export function getQuestionnaireGroupedSections(client) {
     seen.add(key);
   });
 
-  Object.entries(client).forEach(([key, val]) => {
+  // Client-facing views list questionnaire answers only, never other profile fields.
+  if (!questionnaireOnly) Object.entries(client).forEach(([key, val]) => {
     if (QUESTIONNAIRE_SKIP.has(key) || seen.has(key) || QUESTIONNAIRE_FIELD_LABELS[key]) return;
     if (key.startsWith('phq9_')) return;
     const formatted = formatFieldValue(val);

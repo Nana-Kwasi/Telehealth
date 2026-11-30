@@ -9,6 +9,7 @@ import { auth } from '../../services/firestoreShim';
 import { api, getStoredUserId } from '../../services/apiClient';
 import { COUPLE_STORAGE_KEYS } from '../../utils/coupleTherapyConfig';
 import { payForBooking } from '../../services/paystack';
+import { upcomingDays, SESSION_TIMES, busyTimes, bookFirstTherapySession } from '../../services/therapyBooking';
 import {
   loadCouple,
   isPaymentAllowed,
@@ -88,6 +89,32 @@ export default function Payment() {
       setChecking(false);
     })();
   }, [isCouple, coupleIdParam, navigate]);
+
+  // Individual therapy: choose the first session's time, then pay for it with Paystack.
+  const days = useMemo(() => upcomingDays(14), []);
+  const [day, setDay] = useState(null);
+  const [time, setTime] = useState(null);
+  const [busy, setBusy] = useState([]);
+  const [booking, setBooking] = useState(false);
+  const [bookMsg, setBookMsg] = useState(null);
+  useEffect(() => {
+    if (!day || !selectedTherapist?.id) { setBusy([]); return undefined; }
+    let live = true;
+    busyTimes(selectedTherapist.id, day).then((b) => { if (live) setBusy(b); });
+    return () => { live = false; };
+  }, [day, selectedTherapist]);
+
+  const bookFirstSession = async () => {
+    if (!day || !time) { setBookMsg({ type: 'error', text: 'Choose a day and a time for your first session.' }); return; }
+    setBooking(true);
+    setBookMsg(null);
+    const r = await bookFirstTherapySession({ therapist: selectedTherapist, amount: amountDue ?? therapistFee ?? 0, quote, day, time });
+    setBooking(false);
+    if (!r.ok) { setBookMsg({ type: 'error', text: r.message }); return; }
+    try { localStorage.removeItem(storageKey); } catch { /* ignore */ }
+    setBookMsg({ type: 'ok', text: r.message });
+    setTimeout(() => navigate('/dashboard', { replace: true }), 1800);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -172,11 +199,11 @@ export default function Payment() {
   return (
     <div className="payment-container">
       <h1 className="payment-title">
-        {selectedTherapist ? 'Confirm and pay' : isCouple ? 'Couple therapy plan' : 'Choose your plan'}
+        {selectedTherapist ? 'Book your first session' : isCouple ? 'Couple therapy plan' : 'Choose your plan'}
       </h1>
       <p className="payment-subtitle">
         {selectedTherapist
-          ? `You are booking ${selectedTherapist.name}. This is their session rate.`
+          ? `Choose a time for your first session with ${selectedTherapist.name}, then pay their session rate.`
           : isCouple
             ? 'One subscription covers both partners. Billed monthly — cancel anytime.'
             : 'Weekly subscription billed monthly. Cancel anytime.'}
@@ -229,6 +256,39 @@ export default function Payment() {
       </div>
       )}
 
+      {selectedTherapist && !isCouple ? (
+        <div className="payment-form first-session">
+          <h3>Your first session</h3>
+          <div className="form-label">Day</div>
+          <div className="fs-days">
+            {days.map((d) => {
+              const dt = new Date(`${d}T12:00:00`);
+              return (
+                <button type="button" key={d} className={`fs-day ${d === day ? 'on' : ''}`} onClick={() => { setDay(d); setTime(null); }} aria-pressed={d === day}>
+                  <span>{dt.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                  <strong>{dt.getDate()}</strong>
+                  <span>{dt.toLocaleDateString('en-GB', { month: 'short' })}</span>
+                </button>
+              );
+            })}
+          </div>
+          {day ? (
+            <>
+              <div className="form-label" style={{ marginTop: 14 }}>Time</div>
+              <div className="fs-times">
+                {SESSION_TIMES.map((t) => (
+                  <button type="button" key={t} disabled={busy.includes(t)} className={`fs-time ${t === time ? 'on' : ''}`} onClick={() => setTime(t)} aria-pressed={t === time}>{t}</button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {bookMsg ? <p className={`fs-msg ${bookMsg.type === 'error' ? 'err' : ''}`}>{bookMsg.text}</p> : null}
+          <p className="fs-note">Paid securely with Paystack (card or mobile money). Your receipt appears under Billing.</p>
+          <button type="button" className="pay-button" onClick={bookFirstSession} disabled={booking || !day || !time}>
+            {booking ? 'Working…' : amountDue ? `Pay GHS ${Number(amountDue).toFixed(2)} and book` : 'Book my first session'}
+          </button>
+        </div>
+      ) : (
       <div className="payment-form">
         <h3>Payment details</h3>
         <form onSubmit={submit}>
@@ -269,6 +329,7 @@ export default function Payment() {
           </button>
         </form>
       </div>
+      )}
     </div>
   );
 }

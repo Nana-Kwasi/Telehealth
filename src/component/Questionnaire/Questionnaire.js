@@ -630,7 +630,7 @@ function Field({ field, value, onChange, isComplete }) {
           {field.question}
           {isComplete && <span className="completion-indicator">✓</span>}
         </div>
-        <p className="hint">Over the last 2 weeks, how often have you been bothered by this problem?</p>
+        {field.name === 'phq9_1' && <p className="hint">Over the last 2 weeks, how often have you been bothered by each of these?</p>}
         <div className="options">
           {[
             { value: 0, label: 'Not at all' },

@@ -19,7 +19,7 @@ const FILTERS = [
   ['result', 'Results'], ['appointment', 'Appointments'],
 ];
 
-export default function RecordExplorer({ subjectId = null, title = 'Records' }) {
+export default function RecordExplorer({ subjectId = null, title = 'Records', side = null }) {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState(null);
   const [timeline, setTimeline] = useState(undefined); // undefined = loading, null = unavailable
@@ -29,13 +29,15 @@ export default function RecordExplorer({ subjectId = null, title = 'Records' }) 
 
   const loadTimeline = useCallback(async () => {
     try {
-      const qs = subjectId ? `?subjectId=${encodeURIComponent(subjectId)}` : '';
+      // side: which half of a two-service account (medical or therapy) to show.
+      const params = [subjectId ? `subjectId=${encodeURIComponent(subjectId)}` : null, side ? `side=${side}` : null].filter(Boolean);
+      const qs = params.length ? `?${params.join('&')}` : '';
       const res = await api(`/api/v1/ai/records/timeline${qs}`);
       setTimeline(res?.ok ? res : null);
     } catch {
       setTimeline(null);
     }
-  }, [subjectId]);
+  }, [subjectId, side]);
 
   useEffect(() => { loadTimeline(); }, [loadTimeline]);
 
@@ -48,7 +50,7 @@ export default function RecordExplorer({ subjectId = null, title = 'Records' }) 
     try {
       const res = await api('/api/v1/ai/records/search', {
         method: 'POST',
-        body: { subjectId, query: q },
+        body: { subjectId, query: q, side },
       });
       if (!res?.ok) { setError(res?.message || 'That search could not be run.'); return; }
       setResult(res);

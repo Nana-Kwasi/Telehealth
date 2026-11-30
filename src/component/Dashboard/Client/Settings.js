@@ -43,6 +43,7 @@ import {
   FileText,
 } from 'lucide-react';
 import useAddressAutofill from '../../../hooks/useAddressAutofill';
+import { getQuestionnaireGroupedSections } from '../../../utils/clientTherapyMetrics';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
 import ConsentHistory from '../../Common/ConsentHistory';
@@ -665,64 +666,39 @@ export default function ClientSettings() {
             </div>
           )}
 
-          {/* Therapy Details Section */}
-          {activeSection === 'therapy' && (
-            <div className="settings-section">
-              <div className="settings-section-header">
-                <h2>Therapy Details</h2>
-                <p>Your therapy preferences and goals</p>
+          {/* Therapy Details Section: every questionnaire answer, grouped as the questionnaire is. */}
+          {activeSection === 'therapy' && (() => {
+            const sections = getQuestionnaireGroupedSections(clientData || {}, { questionnaireOnly: true });
+            const answers = sections.reduce((n, x) => n + x.rows.length, 0);
+            const phq = sections.find((x) => x.phq9Summary)?.phq9Summary;
+            return (
+              <div className="settings-section">
+                <div className="settings-section-header">
+                  <h2>Therapy Details</h2>
+                  <p>Everything you answered in the therapy questionnaire. Ask your therapist to update anything that has changed.</p>
+                </div>
+                {!sections.length ? <p className="settings-tag-empty">No questionnaire answers on file yet.</p> : (
+                  <>
+                    <div className="settings-info-grid">
+                      <div className="settings-info-card"><h4>Answers</h4><p>{answers} in {sections.length} sections</p></div>
+                      {phq ? <div className="settings-info-card"><h4>PHQ-9 score</h4><p>{phq.total} / 27{phq.severity?.label ? ` · ${phq.severity.label}` : ''}</p></div> : null}
+                    </div>
+                    {sections.map((section, idx) => (
+                      <details key={section.id} className="settings-q-section" open={idx < 2}>
+                        <summary><span>{section.title}</span><span className="settings-q-count">{section.rows.length}</span></summary>
+                        {section.rows.map((row) => (
+                          <div key={row.fieldKey} className="settings-q-row">
+                            <div className="settings-q-label">{row.label}</div>
+                            <div className="settings-q-value">{row.value}</div>
+                          </div>
+                        ))}
+                      </details>
+                    ))}
+                  </>
+                )}
               </div>
-              
-              <div className="settings-info-grid">
-                <div className="settings-info-card">
-                  <h4>Therapy Type</h4>
-                  <p>{clientData?.therapyType || 'Not specified'}</p>
-                </div>
-                
-                <div className="settings-info-card">
-                  <h4>Session Frequency</h4>
-                  <p>{clientData?.sessionFrequency || 'Not specified'}</p>
-                </div>
-                
-                <div className="settings-info-card">
-                  <h4>Session Structure</h4>
-                  <p>{clientData?.sessionStructure || 'Not specified'}</p>
-                </div>
-                
-                <div className="settings-info-card">
-                  <h4>Communication Preference</h4>
-                  <p>{clientData?.communicationPreference || 'Not specified'}</p>
-                </div>
-              </div>
-
-              <div className="settings-info-section">
-                <h4>Therapy Goals</h4>
-                <div className="settings-tags">
-                  {clientData?.therapyGoals?.map((goal, index) => (
-                    <span key={index} className="settings-tag">{goal}</span>
-                  )) || <span className="settings-tag-empty">No goals specified</span>}
-                </div>
-              </div>
-
-              <div className="settings-info-section">
-                <h4>Reasons for Therapy</h4>
-                <div className="settings-tags">
-                  {clientData?.reasonsForTherapy?.map((reason, index) => (
-                    <span key={index} className="settings-tag">{reason}</span>
-                  )) || <span className="settings-tag-empty">No reasons specified</span>}
-                </div>
-              </div>
-
-              <div className="settings-info-section">
-                <h4>Therapy Types Interested In</h4>
-                <div className="settings-tags">
-                  {clientData?.therapyTypes?.map((type, index) => (
-                    <span key={index} className="settings-tag">{type}</span>
-                  )) || <span className="settings-tag-empty">No types specified</span>}
-                </div>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Health Information Section */}
           {activeSection === 'health' && (

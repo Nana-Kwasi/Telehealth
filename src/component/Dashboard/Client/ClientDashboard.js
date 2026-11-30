@@ -242,7 +242,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/journal" element={<Journal />} />
           <Route path="/community" element={<Community side="therapy" />} />
           <Route path="/care-plan" element={<MyCarePlan />} />
-          <Route path="/my-records" element={<RecordExplorer title="My records" />} />
+          <Route path="/my-records" element={<RecordExplorer title="My records" side="therapy" />} />
           <Route path="/billing" element={<><BillingAssistantPanel /><ClientBilling /></>} />
           <Route path="/insurance" element={<div className="mp-page"><InsuranceCards accent="#5046bd" /></div>} />
           <Route path="/notifications" element={<NotificationCentre />} />

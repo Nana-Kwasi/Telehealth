@@ -5113,7 +5113,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/community"     element={<Community side="medical" />} />
           <Route path="/care-plan"     element={<MyCarePlan />} />
           <Route path="/my-care"       element={<CareCentre userId={profile?.id || profile?.uid} />} />
-          <Route path="/my-records" element={<RecordExplorer title="My records" />} />
+          <Route path="/my-records" element={<RecordExplorer title="My records" side="medical" />} />
           <Route path="/ai-assistant"  element={<AiHealthAssistant careService="medical" />} />
           <Route path="/notifications" element={<NotificationCentre />} />
         </Routes>

@@ -328,6 +328,14 @@ const ClientVideoCall = ({ profile }) => {
         return;
       }
 
+      // File it on Billing (the server re-verifies with Paystack; one record per reference).
+      if (paid.reference) {
+        api('/api/v1/payments/record', {
+          method: 'POST',
+          body: { reference: paid.reference, description: `Therapy session with ${therapistData?.name || 'your therapist'}` },
+        }).catch(() => {});
+      }
+
       callData.paymentReference = paid.reference;
       callData.amountPaid = paid.amount;
       callData.currency = paid.currency;

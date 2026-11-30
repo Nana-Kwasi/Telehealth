@@ -28,6 +28,7 @@ import {
   serverTimestamp 
 } from '../../../services/firestoreShim';
 import { payForBooking } from '../../../services/paystack';
+import { api } from '../../../services/apiClient';
 import { therapistFee } from '../../../utils/therapistFee';
 import './Schedule.css';
 import { resolveFileUrl } from '../../../utils/fileUrl';
@@ -327,6 +328,14 @@ export default function ClientSchedule() {
         setMessage({ type: 'error', text: paid.reason || 'Payment was not completed.' });
         setIsSubmitting(false);
         return;
+      }
+
+      // File it on Billing (the server re-verifies with Paystack; one record per reference).
+      if (paid.reference) {
+        api('/api/v1/payments/record', {
+          method: 'POST',
+          body: { reference: paid.reference, description: `Therapy session with ${therapistData?.name || 'your therapist'}` },
+        }).catch(() => {});
       }
 
       appointmentData.paymentReference = paid.reference;
