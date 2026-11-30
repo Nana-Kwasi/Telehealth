@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.72f8bfc2.css",
-    "main.js": "/static/js/main.e20ae3a9.js",
+    "main.css": "/static/css/main.374f83cc.css",
+    "main.js": "/static/js/main.0ab77de7.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
     "static/js/455.18faaddf.chunk.js": "/static/js/455.18faaddf.chunk.js",
@@ -13,14 +13,14 @@
     "static/media/nessahub-logo.png": "/static/media/nessahub-logo.1d04feeff72dd34298ac.png",
     "static/media/nessahub-logo-white.png": "/static/media/nessahub-logo-white.56e89d91b32ab7a1c770.png",
     "index.html": "/index.html",
-    "main.72f8bfc2.css.map": "/static/css/main.72f8bfc2.css.map",
-    "main.e20ae3a9.js.map": "/static/js/main.e20ae3a9.js.map",
+    "main.374f83cc.css.map": "/static/css/main.374f83cc.css.map",
+    "main.0ab77de7.js.map": "/static/js/main.0ab77de7.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
     "455.18faaddf.chunk.js.map": "/static/js/455.18faaddf.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.72f8bfc2.css",
-    "static/js/main.e20ae3a9.js"
+    "static/css/main.374f83cc.css",
+    "static/js/main.0ab77de7.js"
   ]
 }

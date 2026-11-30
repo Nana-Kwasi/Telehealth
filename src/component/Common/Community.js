@@ -14,14 +14,7 @@ import './Community.css';
  * shown to their writer as "waiting for a moderator", never silently dropped.
  */
 
-// A picture for each group, by its slug; anything new gets a general one.
-const GROUP_ICON = {
-  diabetes: [HI.Diabetes, 'sky'], 'blood-pressure-heart': [HI.BloodPressure, 'rose'], 'sickle-cell': [HI.BloodCells, 'rose'],
-  'asthma-breathing': [HI.Lungs, 'teal'], 'pregnancy-new-parents': [HI.Pregnant, 'pink'], 'weight-fitness': [HI.Running, 'orange'],
-  'skin-beauty': [HI.SkinLayers, 'amber'], 'healthy-ageing': [HI.Elderly, 'emerald'], sleep: [HI.HappySleepy, 'indigo'],
-  'low-mood': [HI.MentalHealth, 'violet'], 'anxiety-stress': [HI.FaceNervous, 'blue'], 'grief-loss': [HI.People, 'slate'],
-};
-const groupIcon = (g) => GROUP_ICON[g.slug] || [g.category === 'mind' ? HI.Psychology : g.category === 'lifestyle' ? HI.Exercise : HI.Health, 'indigo'];
+import { groupIcon } from './communityIcons';
 
 const REACTIONS = [['encourage', '💪', 'Encourage'], ['relate', '🤝', 'Me too'], ['thanks', '🙏', 'Thank you']];
 const REPORT_REASONS = [
@@ -37,31 +30,34 @@ const ago = (d) => {
   return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
-export default function Community() {
+export default function Community({ side = null }) {
   const [me, setMe] = useState(null);
   const [groups, setGroups] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState('');
   const load = useCallback(() => {
     api('/api/v1/community/me').then(setMe).catch((e) => setError(e?.message || 'Could not load.'));
-    api('/api/v1/community/groups').then((g) => setGroups(Array.isArray(g) ? g : [])).catch(() => setGroups([]));
-  }, []);
+    api(`/api/v1/community/groups${side ? `?side=${side}` : ''}`).then((g) => setGroups(Array.isArray(g) ? g : [])).catch(() => setGroups([]));
+  }, [side]);
   useEffect(() => { load(); }, [load]);
 
   if (!me || !groups) return <div className="ms-wrap jr-wrap"><p className="ms-muted">{error || 'Loading…'}</p></div>;
-  if (!me.nickname) return <div className="ms-wrap jr-wrap"><NicknameSetup onDone={load} /></div>;
   if (open) return <div className="ms-wrap jr-wrap"><GroupView group={open} me={me} onBack={() => { setOpen(null); load(); }} /></div>;
 
   const joined = groups.filter((g) => g.joined);
   const byCat = ['medical', 'lifestyle', 'mind'].map((c) => [c, groups.filter((g) => !g.joined && g.category === c)]);
+  const sideLabel = side === 'therapy' ? 'therapy' : side === 'medical' ? 'medical' : null;
   return (
     <div className="ms-wrap jr-wrap">
       <div className="jr-head">
         <div>
           <h2 style={{ margin: 0 }}>Community</h2>
-          <p className="ms-muted" style={{ margin: '0.2rem 0 0' }}>Groups where people on the same journey encourage each other between visits. You appear as <strong>{me.nickname}</strong>.</p>
+          <p className="ms-muted" style={{ margin: '0.2rem 0 0' }}>
+            Groups where people on the same journey encourage each other between visits.
+            {me.nickname ? <> You appear as <strong>{me.nickname}</strong>.</> : ' Pick a group to join; you choose a nickname when you join.'}
+          </p>
         </div>
-        <NicknameChange me={me} onDone={load} />
+        {me.nickname ? <NicknameChange me={me} onDone={load} /> : null}
       </div>
       <div className="cm-notice">Groups are for support and shared experience, not medical advice. Your clinician decides your treatment. In an emergency, call 112. <a href={NESSA_HUB_POLICY_LINKS.communityGroups} target="_blank" rel="noreferrer">Community Groups Policy</a></div>
       {joined.length > 0 && (
@@ -70,6 +66,12 @@ export default function Community() {
           <div className="cm-grid">{joined.map((g) => <GroupCard key={g.id} g={g} onOpen={() => setOpen(g)} />)}</div>
         </div>
       )}
+      {groups.length === 0 ? (
+        <div className="ms-card"><EmptyState icon={HI.GroupDiscussionMeetingx3} tone="indigo" title="No groups yet">
+          {sideLabel ? `There are no ${sideLabel} groups yet. NessaHub will add them soon.` : 'NessaHub will add groups soon.'}
+        </EmptyState></div>
+      ) : null}
+      {joined.length === 0 && groups.length > 0 ? <p className="ms-muted" style={{ margin: 0 }}>{sideLabel ? `Groups for ${sideLabel === 'therapy' ? 'therapy clients' : 'medical patients'}. ` : ''}Choose one to read its rules and join.</p> : null}
       {byCat.map(([c, list]) => list.length > 0 && (
         <div key={c} className="ms-card">
           <h3 className="ms-title">{CATEGORY[c]}</h3>
@@ -91,27 +93,6 @@ function GroupCard({ g, onOpen }) {
   );
 }
 
-function NicknameSetup({ onDone }) {
-  const [n, setN] = useState('');
-  const [error, setError] = useState('');
-  const save = async () => {
-    setError('');
-    try { await api('/api/v1/community/me', { method: 'PUT', body: { nickname: n } }); onDone(); }
-    catch (e) { setError(e?.message || 'Could not save.'); }
-  };
-  return (
-    <div className="ms-card">
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}><IconBubble icon={HI.GroupDiscussionMeetingx3} tone="indigo" size={52} /></div>
-      <h2 style={{ marginTop: 0, textAlign: 'center' }}>Join the NessaHub community</h2>
-      <p>Meet people living with the same condition or working on the same goal, share how you are doing and cheer each other on.</p>
-      <p className="ms-muted">First, choose a nickname. It is how others will see you. To keep your health private, do not use your real name.</p>
-      <label className="pr-label">Nickname<input className="pr-full" value={n} maxLength={30} onChange={(e) => setN(e.target.value)} placeholder="e.g. MorningWalker" /></label>
-      {error && <p className="ms-err">{error}</p>}
-      <div className="ms-actions"><button className="ms-btn" onClick={save} disabled={n.trim().length < 3}>Continue</button></div>
-    </div>
-  );
-}
-
 function NicknameChange({ me, onDone }) {
   const [edit, setEdit] = useState(false);
   const [n, setN] = useState(me.nickname);
@@ -130,6 +111,7 @@ function NicknameChange({ me, onDone }) {
 function GroupView({ group, me, onBack }) {
   const [joined, setJoined] = useState(!!group.joined);
   const [accept, setAccept] = useState(false);
+  const [nick, setNick] = useState('');
   const [posts, setPosts] = useState(null);
   const [more, setMore] = useState(false);
   const [draft, setDraft] = useState(() => { try { const d = sessionStorage.getItem('community-draft'); if (d) sessionStorage.removeItem('community-draft'); return d || ''; } catch (_) { return ''; } });
@@ -150,8 +132,11 @@ function GroupView({ group, me, onBack }) {
 
   const join = async () => {
     setError('');
-    try { await api(`/api/v1/community/groups/${group.id}/join`, { method: 'POST', body: { acceptRules: true } }); setJoined(true); }
-    catch (e) { setError(e?.message || 'Could not join.'); }
+    try {
+      await api(`/api/v1/community/groups/${group.id}/join`, { method: 'POST', body: { acceptRules: true, nickname: me.nickname ? null : nick } });
+      setJoined(true);
+      if (!me.nickname) me.nickname = nick.trim();
+    } catch (e) { setError(e?.message || 'Could not join.'); }
   };
   const leave = async () => { try { await api(`/api/v1/community/groups/${group.id}/leave`, { method: 'POST', body: {} }); onBack(); } catch (e) { setError(e?.message || 'Could not leave.'); } };
   const post = async () => {
@@ -184,11 +169,19 @@ function GroupView({ group, me, onBack }) {
           <p className="ms-muted" style={{ fontSize: '0.85rem' }}>
             How posts are checked, what moderators can do and what others see: <a href={NESSA_HUB_POLICY_LINKS.communityGroups} target="_blank" rel="noreferrer">Community Groups Policy</a>.
           </p>
+          {!me.nickname ? (
+            <div className="cm-nick">
+              <label className="pr-label">Choose your nickname
+                <input className="pr-full" value={nick} maxLength={30} onChange={(e) => setNick(e.target.value)} placeholder="e.g. MorningWalker" />
+              </label>
+              <p className="ms-muted" style={{ fontSize: '0.8rem', margin: '0.25rem 0 0' }}>This is how others see you in every group. To keep your health private, do not use your real name.</p>
+            </div>
+          ) : null}
           <label className="pr-check" style={{ display: 'flex', margin: '0.5rem 0' }}>
             <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> I have read the rules and I will follow them.
           </label>
           {error && <p className="ms-err">{error}</p>}
-          <div className="ms-actions"><button className="ms-btn" onClick={join} disabled={!accept}>Join as {me.nickname}</button></div>
+          <div className="ms-actions"><button className="ms-btn" onClick={join} disabled={!accept || (!me.nickname && nick.trim().length < 3)}>{me.nickname ? `Join as ${me.nickname}` : 'Join group'}</button></div>
         </div>
       ) : (
         <>
@@ -321,118 +314,5 @@ function ReportBox({ target, onClose }) {
   );
 }
 
-/** Moderators and admins: held posts, reports, and (admins) groups and moderators. */
-export function CommunityModeration({ admin = false }) {
-  const [q, setQ] = useState(null);
-  const [error, setError] = useState('');
-  const [msg, setMsg] = useState('');
-  const load = useCallback(() => { api('/api/v1/community/moderation/queue').then(setQ).catch((e) => setError(e?.message || 'Could not load.')); }, []);
-  useEffect(() => { load(); }, [load]);
-  const act = async (fn, done) => { setError(''); setMsg(''); try { await fn(); setMsg(done); load(); } catch (e) { setError(e?.message || 'Could not do that.'); } };
-  const moderate = (type, id, action) => act(() => api(`/api/v1/community/moderation/${type}/${id}`, { method: 'POST', body: { action } }), action === 'approve' ? 'Published.' : 'Done.');
-  const pause = (group, user, action) => act(() => api(`/api/v1/community/moderation/groups/${group}/members/${user}`, { method: 'POST', body: { action, days: 7 } }),
-    action === 'ban' ? 'Member removed from the group.' : 'Member paused for 7 days.');
-  const REASON = { safety: 'Safety concern', health_advice: 'Medicine advice', contact_details: 'Link or phone number' };
-
-  return (
-    <div className="ms-wrap jr-wrap">
-      <h2 style={{ margin: 0 }}>Community moderation</h2>
-      <p className="ms-muted" style={{ margin: 0 }}>Safety concerns come first. If a member may be in danger, reach out to them through their care team as well as reviewing the post.</p>
-      {msg && <p className="ms-ok">{msg}</p>}
-      {error && <p className="ms-err">{error}</p>}
-      {!q ? <p className="ms-muted">Loading…</p> : q.groups.length === 0 && !admin ? <div className="ms-card"><p className="ms-muted">You do not moderate any groups yet. An administrator can add you.</p></div> : <>
-        <div className="ms-card">
-          <h3 className="ms-title">Waiting for review ({q.held.length})</h3>
-          {q.held.length === 0 ? <EmptyState compact icon={HI.HealthDataSecurity} tone="emerald" title="Nothing waiting">Every post has been reviewed.</EmptyState> : q.held.map((h) => (
-            <div key={`${h.type}-${h.id}`} className={`cm-queue ${h.hold_reason === 'safety' ? 'cm-urgent' : ''}`}>
-              <span className="ms-muted">{h.group_name} · {h.type} by {h.nickname} · {ago(h.created_at)} · {h.status === 'hidden' ? 'hidden after reports' : REASON[h.hold_reason] || 'held'}</span>
-              <p className="cm-body">{h.body}</p>
-              <div className="ms-actions" style={{ justifyContent: 'flex-start' }}>
-                <button className="ms-btn" onClick={() => moderate(h.type, h.id, 'approve')}>Publish</button>
-                <button className="ms-link" onClick={() => moderate(h.type, h.id, 'remove')}>Remove</button>
-                <button className="ms-link" onClick={() => pause(h.group_id, h.author_id, 'mute')}>Pause member 7 days</button>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="ms-card">
-          <h3 className="ms-title">Reports ({q.reports.length})</h3>
-          {q.reports.length === 0 ? <EmptyState compact icon={HI.CommunityMeeting} tone="teal" title="No open reports">The groups are calm right now.</EmptyState> : q.reports.map((r) => (
-            <div key={r.id} className={`cm-queue ${r.reason === 'worrying' ? 'cm-urgent' : ''}`}>
-              <span className="ms-muted">{r.group_name} · {r.target_type} · {r.reason.replace('_', ' ')} · {ago(r.created_at)}{r.target_status !== 'visible' ? ` · now ${r.target_status}` : ''}</span>
-              <p className="cm-body">{r.body}</p>
-              {r.details && <p className="ms-muted">“{r.details}”</p>}
-              <div className="ms-actions" style={{ justifyContent: 'flex-start' }}>
-                <button className="ms-link" onClick={() => act(() => api(`/api/v1/community/moderation/reports/${r.id}/dismiss`, { method: 'POST', body: {} }), 'Report dismissed.')}>Nothing wrong</button>
-                {r.target_status !== 'visible' && <button className="ms-link" onClick={() => moderate(r.target_type, r.target_id, 'approve')}>Restore it</button>}
-                <button className="ms-link" onClick={() => moderate(r.target_type, r.target_id, 'remove')}>Remove it</button>
-                <button className="ms-link" onClick={() => pause(r.group_id, r.author_id, 'mute')}>Pause writer 7 days</button>
-                <button className="ms-link" style={{ color: '#b91c1c' }} onClick={() => pause(r.group_id, r.author_id, 'ban')}>Remove writer from group</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </>}
-      {admin && <GroupAdmin />}
-    </div>
-  );
-}
-
-function GroupAdmin() {
-  const [groups, setGroups] = useState([]);
-  const [editing, setEditing] = useState(null);
-  const [search, setSearch] = useState({});
-  const [results, setResults] = useState({});
-  const [error, setError] = useState('');
-  const load = () => api('/api/v1/community/admin/groups').then((g) => setGroups(Array.isArray(g) ? g : [])).catch((e) => setError(e?.message || 'Could not load.'));
-  useEffect(() => { load(); }, []);
-  const run = async (fn) => { setError(''); try { await fn(); load(); } catch (e) { setError(e?.message || 'Could not do that.'); } };
-  const find = async (gid, text) => {
-    setSearch({ ...search, [gid]: text });
-    if (text.trim().length < 2) { setResults({ ...results, [gid]: [] }); return; }
-    try { setResults({ ...results, [gid]: await api(`/api/v1/community/admin/staff?q=${encodeURIComponent(text)}`) }); } catch (_) { /* ignore */ }
-  };
-  const save = () => run(async () => {
-    await api(editing.id ? `/api/v1/community/admin/groups/${editing.id}` : '/api/v1/community/admin/groups', { method: editing.id ? 'PUT' : 'POST', body: editing });
-    setEditing(null);
-  });
-  return (
-    <div className="ms-card">
-      <h3 className="ms-title">Groups and moderators</h3>
-      {error && <p className="ms-err">{error}</p>}
-      {editing ? (
-        <div>
-          <label className="pr-label">Name<input className="pr-full" value={editing.name || ''} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></label>
-          <label className="pr-label">Description<input className="pr-full" value={editing.description || ''} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></label>
-          <div className="pr-row">
-            <label>Section <select value={editing.category || 'medical'} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-              <option value="medical">Health conditions</option><option value="lifestyle">Fitness, beauty and longevity</option><option value="mind">Mind and feelings</option>
-            </select></label>
-            <label>Open to <select value={editing.audience || 'all'} onChange={(e) => setEditing({ ...editing, audience: e.target.value })}>
-              <option value="all">Medical patients and therapy clients</option><option value="medical">Medical patients only</option><option value="therapy">Therapy clients only</option>
-            </select></label>
-            {editing.id && <label className="pr-check"><input type="checkbox" checked={!!editing.archived} onChange={(e) => setEditing({ ...editing, archived: e.target.checked })} /> Archived</label>}
-          </div>
-          <div className="ms-actions"><button className="ms-link" onClick={() => setEditing(null)}>Cancel</button><button className="ms-btn" onClick={save}>Save</button></div>
-        </div>
-      ) : <button className="ms-btn" onClick={() => setEditing({ category: 'medical', audience: 'all' })}>New group</button>}
-      {groups.map((g) => (
-        <div key={g.id} className="cm-queue">
-          <div className="jr-chart-head" style={{ margin: 0 }}>
-            <span><strong>{g.name}</strong><span className="ms-muted"> · {g.members} members{g.archived ? ' · archived' : ''}{g.audience !== 'all' ? ` · ${g.audience} only` : ''}</span></span>
-            <button className="ms-link" onClick={() => setEditing({ id: g.id, name: g.name, description: g.description, category: g.category, audience: g.audience, archived: g.archived })}>Edit</button>
-          </div>
-          <p className="ms-muted" style={{ margin: '0.3rem 0' }}>Moderators: {g.moderators.length === 0 ? 'none yet (administrators cover it)' : g.moderators.map((m) => (
-            <span key={m.id} className="cm-chip">{m.full_name} ({m.role.toLowerCase()})<button aria-label={`Remove ${m.full_name}`} onClick={() => run(() => api(`/api/v1/community/admin/groups/${g.id}/moderators/${m.id}`, { method: 'DELETE' }))}>×</button></span>
-          ))}</p>
-          <input placeholder="Add a moderator: search staff by name or email" value={search[g.id] || ''} onChange={(e) => find(g.id, e.target.value)} className="pr-full" />
-          {(results[g.id] || []).map((u) => (
-            <button key={u.id} className="ms-link" onClick={() => run(async () => { await api(`/api/v1/community/admin/groups/${g.id}/moderators`, { method: 'POST', body: { userId: u.id } }); setSearch({ ...search, [g.id]: '' }); setResults({ ...results, [g.id]: [] }); })}>
-              + {u.full_name} · {u.role.toLowerCase()}
-            </button>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
+// Moderators and administrators: see CommunityModeration.js.
+export { default as CommunityModeration } from './CommunityModeration';
