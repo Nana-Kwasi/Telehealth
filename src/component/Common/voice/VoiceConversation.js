@@ -87,6 +87,7 @@ const VoiceConversation = forwardRef(function VoiceConversation(
   const barge = useRef({ echo: null, speechMs: 0, since: 0 });
 
   const replyBuf = useRef('');
+  const ackTimer = useRef(null);
   const spokenChars = useRef(0);
   const capped = useRef(false);
   const replyDone = useRef(false);
@@ -237,9 +238,17 @@ const VoiceConversation = forwardRef(function VoiceConversation(
     setHeard(text);
     const ack = chooseAck(text, lastAck.current);
     if (ack) {
-      lastAck.current = ack;
-      waitSaid.current = 1;   // the acknowledgement already says it is working on it
-      speakPhrase(ack);
+      // Only if the answer is actually slow: instant answers arrive within a few hundred
+      // milliseconds, and "let me look into that" before them was pointless.
+      clearTimeout(ackTimer.current);
+      const turnAtAck = turnSeq.current;
+      ackTimer.current = setTimeout(() => {
+        if (!alive.current || turnSeq.current !== turnAtAck) return;
+        if (spokenChars.current > 0 || replyBuf.current || clips.current.length || replyDone.current) return;
+        lastAck.current = ack;
+        waitSaid.current = 1;   // the acknowledgement already says it is working on it
+        speakPhrase(ack);
+      }, 1100);
     }
     // "Hi" or "thanks" is answered at once; a waiting phrase over it would be absurd.
     if (isSmallTalk(text)) waitSaid.current = 2;
@@ -551,6 +560,7 @@ const VoiceConversation = forwardRef(function VoiceConversation(
       go('thinking');
     },
     onDelta(chunk) {
+      clearTimeout(ackTimer.current);
       if (ignoreReply.current || phaseRef.current === 'listening') return;
       replyBuf.current += chunk;
       drain(false);
