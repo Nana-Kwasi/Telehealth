@@ -14,6 +14,7 @@ import ChatImage from '../../Common/ChatImage';
 import VoiceNote from '../../Common/VoiceNote';
 import { mediaUrlOf, fileNameOf, fileSizeOf } from '../../../utils/chatMedia';
 import { downloadFile } from '../../../utils/downloadFile';
+import { FollowUpBar, useFollowUp } from '../../Common/FollowUpTime';
 
 export default function ChatModal({ target, type, onClose }) {
   const [messages, setMessages] = useState([]);
@@ -27,6 +28,7 @@ export default function ChatModal({ target, type, onClose }) {
   const [uploading, setUploading] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const currentUser = auth.currentUser;
+  const followUp = useFollowUp(type === 'therapist' ? null : target?.id);
 
   const getCollectionPath = () => {
     if (type === 'therapist') {
@@ -70,7 +72,7 @@ export default function ChatModal({ target, type, onClose }) {
     setNewMessage('');
     setLoading(true);
     try {
-      await addDoc(collection(db, getCollectionPath()), {
+      const sent = await addDoc(collection(db, getCollectionPath()), {
         text,
         content: text,
         from: currentUser.uid,
@@ -83,6 +85,7 @@ export default function ChatModal({ target, type, onClose }) {
         createdAt: serverTimestamp(),
         read: false,
       });
+      if (sent?._failed) { setNewMessage(text); alert(sent._error || 'Your message was not sent.'); followUp.reload(); }
     } catch (error) {
       console.error('Error sending message:', error);
       setNewMessage(text); // restore on error
@@ -239,6 +242,8 @@ export default function ChatModal({ target, type, onClose }) {
           </button>
         </div>
 
+        {!followUp.closed && <FollowUpBar {...followUp} clinician />}
+
         {/* ── Messages area ── */}
         <div style={{
           flex: 1, overflowY: 'auto', padding: '1rem 1.25rem',
@@ -364,7 +369,7 @@ export default function ChatModal({ target, type, onClose }) {
         </div>
 
         {/* ── Input area ── */}
-        <div style={{
+        {followUp.closed ? <FollowUpBar {...followUp} clinician /> : <div style={{
           padding: '0.85rem 1rem', borderTop: '1px solid #e8ecf2',
           background: '#fff', flexShrink: 0,
         }}>
@@ -484,7 +489,7 @@ export default function ChatModal({ target, type, onClose }) {
           <p style={{ margin: '0.4rem 0 0', fontSize: '0.65rem', color: '#94a3b8', textAlign: 'center' }}>
             Press Enter to send · Shift+Enter for new line
           </p>
-        </div>
+        </div>}
       </div>
     </div>
   );

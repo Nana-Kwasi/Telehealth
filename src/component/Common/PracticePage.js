@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, API_BASE } from '../../services/apiClient';
 import { TemplatesPanel } from './Templates';
 import { usePlatformFeatures, featureOn } from './platformFeatures';
+import { FollowUpSettings } from './FollowUpTime';
 import * as HI from '@healthicons/react';
 import EmptyState, { IconBubble, IconHeading } from './EmptyState';
 import './Measures.css';
@@ -75,6 +76,7 @@ function Policies({ features = {} }) {
         {' '}before it starts.
       </label>
       <p className="ms-muted pr-hint">You can ask for more notice than NessaHub's default, not less. Refunds still follow NessaHub's Refund and Cancellation Policy.</p>
+      <FollowUpSettings value={s.followUp} onSaved={(r) => { setS(r); setError(''); setSaved('Saved.'); }} onError={(m) => { setSaved(''); setError(m); }} />
       <label className="pr-check">
         <input type="checkbox" checked={!!s.smsReminders} onChange={(e) => save({ smsReminders: e.target.checked })} />
         Text clients a reminder the day before (to verified numbers; the text does not name you or the service)

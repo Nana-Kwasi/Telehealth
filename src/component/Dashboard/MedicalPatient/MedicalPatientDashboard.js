@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import ClientWellness from '../../Common/ClientWellness';
+import { FollowUpBar, FollowUpOffer, useFollowUp } from '../../Common/FollowUpTime';
 import { usePlatformFeatures, featureOn } from '../../Common/platformFeatures';
 import Journal from '../../Common/Journal';
 import ServiceChooser from '../../Common/ServiceChooser';
@@ -1210,6 +1211,23 @@ function MedPatHome({ profile }) {
   );
 }
 
+/** The chosen doctor's price and what it includes, before paying. */
+function DoctorFee({ doctorId }) {
+  const [fee, setFee] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setFee(null);
+    getDoc(doc(db, 'doctors', doctorId)).then((s) => { if (live && s.exists()) setFee(Number(s.data().consultationFee ?? 0)); }).catch(() => {});
+    return () => { live = false; };
+  }, [doctorId]);
+  return (
+    <div>
+      {fee !== null && <p style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>{fee > 0 ? `GHS ${fee.toFixed(2)}` : 'Free consultation'}</p>}
+      <FollowUpOffer clinicianId={doctorId} />
+    </div>
+  );
+}
+
 // ─── Appointments Screen ──────────────────────────────────────────────────────
 function MedPatAppointments({ profile }) {
   const navigate = useNavigate();
@@ -1363,8 +1381,23 @@ function MedPatAppointments({ profile }) {
       // Medical consultations were created without touching a gateway at all.
       // The fee comes from the selected doctor; one with no fee set skips the
       // charge rather than blocking the booking.
-      const chosen = myDoctors.find((d) => d.id === sForm.doctorId);
-      const fee = Number(chosen?.consultationFee ?? 0);
+      // Read from the doctor's own profile: the list above is built from past
+      // appointments, which carry no fee, so every booking here was free.
+      const doctorSnap = await getDoc(doc(db, 'doctors', sForm.doctorId));
+      if (!doctorSnap.exists()) {
+        setSError('We could not load this doctor\'s fee. Please try again.');
+        setSSaving(false);
+        return;
+      }
+      const fee = Number(doctorSnap.data().consultationFee ?? 0);
+      // Nobody pays for a time that is then refused.
+      try {
+        await api('/api/v1/medical/appointments/check', { method: 'POST', body: { doctorId: sForm.doctorId, scheduledAt: `${scheduleDay}T${sForm.time}:00` } });
+      } catch (e) {
+        setSError(e?.message || 'That time is not available. Please choose another.');
+        setSSaving(false);
+        return;
+      }
       const paid = await payForBooking({
         email: profile?.email,
         amount: fee,
@@ -1378,7 +1411,7 @@ function MedPatAppointments({ profile }) {
         return;
       }
 
-      await addDoc(collection(db, 'doctorAppointments'), {
+      const booked = await addDoc(collection(db, 'doctorAppointments'), {
         doctorId: sForm.doctorId,
         doctorName: sForm.doctorName,
         clientId: profile.id,
@@ -1392,6 +1425,12 @@ function MedPatAppointments({ profile }) {
         consultationFee: paid.amount,
         createdAt: serverTimestamp(),
       });
+      if (booked?._failed) {
+        setSError(paid.reference
+          ? `Your payment went through but the appointment was not saved. Please contact support with reference ${paid.reference}. ${booked._error || ''}`
+          : booked._error || 'Failed to book. Please try again.');
+        return;
+      }
       // Refresh local list
       const updated = [...appts, { id: 'tmp', doctorId: sForm.doctorId, doctorName: sForm.doctorName, date: scheduleDay, time: sForm.time, consultationType: sForm.type, reason: sForm.reason, status: 'pending' }];
       setAppts(updated.sort((a, b) => (a.date || '').localeCompare(b.date || '')));
@@ -1637,6 +1676,8 @@ function MedPatAppointments({ profile }) {
                   </select>
                 )}
               </div>
+
+              {sForm.doctorId && <DoctorFee doctorId={sForm.doctorId} />}
 
               {/* Conflict warning */}
               {conflict && (
@@ -2161,15 +2202,18 @@ function MedPatMessages({ profile }) {
     return () => { presenceUnsubRef.current?.(); seenUnsubRef.current?.(); };
   }, [activeDoctor, profile]);
 
+  const followUp = useFollowUp(activeDoctor?.id);
+
   const getChatId = () => activeDoctor ? [profile.id, activeDoctor.id].sort().join('_') : null;
 
   const sendTextMessage = async () => {
     if (!newMsg.trim() || !activeDoctor) return;
     const text = newMsg.trim(); setNewMsg('');
-    await addDoc(collection(db, 'doctor_chats', getChatId(), 'messages'), {
+    const sent = await addDoc(collection(db, 'doctor_chats', getChatId(), 'messages'), {
       text, type: 'text', from: profile.id, fromName: profile.name || 'Patient',
       to: activeDoctor.id, toName: `Dr. ${activeDoctor.name}`, timestamp: serverTimestamp(),
     });
+    if (sent?._failed) { setNewMsg(text); alert(sent._error || 'Your message was not sent.'); followUp.reload(); }
   };
 
   const handleFileSelect = async (e) => {
@@ -2378,6 +2422,8 @@ function MedPatMessages({ profile }) {
                 </div>
               </div>
 
+              {!followUp.closed && <FollowUpBar {...followUp} bookPath={`/doctors/${activeDoctor.id}`} />}
+
               {/* Messages */}
               <div style={{ flex: 1, overflowY: 'auto', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
                 {messages.length === 0 ? (
@@ -2390,7 +2436,7 @@ function MedPatMessages({ profile }) {
               </div>
 
               {/* Input bar */}
-              <div style={{ background: 'white', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
+              {followUp.closed ? <FollowUpBar {...followUp} bookPath={`/doctors/${activeDoctor.id}`} /> : <div style={{ background: 'white', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
                 {isRecording && (
                   <div style={{ padding: '0.5rem 1.25rem', background: '#fef2f2', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }} />
@@ -2427,7 +2473,7 @@ function MedPatMessages({ profile }) {
                     </button>
                   )}
                 </div>
-              </div>
+              </div>}
             </>
           )}
         </div>

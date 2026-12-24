@@ -28,6 +28,7 @@ import {
   serverTimestamp 
 } from '../../../services/firestoreShim';
 import { payForBooking } from '../../../services/paystack';
+import { FollowUpOffer } from '../../Common/FollowUpTime';
 import { api } from '../../../services/apiClient';
 import { therapistFee } from '../../../utils/therapistFee';
 import './Schedule.css';
@@ -738,6 +739,7 @@ export default function ClientSchedule() {
                 />
               </div>
               
+              <FollowUpOffer clinicianId={therapistData?.id} />
               <div className="client-schedule-form-actions">
                 <button 
                   type="button" 

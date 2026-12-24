@@ -1,0 +1,14 @@
+.fu-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.9rem; padding: 0.6rem 5rem 0.6rem 1.25rem; background: #eff6ff; border-bottom: 1px solid #dbeafe; color: #1e3a5f; font-size: 0.875rem; flex-shrink: 0; }
+.fu-bar--ending { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+.fu-bar--closed { background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 0; color: #334155; padding: 1rem 1.25rem; }
+.fu-bar p { margin: 0; flex: 1 1 240px; line-height: 1.45; }
+.fu-bar strong { font-weight: 700; }
+.fu-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.fu-btn { border: 1px solid #cbd5e1; background: #fff; color: #1e293b; border-radius: 8px; padding: 0.4rem 0.8rem; font: inherit; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
+.fu-btn--main { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.fu-btn:disabled { opacity: 0.6; cursor: default; }
+.fu-btn:focus-visible, .fu-form input:focus-visible, .fu-actions select:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.fu-actions select, .fu-form input { border: 1px solid #cbd5e1; border-radius: 8px; padding: 0.4rem 0.5rem; font: inherit; font-size: 0.82rem; background: #fff; }
+.fu-form { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.fu-err { flex-basis: 100%; color: #b91c1c; font-weight: 600; }
+.fu-offer { margin: 0.35rem 0 0; font-size: 0.85rem; color: #166534; font-weight: 600; }

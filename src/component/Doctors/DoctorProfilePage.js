@@ -13,6 +13,7 @@ import { payForBooking } from '../../services/paystack';
 import { api } from '../../services/apiClient';
 import { chooseService } from '../../utils/careServices';
 import CheckoutBreakdown from '../Common/CheckoutBreakdown';
+import { FollowUpOffer } from '../Common/FollowUpTime';
 import { refreshSession } from '../Auth/authService';
 import Paged from '../Common/Paged';
 
@@ -480,6 +481,7 @@ export default function DoctorProfilePage({ session }) {
                   {doctor.consultationFee ? `GHS ${doctor.consultationFee} / session` : 'Free consultation'}
                 </p>
                 <CheckoutBreakdown amount={doctor.consultationFee} purpose="medical" />
+                <FollowUpOffer clinicianId={doctorId} />
 
                 {/* Consult Type */}
                 {consultTypes.length > 0 && (

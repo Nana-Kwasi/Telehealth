@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import './Messages.css';
 import { resolveFileUrl } from '../../../utils/fileUrl';
+import { FollowUpBar, useFollowUp } from '../../Common/FollowUpTime';
 import ClinicianStatus, { clinicianStatusOf } from '../../Common/ClinicianStatus';
 
 // Render a presence timestamp (Firestore Timestamp, ISO string, millis, or Date)
@@ -96,6 +97,8 @@ export default function ClientMessages() {
       setDoc(presenceRef, { online: false, lastSeen: serverTimestamp() }, { merge: true });
     };
   }, [currentUser]);
+
+  const followUp = useFollowUp(assignedTherapist?.id);
 
   // ── Subscribe to the assigned therapist's presence ──
   useEffect(() => {
@@ -563,6 +566,8 @@ export default function ClientMessages() {
         </div>
       </div>
 
+      {!followUp.closed && <FollowUpBar {...followUp} bookPath="/dashboard/schedule" />}
+
       {/* Chat Messages */}
       <div className="chat-messages">
         {messages.length === 0 ? (
@@ -578,7 +583,7 @@ export default function ClientMessages() {
       </div>
 
       {/* Chat Input */}
-      <div className="chat-input">
+      {followUp.closed ? <FollowUpBar {...followUp} bookPath="/dashboard/schedule" /> : <div className="chat-input">
         <form onSubmit={handleSendText} className="message-form">
           <button
             type="button"
@@ -652,7 +657,7 @@ export default function ClientMessages() {
           onChange={handleFileUpload}
           style={{ display: 'none' }}
         />
-      </div>
+      </div>}
     </div>
   );
 }

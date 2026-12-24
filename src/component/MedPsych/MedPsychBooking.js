@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { FollowUpOffer } from '../Common/FollowUpTime';
 import { useNavigate } from 'react-router-dom';
 import { api, storeSession } from '../../services/apiClient';
 import { refreshSession } from '../Auth/authService';
@@ -333,6 +334,7 @@ export default function MedPsychBooking() {
             <div className="mp-summary-total">
               <span>Total</span><span>GHS {rate.toFixed(2)}</span>
             </div>
+            <FollowUpOffer clinicianId={flow.therapist?.id} />
 
             {error ? <p className="mp-error">{error}</p> : null}
 

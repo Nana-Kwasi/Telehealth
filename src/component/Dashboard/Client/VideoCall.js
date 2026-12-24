@@ -36,6 +36,7 @@ import {
   Languages
 } from 'lucide-react';
 import { payForBooking } from '../../../services/paystack';
+import { FollowUpOffer } from '../../Common/FollowUpTime';
 import { therapistFee } from '../../../utils/therapistFee';
 import './VideoCall.css';
 import { resolveFileUrl } from '../../../utils/fileUrl';
@@ -1166,6 +1167,7 @@ const ClientVideoCall = ({ profile }) => {
                 />
               </div>
               
+              <FollowUpOffer clinicianId={therapistData?.id} />
               <div className="form-actions">
                 <button 
                   type="button" 

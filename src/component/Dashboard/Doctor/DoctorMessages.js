@@ -9,6 +9,7 @@ import {
 } from '../../../services/firestoreShim';
 import { ref as storageRef, uploadBytes, getDownloadURL } from '../../../services/firestoreShim';
 import Paged from '../../Common/Paged';
+import { FollowUpBar, useFollowUp } from '../../Common/FollowUpTime';
 
 function getInitials(name) {
   if (!name) return 'P';
@@ -157,15 +158,18 @@ export default function DoctorMessages({ profile }) {
     finally { setLoading(false); }
   };
 
+  const followUp = useFollowUp(activePatient?.id);
+
   const getChatId = () => activePatient ? [profile.id, activePatient.id].sort().join('_') : null;
 
   const sendTextMessage = async () => {
     if (!newMessage.trim() || !activePatient) return;
     const text = newMessage.trim(); setNewMessage('');
-    await addDoc(collection(db, 'doctor_chats', getChatId(), 'messages'), {
+    const sent = await addDoc(collection(db, 'doctor_chats', getChatId(), 'messages'), {
       text, type: 'text', from: profile.id, fromName: `Dr. ${profile.name || 'Doctor'}`,
       to: activePatient.id, toName: activePatient.name, timestamp: serverTimestamp(),
     });
+    if (sent?._failed) { setNewMessage(text); alert(sent._error || 'Your message was not sent.'); followUp.reload(); }
   };
 
   const handleFileSelect = async (e) => {
@@ -394,6 +398,8 @@ export default function DoctorMessages({ profile }) {
                 </div>
               </div>
 
+              {!followUp.closed && <FollowUpBar {...followUp} clinician />}
+
               {/* Messages */}
               <div style={{ flex: 1, overflowY: 'auto', padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
                 {messages.length === 0 ? (
@@ -405,7 +411,7 @@ export default function DoctorMessages({ profile }) {
               </div>
 
               {/* Input bar */}
-              <div style={{ background: 'white', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
+              {followUp.closed ? <FollowUpBar {...followUp} clinician /> : <div style={{ background: 'white', borderTop: '1px solid #e2e8f0', flexShrink: 0 }}>
                 {isRecording && (
                   <div style={{ padding: '0.5rem 1.25rem', background: '#fef2f2', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444' }} />
@@ -440,7 +446,7 @@ export default function DoctorMessages({ profile }) {
                     </button>
                   )}
                 </div>
-              </div>
+              </div>}
             </>
           )}
         </div>
