@@ -218,7 +218,7 @@ export default function DoctorProfilePage({ session }) {
         return;
       }
 
-      await addDoc(collection(db, 'doctorAppointments'), {
+      const booked = await addDoc(collection(db, 'doctorAppointments'), {
         paymentReference: paid.reference,
         consultationFee: paid.amount,
         doctorId,
@@ -234,6 +234,10 @@ export default function DoctorProfilePage({ session }) {
         sourceSlot: availDoc?.isDefault ? 'auto-generated' : 'configured',
         createdAt: serverTimestamp(),
       });
+      if (booked?._failed) {
+        setBookingState({ status: 'error', error: `${booked._error || 'Your appointment was not saved.'}${paid.reference ? ` Your payment reference is ${paid.reference}.` : ''}` });
+        return;
+      }
 
       // Register patient in doctor's subcollection immediately (not waiting for confirmation)
       await setDoc(doc(db, 'doctors', doctorId, 'patients', clientId), {

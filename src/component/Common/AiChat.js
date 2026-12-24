@@ -1,3 +1,5 @@
+import { payForBooking } from '../../services/paystack';
+import { auth } from '../../services/firestoreShim';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { api } from '../../services/apiClient';
 import { streamAssist } from '../../services/aiStream';
@@ -489,7 +491,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
       return next;
     });
     try {
-      const res = await api('/api/v1/ai/booking/confirm', {
+      const send = () => api('/api/v1/ai/booking/confirm', {
         method: 'POST',
         // A prepared intake rides along in the booking notes, so the
         // clinician reads it before the appointment rather than re-asking.
@@ -501,6 +503,22 @@ export default function AiChat({ clinician = false, embedded = false, careServic
               reason: proposal.kind === 'book' ? withIntake(proposal.reason, intake) : null }
           : { whenIso: proposal.whenIso, reason: withIntake(proposal.reason, intake) },
       });
+      let res = await send();
+      // This clinician charges: pay, then confirm the same card.
+      if (res?.paymentRequired) {
+        const paid = await payForBooking({
+          email: auth.currentUser?.email,
+          amount: Number(res.amount),
+          purpose: res.purpose,
+          metadata: { providerId: res.clinicianId },
+        });
+        if (!paid.ok) throw new Error(paid.reason || 'Payment was not completed.');
+        if (paid.reference) {
+          api('/api/v1/payments/record', { method: 'POST', body: { reference: paid.reference, description: `Visit with ${res.clinicianName}` } }).catch(() => {});
+        }
+        res = await send();
+        if (res?.paymentRequired) throw new Error(`We could not match your payment. Please contact support with reference ${paid.reference}.`);
+      }
       setMessages((m) => {
         const next = [...m];
         if (next[index]) next[index] = { ...next[index], booking: 'done', bookingMessage: res.message };

@@ -2176,6 +2176,10 @@ function MedPatMessages({ profile }) {
       snap => {
         const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         setMessages(msgs);
+        // Seen: stops the unread email, and shows the doctor it was read.
+        if (msgs.some((m) => m.from !== profile.id && m.status !== 'read')) {
+          api(`/api/v1/doctor-chats/${chatId}/read`, { method: 'POST' }).catch(() => {});
+        }
         if (msgs.length > 0) setLastMsgs(prev => ({ ...prev, [activeDoctor.id]: msgs[msgs.length - 1] }));
         setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
       }

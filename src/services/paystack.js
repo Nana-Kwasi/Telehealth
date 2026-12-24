@@ -68,7 +68,7 @@ export async function payForBooking({ email, amount, purpose, metadata }) {
   // Free first consultation (System Config → Payments): nothing to pay, no checkout.
   if (init?.free && init?.reference) {
     await recordPromotionRedemption(init.reference, metadata);
-    return { ok: true, reference: init.reference, amount: 0, free: true, currency: init.currency || 'GHS', message: init.message };
+    return { ok: true, reference: init.reference, amount: init.alreadyPaid ? Number(init.amount) : 0, free: !init.alreadyPaid, currency: init.currency || 'GHS', message: init.message };
   }
 
   // Tax is added on top of the price by the server; tell the person before the checkout opens.

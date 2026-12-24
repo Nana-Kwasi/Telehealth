@@ -343,7 +343,11 @@ export default function ClientSchedule() {
       appointmentData.amountPaid = paid.amount;
       appointmentData.currency = paid.currency;
 
-      await addDoc(collection(db, 'scheduledCalls'), appointmentData);
+      const booked = await addDoc(collection(db, 'scheduledCalls'), appointmentData);
+      if (booked?._failed) {
+        setMessage({ type: 'error', text: `${booked._error || 'Your session was not saved.'}${paid.reference ? ` Your payment reference is ${paid.reference}.` : ''}` });
+        return;
+      }
       
       setMessage({ type: 'success', text: 'Session request submitted successfully! Your therapist will review and confirm the appointment.' });
       setScheduleForm({ date: '', time: '', duration: '30', notes: '' });

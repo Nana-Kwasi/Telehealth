@@ -1,3 +1,4 @@
+import { api } from '../../../services/apiClient';
 import React, { useState, useEffect, useRef } from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine, IconBubble } from '../../Common/EmptyState';
@@ -100,6 +101,10 @@ export default function DoctorMessages({ profile }) {
     const unsub = onSnapshot(q, snap => {
       const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       setMessages(msgs);
+      // Seen: stops the unread email, and shows the other side the message was read.
+      if (msgs.some((m) => m.from !== profile.id && m.status !== 'read')) {
+        api(`/api/v1/doctor-chats/${chatId}/read`, { method: 'POST' }).catch(() => {});
+      }
       if (msgs.length > 0) setLastMsgs(prev => ({ ...prev, [activePatient.id]: msgs[msgs.length - 1] }));
       setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
     });

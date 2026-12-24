@@ -1746,6 +1746,8 @@ export async function addDoc(colRef, data) {
           // `pending` request was stored as an already-confirmed `scheduled` call
           // and the therapist had nothing to accept.
           status: data.status || 'scheduled',
+          // The server checks the session was paid for.
+          ...(data.paymentReference ? { paymentReference: data.paymentReference } : {}),
           metadataJson: JSON.stringify({
             clientName: data.clientName ?? null,
             therapistName: data.therapistName ?? null,

@@ -342,6 +342,10 @@ const ClientVideoCall = ({ profile }) => {
       callData.currency = paid.currency;
 
       const docRef = await addDoc(collection(db, 'scheduledCalls'), callData);
+      if (docRef?._failed) {
+        setMessage({ type: 'error', text: `${docRef._error || 'Your session was not saved.'}${paid.reference ? ` Your payment reference is ${paid.reference}.` : ''}` });
+        return;
+      }
       console.log('✅ Call scheduled successfully with ID:', docRef.id);
       
       setMessage({ type: 'success', text: 'Session request submitted successfully! Your therapist will review and confirm.' });

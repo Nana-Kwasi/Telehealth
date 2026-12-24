@@ -107,7 +107,11 @@ export async function materializePendingBooking(booking, { userId, name, email }
 
   // addDoc usually flags failures instead of throwing. Without this check a
   // failed POST looked identical to a successful one.
-  if (res?._failed) return { ok: false, error: res._error };
+  if (res?._failed) {
+    // Never paid for (parked by an old version): the server will always refuse it.
+    if (!booking.paymentReference) clearPendingBooking();
+    return { ok: false, error: res._error };
+  }
 
   // Denormalised doctor→patient link. Best-effort: the doctor's patient list is
   // derived from appointments anyway, so this must not fail the booking.
