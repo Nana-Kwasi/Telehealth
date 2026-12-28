@@ -990,7 +990,7 @@ const ClientVideoCall = ({ profile }) => {
                           Session with {session.therapistName}
                         </div>
                         <div className="sessions-session-type">
-                          Individual Therapy
+                          {/couple/i.test(session.title || '') ? 'Couple Therapy' : 'Individual Therapy'}
                         </div>
                       </td>
                       <td className="sessions-datetime">

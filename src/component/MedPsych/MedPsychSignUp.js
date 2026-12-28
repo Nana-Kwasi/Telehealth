@@ -196,7 +196,7 @@ export default function MedPsychSignUp({ service = 'medpsych' }) {
               className="zc-btn zc-btn--primary zc-btn--block"
               disabled={!detailsComplete || !policiesDone}
             >
-              Choose a psychiatrist <ChevronRight size={16} />
+              Continue <ChevronRight size={16} />
             </button>
             {!policiesDone && (
               <p className="zc-meta mp-gate-hint">

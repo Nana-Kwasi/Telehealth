@@ -49,11 +49,29 @@ export default function MedPsychBooking() {
   const [reason, setReason] = useState(flow.booking?.reasonForVisit || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [openTimes, setOpenTimes] = useState(null);   // null while checking
+  const [taken, setTaken] = useState(0);              // bumped when a time turns out to be gone
+  const isSecondOpinion = (flow.serviceType || 'medpsych') === 'second_opinion';
+  const alreadyPaid = Boolean(flow.payment?.paid && flow.payment?.reference);
 
   useEffect(() => {
     if (!flow.details?.email) { navigate('/medpsych', { replace: true }); return; }
     if (!flow.therapist?.id) navigate('/medpsych/psychiatrists', { replace: true });
   }, [flow.details, flow.therapist, navigate]);
+
+  const therapistId = flow.therapist?.id;
+  useEffect(() => {
+    if (!therapistId) return undefined;
+    let live = true;
+    setOpenTimes(null);
+    api(`/api/v1/therapists/${therapistId}/open-times?day=${day}&times=${SLOTS.join(',')}&minutes=50`, { authenticated: false })
+      .then((r) => { if (live) setOpenTimes(r?.times || []); })
+      .catch(() => { if (live) setOpenTimes(SLOTS); });   // the server checks again before any payment
+    return () => { live = false; };
+  }, [therapistId, day, taken]);
+  useEffect(() => {
+    if (openTimes && time && !openTimes.includes(time)) setTime('');
+  }, [openTimes, time]);
 
   // ── Returning from Paystack ───────────────────────────────────────────────
   // The hosted checkout sends the user back here with the reference in the
@@ -110,6 +128,19 @@ export default function MedPsychBooking() {
 
       const scheduledAt = `${day}T${time}:00`;
 
+      // Paid already, but the first time was taken: use that payment, never charge twice.
+      const prior = getFlow().payment;
+      if (prior?.paid && prior.reference) {
+        if (prior.therapistId && prior.therapistId !== flow.therapist?.id) {
+          setError('You have already paid for a session with another therapist. Go back and choose them again, or contact support.');
+          setSubmitting(false);
+          return;
+        }
+        updateFlow({ booking: { scheduledAt, durationMinutes: 50, sessionType: 'video', reasonForVisit: reason.trim() } });
+        await completeAfterPayment(prior.reference);
+        return;
+      }
+
       // ── Start a real charge ──────────────────────────────────────────────
       // This used to mint a fake reference (`medpsych_<timestamp>`) and hand it
       // straight to the commit endpoint, so no money ever moved. Paystack is
@@ -125,9 +156,9 @@ export default function MedPsychBooking() {
           // Paystack returns the user here with ?reference=... and the block
           // at the top of this component finishes the booking.
           callbackUrl: window.location.origin + window.location.pathname,
-          metadata: { therapistId: flow.therapist?.id },
+          metadata: { therapistId: flow.therapist?.id, scheduledAt, durationMinutes: 50 },
         },
-      }).catch(() => null);
+      });
 
       if (!init?.authorizationUrl) {
         setError('We could not start the payment. Please try again.');
@@ -140,7 +171,7 @@ export default function MedPsychBooking() {
       const committed = updateFlow({
         step: 'payment',
         booking: { scheduledAt, durationMinutes: 50, sessionType: 'video', reasonForVisit: reason.trim() },
-        payment: { reference: init.reference, amount: rate, currency: init.currency || 'GHS' },
+        payment: { reference: init.reference, amount: rate, currency: init.currency || 'GHS', therapistId: flow.therapist?.id },
       });
 
       const couplePending = (committed.therapyType || '') === 'couples'
@@ -155,6 +186,7 @@ export default function MedPsychBooking() {
       return;
     } catch (err) {
       setError(err?.message || 'We could not start the payment.');
+      setTaken((n) => n + 1);
       setSubmitting(false);
       return;
     }
@@ -257,7 +289,10 @@ export default function MedPsychBooking() {
       }
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(err?.message || 'We could not complete your booking. Please try again.');
+      // The money has moved. Remember it, so another time can be chosen without paying again.
+      updateFlow({ payment: { ...(getFlow().payment || {}), reference, paid: true } });
+      setTaken((n) => n + 1);
+      setError(`${err?.message || 'We could not complete your booking.'} Your payment is safe: choose a time and finish booking, you will not be charged again.`);
       setSubmitting(false);
     }
   };
@@ -267,7 +302,7 @@ export default function MedPsychBooking() {
       <div className="zc-container">
         <span className="zc-badge">Step 3 of 3</span>
         <h1 className="zc-display" style={{ fontSize: 'clamp(1.9rem,3.6vw,3rem)', margin: '1rem 0 2rem' }}>
-          Book your <em>consultation</em>.
+          Book your <em>{isSecondOpinion ? 'consultation' : 'session'}</em>.
         </h1>
 
         <div className="mp-book-grid">
@@ -288,7 +323,9 @@ export default function MedPsychBooking() {
 
             <p className="zc-eyebrow">Pick a time</p>
             <div className="mp-slot-grid">
-              {SLOTS.map((t) => (
+              {openTimes === null ? <span className="zc-meta">Checking times…</span> : null}
+              {openTimes?.length === 0 ? <span className="zc-meta">No times left on this day. Please choose another day.</span> : null}
+              {(openTimes || []).map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -302,27 +339,29 @@ export default function MedPsychBooking() {
 
             <hr className="zc-rule" />
 
-            <label className="zc-label" htmlFor="mp-reason">What would you like reviewed?</label>
+            <label className="zc-label" htmlFor="mp-reason">{isSecondOpinion ? 'What would you like reviewed?' : 'What would you like help with? (optional)'}</label>
             <textarea
               id="mp-reason"
               className="zc-input"
               rows={4}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. I have been prescribed sertraline 50mg and would like a second view on the dose."
+              placeholder={isSecondOpinion
+                ? 'e.g. I have been prescribed sertraline 50mg and would like a second view on the dose.'
+                : 'e.g. We argue often and would like to communicate better.'}
             />
             <p className="zc-meta" style={{ marginTop: '0.5rem' }}>
-              Shared only with the psychiatrist you selected.
+              Shared only with the {isSecondOpinion ? 'specialist' : 'therapist'} you selected.
             </p>
           </div>
 
           <div className="zc-card">
             <p className="zc-eyebrow">Summary</p>
             <div className="mp-summary-row">
-              <span>Psychiatrist</span><strong>{flow.therapist?.name || '—'}</strong>
+              <span>{isSecondOpinion ? 'Specialist' : 'Therapist'}</span><strong>{flow.therapist?.name || '—'}</strong>
             </div>
             <div className="mp-summary-row">
-              <span>Focus</span><strong>{flow.therapist?.specialization || 'Psychiatry'}</strong>
+              <span>Focus</span><strong>{flow.therapist?.specialization || (isSecondOpinion ? 'Psychiatry' : 'Therapy')}</strong>
             </div>
             <div className="mp-summary-row">
               <span>When</span>
@@ -345,7 +384,7 @@ export default function MedPsychBooking() {
               onClick={payAndBook}
               disabled={submitting || !time}
             >
-              {submitting ? 'Completing…' : `Pay GHS ${rate.toFixed(0)} and book`}
+              {submitting ? 'Completing…' : alreadyPaid ? 'Finish booking (already paid)' : `Pay GHS ${rate.toFixed(0)} and book`}
             </button>
 
             <p className="zc-meta mp-nodb-note">

@@ -277,8 +277,8 @@ export default function CoupleWaitingPartner() {
               therapyType: 'couples',
               step: 'therapist',
               details: {
-                fullName: localStorage.getItem(COUPLE_STORAGE_KEYS.myPartnerName) || draft?.invitedByName || '',
-                email: localStorage.getItem(COUPLE_STORAGE_KEYS.myRegistrationEmail) || '',
+                fullName: draft?.invitedByName || localStorage.getItem(COUPLE_STORAGE_KEYS.myPartnerName) || '',
+                email: draft?.invitedByEmail || localStorage.getItem(COUPLE_STORAGE_KEYS.myRegistrationEmail) || '',
               },
             });
             navigate('/medpsych/psychiatrists');

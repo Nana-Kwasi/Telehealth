@@ -28,6 +28,15 @@ function Row({ label, value }) {
   );
 }
 
+const STATUS_LABELS = {
+  awaiting_partner_b: 'Waiting for your partner',
+  partner_b_in_progress: 'Your partner is completing their intake',
+  ready_for_therapist: 'Ready to choose a therapist',
+  therapist_pending_confirm: 'Therapist waiting for confirmation',
+  therapist_selected: 'Therapist chosen',
+  active: 'Active',
+};
+
 export default function CoupleDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -194,7 +203,7 @@ export default function CoupleDashboard() {
         <div className="couple-card">
           <h3>Couple profile</h3>
           <Row label="Relationship" value={couple.relationshipType} />
-          <Row label="Status" value={couple.status} />
+          <Row label="Status" value={STATUS_LABELS[couple.status] || couple.status} />
           <Row
             label="Your intake"
             value={
@@ -220,7 +229,7 @@ export default function CoupleDashboard() {
             }
           />
           <Row
-            label={`${other} intake`}
+            label={`${other}: intake`}
             value={
               couple.partnerA?.intakeComplete && couple.partnerB?.intakeComplete ? 'Complete' : 'Pending'
             }
@@ -245,7 +254,7 @@ export default function CoupleDashboard() {
             </button>
           ) : null}
 
-          {browse && !proposal?.therapistId ? (
+          {browse && !proposal?.therapistId && !couple?.therapistId ? (
             <button
               type="button"
               className="teen-intake-submit"
@@ -256,7 +265,7 @@ export default function CoupleDashboard() {
           ) : null}
 
           {couple?.therapistId ? (
-            <button type="button" className="couple-btn-ghost" onClick={() => navigate('/dashboard')}>
+            <button type="button" className="teen-intake-submit" onClick={() => navigate('/dashboard')}>
               Go to therapy dashboard
             </button>
           ) : null}

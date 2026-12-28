@@ -811,7 +811,12 @@ async function resolveCollection(path, constraints) {
           createdAt: c.createdAt ? Timestamp.fromDate(new Date(c.createdAt)) : null,
         };
       });
-      return toQuerySnapshot(applyInMemoryFilters(items, constraints));
+      // Couple therapy: a session booked by one partner belongs to both, and the server
+      // already limits a client to their own. Filtering by id again hid it from partner B.
+      const own = clientId && !therapistId && String(clientId) === String(getStoredUserId() || '');
+      return toQuerySnapshot(applyInMemoryFilters(items, own
+        ? constraints.filter((c) => c.field !== 'clientId')
+        : constraints));
     }
 
     // The daily check-in / mood journal. The screens use the human-readable string
@@ -3029,10 +3034,13 @@ function _coupleShape(d) {
     partnerA: d.partnerA || {
       authUid: d.partnerAId, name: d.partnerAName, email: d.partnerAEmail,
       clientId: d.partnerAClientId, intakeComplete: d.partnerAIntakeComplete,
+      // Consent is the last section: an intake cannot be complete without it.
+      consentComplete: d.partnerAIntakeComplete,
     },
     partnerB: d.partnerB || {
       authUid: d.partnerBId, name: d.partnerBName, email: d.partnerBEmail,
       clientId: d.partnerBClientId, intakeComplete: d.partnerBIntakeComplete,
+      consentComplete: d.partnerBIntakeComplete,
     },
   };
 }
@@ -3046,7 +3054,12 @@ function _coupleDashboardShape(d) {
   // CoupleDashboard reads `data.couple`; the endpoint calls it `registration`.
   // Without this alias `couple` was undefined, so the screen treated a fully
   // completed couple as still locked ("Therapist browsing unlocks after…").
-  return { ...d, ...shaped, couple: shaped, registration: reg };
+  const isB = String(reg.partnerBId || '') === String(getStoredUserId() || '');
+  return {
+    ...d, ...shaped, couple: shaped, registration: reg,
+    myRole: isB ? 'partnerB' : 'partnerA',
+    otherPartnerName: isB ? reg.partnerAName : reg.partnerBName,
+  };
 }
 
 // Build the { linked, coupleId, partnerRole, intakeComplete } result the couple

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../services/apiClient';
 import { getFlow, updateFlow } from '../../utils/medpsychFlow';
-import { therapistFee, formatFee } from '../../utils/therapistFee';
+import { therapistFee, formatFee, seesCouples } from '../../utils/therapistFee';
 import { resolveFileUrl } from '../../utils/fileUrl';
 import '../../styles/zencare.css';
 import './MedPsych.css';
@@ -31,7 +31,8 @@ export default function MedPsychPsychiatrists() {
   useEffect(() => {
     (async () => {
       const data = await api('/api/v1/therapists', { authenticated: false }).catch(() => []);
-      setList(Array.isArray(data) ? data : []);
+      const all = Array.isArray(data) ? data : [];
+      setList(getFlow().therapyType === 'couples' ? all.filter(seesCouples) : all);
       setLoading(false);
     })();
   }, []);
@@ -41,8 +42,8 @@ export default function MedPsychPsychiatrists() {
       step: 'booking',
       therapist: {
         id: t.id || t.uid,
-        name: t.name || t.fullName || 'Psychiatrist',
-        specialization: t.specialization || t.specialty || 'Psychiatry',
+        name: t.name || t.fullName || (isSecondOpinion ? 'Specialist' : 'Therapist'),
+        specialization: t.specialization || t.specialty || (isSecondOpinion ? 'Psychiatry' : 'Therapist'),
         photoURL: resolveFileUrl(t.photoURL) || null,
         // No invented default. An unpriced psychiatrist used to fall back to
         // 80 and charge that, which is a made-up price for a real payment.
@@ -105,19 +106,21 @@ export default function MedPsychPsychiatrists() {
                     )}
                     <div>
                       <p className="mp-doc-name">{name}</p>
-                      <p className="mp-doc-spec">{t.specialization || t.specialty || 'Psychiatry'}</p>
+                      <p className="mp-doc-spec">{t.specialization || t.specialty || (isSecondOpinion ? 'Psychiatry' : 'Therapist')}</p>
                     </div>
                   </div>
 
                   <p className="mp-doc-body">
                     {t.bio || t.about
-                      || 'Reviews medication and diagnoses for people already under treatment elsewhere.'}
+                      || (isSecondOpinion
+                        ? 'Reviews medication and diagnoses for people already under treatment elsewhere.'
+                        : 'Offers ongoing talking therapy.')}
                   </p>
 
                   <div className="mp-doc-foot">
                     <span className="mp-doc-rate">
                       {formatFee(t)}
-                      <span className="zc-meta" style={{ marginLeft: 4 }}>/ consultation</span>
+                      <span className="zc-meta" style={{ marginLeft: 4 }}>{isSecondOpinion ? '/ consultation' : '/ session'}</span>
                     </span>
                     <span className="mp-doc-pick">{selected ? 'Selected' : 'Select'}</span>
                   </div>
