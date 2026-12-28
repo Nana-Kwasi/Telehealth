@@ -152,7 +152,7 @@ export default function MedPsychBooking() {
         body: {
           email: flow.details.email,
           amount: rate,
-          purpose: 'medpsych',
+          purpose: isSecondOpinion ? 'medpsych' : 'therapy_session',
           // Paystack returns the user here with ?reference=... and the block
           // at the top of this component finishes the booking.
           callbackUrl: window.location.origin + window.location.pathname,

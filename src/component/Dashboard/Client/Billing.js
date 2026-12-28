@@ -49,6 +49,7 @@ export default function ClientBilling() {
     { value: '365', label: 'Last Year' }
   ];
 
+  const [reloads, setReloads] = useState(0);   // bumped after a refund
   useEffect(() => {
     if (!currentUser) return;
 
@@ -115,7 +116,7 @@ export default function ClientBilling() {
     };
 
     fetchBillingData();
-  }, [currentUser]);
+  }, [currentUser, reloads]);
 
   // Filter billing history
   useEffect(() => {
@@ -231,7 +232,7 @@ export default function ClientBilling() {
         <p className="subtitle">Manage your payments and view billing history</p>
       </div>
       <div className="mp-billing-tools"><BillingAssistantPanel /></div>
-      <PaymentsAndRefunds />
+      <PaymentsAndRefunds onRefunded={() => setReloads((n) => n + 1)} />
 
       {/* Billing Summary */}
       <div className="billing-summary">

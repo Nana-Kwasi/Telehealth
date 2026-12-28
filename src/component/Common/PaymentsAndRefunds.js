@@ -17,7 +17,7 @@ const REFUND = {
   REFUNDED: ['Refunded', '#16a34a'], DECLINED: ['Refund declined', '#64748b'], FAILED: ['Refund delayed', '#d97706'],
 };
 
-export default function PaymentsAndRefunds() {
+export default function PaymentsAndRefunds({ onRefunded }) {
   const [payments, setPayments] = useState(null);
   const [refunds, setRefunds] = useState([]);
   const [reasons, setReasons] = useState({});
@@ -58,7 +58,7 @@ export default function PaymentsAndRefunds() {
               </div>
               {canAsk ? (
                 open === p.reference
-                  ? <RefundForm p={p} reasons={reasons} onDone={() => { setOpen(null); load(); }} onCancel={() => setOpen(null)} />
+                  ? <RefundForm p={p} reasons={reasons} onDone={() => { setOpen(null); load(); onRefunded?.(); }} onCancel={() => setOpen(null)} />
                   : <button type="button" className="ct-btn ghost" onClick={() => setOpen(p.reference)}>Request a refund</button>
               ) : null}
               {refunds.filter((r) => r.reference === p.reference).slice(0, 1).map((r) => (
