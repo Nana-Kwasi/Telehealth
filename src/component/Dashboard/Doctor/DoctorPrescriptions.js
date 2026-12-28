@@ -118,7 +118,7 @@ const STATUS_META = {
 const PHARMACY_STATUS_META = {
   sent:                { label: 'Sent',     color: '#1d4ed8' },
   accepted:            { label: 'Accepted', color: '#16a34a' },
-  partially_fulfilled: { label: 'Partial',  color: '#d97706' },
+  partially_fulfilled: { label: 'In progress',  color: '#d97706' },
   ready:               { label: 'Ready',    color: '#16a34a' },
   delivered:           { label: 'Delivered',color: '#475569' },
 };
@@ -1219,7 +1219,7 @@ export default function DoctorPrescriptions({ profile }) {
                       )}
                       {transferredMed && (
                         <div style={{ marginTop: 4, fontSize: '0.7rem', color: '#0369a1', fontWeight: 700 }}>
-                          This drug ({transferredMed.name || 'Drug'}) is transfered to branch ({transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}).
+                          {transferredMed.name || 'This medicine'} was moved to {transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}.
                         </div>
                       )}
                       {pendingClinicalNotes > 0 && (
@@ -1467,7 +1467,7 @@ export default function DoctorPrescriptions({ profile }) {
                 ) : null}
                 {m.drugStatus === 'transferred' && m.transferBranchName ? (
                   <p style={{ margin: '5px 0 0', fontSize: '0.8rem', color: '#0369a1', fontWeight: 700 }}>
-                    This drug ({m.name || 'Drug'}) is transfered to branch ({m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}).
+                    {m.name || 'This medicine'} was moved to {m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}.
                   </p>
                 ) : null}
                 {Array.isArray(m.pharmacyNotes) && m.pharmacyNotes.length > 0 ? (

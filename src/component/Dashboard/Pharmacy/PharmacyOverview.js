@@ -11,7 +11,7 @@ import Paged from '../../Common/Paged';
 const STATUS_LABEL = {
   sent: 'Incoming',
   accepted: 'Accepted',
-  partially_fulfilled: 'Partial',
+  partially_fulfilled: 'In progress',
   ready: 'Ready',
   delivered: 'Delivered',
 };
@@ -104,7 +104,7 @@ function activityTs(rx) {
   return Math.max(toMillis(rx.updatedAt), toMillis(rx.createdAt));
 }
 
-function DeltaRow({ label, cur, prev, suffix = '' }) {
+function DeltaRow({ label, cur, prev, suffix = '', lowerIsBetter = false }) {
   let hint = '—';
   let cls = 'pharmacy-overview-delta--flat';
   if (prev === 0 && cur === 0) hint = '0';
@@ -123,6 +123,9 @@ function DeltaRow({ label, cur, prev, suffix = '' }) {
       cls = 'pharmacy-overview-delta--down';
     }
   }
+  // For counts nobody wants, a fall is the good news.
+  if (lowerIsBetter && cls.endsWith('--up')) cls = 'pharmacy-overview-delta--down';
+  else if (lowerIsBetter && cls.endsWith('--down')) cls = 'pharmacy-overview-delta--up';
   return (
     <div className="pharmacy-overview-delta-row">
       <span className="pharmacy-overview-delta-label">{label}</span>
@@ -399,7 +402,7 @@ export default function PharmacyOverview({ profile }) {
           <div className="pharmacy-overview-period">
             <DeltaRow label="New Rx (by created date)" cur={period.newCur} prev={period.newPrev} />
             <DeltaRow label="Marked delivered" cur={period.doneCur} prev={period.donePrev} />
-            <DeltaRow label="Active branches with no Rx touch" cur={period.idleCur} prev={period.idlePrev} />
+            <DeltaRow lowerIsBetter label="Active branches with no activity" cur={period.idleCur} prev={period.idlePrev} />
           </div>
           <p className="pharmacy-overview-hint">Delivered counts use deliveredAt when set, otherwise delivery status update time.</p>
         </div>

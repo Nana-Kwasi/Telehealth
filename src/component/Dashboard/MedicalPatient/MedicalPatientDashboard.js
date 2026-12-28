@@ -4266,12 +4266,14 @@ const DRUG_STATUS_ICONS = {
   not_available:         { icon: '❌', label: 'Not Available',color: '#dc2626' },
   alternative_suggested: { icon: '🔁', label: 'Alt. Suggested',color: '#7c3aed' },
   approved_replacement:  { icon: '✅', label: 'Approved Alt.',color: '#16a34a' },
+  transfer_requested:    { icon: '🕒', label: 'Awaiting Consent', color: '#0f766e' },
+  transferred:           { icon: '↔️', label: 'Transferred', color: '#0369a1' },
 };
 
 const RX_STATUS_META = {
   sent:                { label: 'Sent to Pharmacy', color: '#1d4ed8', bg: '#eff6ff' },
   accepted:            { label: 'Processing',       color: '#d97706', bg: '#fffbeb' },
-  partially_fulfilled: { label: 'Partial',          color: '#d97706', bg: '#fffbeb' },
+  partially_fulfilled: { label: 'In progress',          color: '#d97706', bg: '#fffbeb' },
   ready:               { label: 'Ready for Pickup', color: '#16a34a', bg: '#f0fdf4' },
   delivered:           { label: 'Delivered',        color: '#475569', bg: '#f8fafc' },
 };
@@ -4553,7 +4555,7 @@ export function MedPatEPharmacy({ profile }) {
                     </div>
                     {transferredMed && (
                       <div style={{ marginTop: '0.35rem', fontSize: '0.74rem', color: '#0369a1', fontWeight: 700 }}>
-                        This drug ({transferredMed.name || 'Drug'}) is transfered to branch ({transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}).
+                        Collect {transferredMed.name || 'this medicine'} at {transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}.
                       </div>
                     )}
                   </div>
@@ -4593,7 +4595,7 @@ export function MedPatEPharmacy({ profile }) {
                     )}
                     {m.drugStatus === 'transferred' && m.transferBranchName && (
                       <div style={{ fontSize: '0.78rem', color: '#0369a1', marginTop: 4, background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 6, padding: '3px 8px', display: 'inline-block' }}>
-                        This drug ({m.name || 'Drug'}) is transfered to branch ({m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}).
+                        Collect {m.name || 'this medicine'} at {m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}.
                       </div>
                     )}
                     {m.transferRequestStatus === 'superseded' && (

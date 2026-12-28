@@ -1157,7 +1157,7 @@ export default function ClientDetails() {
                       )}
                       {transferredMed && (
                         <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: '#0369a1', background: '#eff6ff', padding: '0.45rem 0.65rem', borderRadius: 6, border: '1px solid #bfdbfe' }}>
-                          This drug ({transferredMed.name || 'Drug'}) is transfered to branch ({transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}).
+                          {transferredMed.name || 'This medicine'} was moved to {transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}.
                         </p>
                       )}
                       <p style={{ margin: '0.4rem 0 0', fontSize: '0.72rem', color: '#94a3b8', textAlign: 'right' }}>Tap card for full details</p>
@@ -1831,7 +1831,7 @@ export default function ClientDetails() {
                 <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#64748b' }}>{[m.dosage, m.frequency, doseWhen(m), m.duration].filter(Boolean).join(' · ') || '—'}</p>
                 {m.drugStatus === 'transferred' && m.transferBranchName ? (
                   <p style={{ margin: '5px 0 0', fontSize: '0.8rem', color: '#0369a1', fontWeight: 700 }}>
-                    This drug ({m.name || 'Drug'}) is transfered to branch ({m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}).
+                    {m.name || 'This medicine'} was moved to {m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}.
                   </p>
                 ) : null}
               </div>

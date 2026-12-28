@@ -49,7 +49,7 @@ const DRUG_STATUS_META = {
 const RX_STATUS_META = {
   sent:                { label: 'Sent',        badge: 'badge-blue'   },
   accepted:            { label: 'Accepted',    badge: 'badge-green'  },
-  partially_fulfilled: { label: 'Partial',     badge: 'badge-yellow' },
+  partially_fulfilled: { label: 'In progress',     badge: 'badge-yellow' },
   ready:               { label: 'Ready',       badge: 'badge-green'  },
   delivered:           { label: 'Delivered',   badge: 'badge-gray'   },
 };
