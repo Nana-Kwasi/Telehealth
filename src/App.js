@@ -201,8 +201,10 @@ export default function App() {
           sessionStorage.removeItem('previousSession');
         }
         try {
-          const { clearCoupleLocalSession } = await import('./services/coupleTherapyService');
-          clearCoupleLocalSession();
+          const { clearCoupleLocalSession, hasUnpaidCoupleSignup } = await import('./services/coupleTherapyService');
+          // Nobody is signed in during a couple sign-up: accounts open at payment.
+          // Clearing it here lost the sign-up on every refresh while waiting.
+          if (!hasUnpaidCoupleSignup()) clearCoupleLocalSession();
         } catch {
           /* ignore */
         }

@@ -16,16 +16,28 @@ import './CoupleTherapyIntake.css';
 export default function CoupleWaitingPartner() {
   const navigate = useNavigate();
   const location = useLocation();
-  const coupleId = location.state?.coupleId || localStorage.getItem(COUPLE_STORAGE_KEYS.coupleId);
+  // The "your partner has finished" email opens this page on any device.
+  const emailedToken = new URLSearchParams(location.search).get('token');
+  if (emailedToken && localStorage.getItem(COUPLE_STORAGE_KEYS.inviteToken) !== emailedToken) {
+    localStorage.setItem(COUPLE_STORAGE_KEYS.inviteToken, emailedToken);
+    localStorage.setItem(COUPLE_STORAGE_KEYS.partnerRole, 'partnerA');
+  }
+  const coupleId = emailedToken ? null : location.state?.coupleId || localStorage.getItem(COUPLE_STORAGE_KEYS.coupleId);
   // DRAFT MODE: the sign-up has not been paid for, so there is no couple record
   // to poll — only the draft, keyed by the invite token.
   const draftToken =
+    emailedToken ||
     location.state?.draftToken ||
     (!coupleId ? localStorage.getItem(COUPLE_STORAGE_KEYS.inviteToken) : null);
   const isDraft = Boolean(draftToken) && !coupleId;
+  const isPartnerB = isDraft
+    && (location.state?.partnerRole || localStorage.getItem(COUPLE_STORAGE_KEYS.partnerRole)) === 'partnerB';
   const [draft, setDraft] = useState(null);
   const [dash, setDash] = useState(() => buildLocalWaitingFallback(coupleId));
-  const [inviteUrl, setInviteUrl] = useState(location.state?.inviteUrl || '');
+  const [inviteUrl, setInviteUrl] = useState(
+    location.state?.inviteUrl
+      || (isDraft && !isPartnerB ? `${window.location.origin}/couple/join?token=${encodeURIComponent(draftToken)}` : ''),
+  );
   const [loading, setLoading] = useState(true);
   const [resending, setResending] = useState(false);
   const [message, setMessage] = useState('');
@@ -162,6 +174,28 @@ export default function CoupleWaitingPartner() {
   const bAccepted = isDraft ? Boolean(draft?.partnerBAccepted) : true;
   const readyToPay = isDraft ? Boolean(draft?.readyToPay) : false;
 
+  // The invited partner is finished here: the other one books and pays.
+  if (isPartnerB) {
+    const inviter = draft?.invitedByName || 'Your partner';
+    const booked = String(draft?.status || '').toLowerCase() === 'committed';
+    return (
+      <div className="teen-intake-page">
+        <div className="couple-banner-ok">
+          <h2>{booked ? 'Your account is ready' : 'You are all set'}</h2>
+          <p>
+            {booked
+              ? 'Your first session is booked. Sign in with your email and the password you chose.'
+              : `Your private intake is complete. ${inviter} will now choose a therapist and book the first session. Your account opens as soon as that is paid for, and we will email you.`}
+          </p>
+        </div>
+        {syncWarning ? <p className="teen-intake-error">{syncWarning}</p> : null}
+        {booked ? (
+          <button type="button" className="teen-intake-submit" onClick={() => navigate('/login')}>Sign in</button>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="teen-intake-page">
       {syncWarning ? (
@@ -174,7 +208,7 @@ export default function CoupleWaitingPartner() {
       ) : null}
 
       <div className="couple-banner-ok">
-        <h2>Waiting for {partnerName}</h2>
+        <h2>{bDone ? 'You are both ready' : `Waiting for ${partnerName}`}</h2>
         <p>
           Your intake is complete.{' '}
           {bDone
@@ -207,7 +241,7 @@ export default function CoupleWaitingPartner() {
         </p>
       </div>
 
-      {inviteUrl ? (
+      {inviteUrl && !(isDraft && bAccepted) ? (
         <div className="couple-card">
           <h3>Partner invitation</h3>
           <p className="couple-invite-link">{inviteUrl}</p>
@@ -215,9 +249,11 @@ export default function CoupleWaitingPartner() {
             <button type="button" className="couple-btn-ghost" onClick={onShare}>
               Share link
             </button>
-            <button type="button" className="couple-btn-ghost" onClick={onResend} disabled={resending}>
-              {resending ? 'Sending…' : 'Resend email'}
-            </button>
+            {isDraft ? null : (
+              <button type="button" className="couple-btn-ghost" onClick={onResend} disabled={resending}>
+                {resending ? 'Sending…' : 'Resend email'}
+              </button>
+            )}
           </div>
         </div>
       ) : null}
@@ -241,7 +277,7 @@ export default function CoupleWaitingPartner() {
               therapyType: 'couples',
               step: 'therapist',
               details: {
-                fullName: localStorage.getItem(COUPLE_STORAGE_KEYS.myPartnerName) || '',
+                fullName: localStorage.getItem(COUPLE_STORAGE_KEYS.myPartnerName) || draft?.invitedByName || '',
                 email: localStorage.getItem(COUPLE_STORAGE_KEYS.myRegistrationEmail) || '',
               },
             });

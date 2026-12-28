@@ -205,6 +205,12 @@ export async function linkCouplePartnerAuth(coupleId, partnerKey, { authUid, cli
   });
 }
 
+/** A couple sign-up that is not paid for yet: it has an invitation but no couple record. */
+export function hasUnpaidCoupleSignup() {
+  if (typeof localStorage === 'undefined') return false;
+  return Boolean(localStorage.getItem(COUPLE_STORAGE_KEYS.inviteToken)) && !localStorage.getItem(COUPLE_STORAGE_KEYS.coupleId);
+}
+
 export function clearCoupleLocalSession() {
   if (typeof localStorage === 'undefined') return;
   Object.values(COUPLE_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));

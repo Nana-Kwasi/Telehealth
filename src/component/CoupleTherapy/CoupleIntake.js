@@ -69,6 +69,16 @@ export default function CoupleIntake() {
       // halfway through.
       if (isDraft) {
         setActivePartnerKey(initialRole === 'partnerB' ? 'partnerB' : 'partnerA');
+        // They typed these a moment ago; do not ask twice.
+        const known = {
+          fullName: localStorage.getItem(COUPLE_STORAGE_KEYS.myPartnerName) || '',
+          email: initialRole === 'partnerB' ? '' : localStorage.getItem(COUPLE_STORAGE_KEYS.myRegistrationEmail) || '',
+        };
+        setForm((f) => ({
+          ...f,
+          ...(known.fullName && !f.fullName ? { fullName: known.fullName } : {}),
+          ...(known.email && !f.email ? { email: known.email } : {}),
+        }));
         setLoading(false);
         return;
       }
@@ -152,6 +162,18 @@ export default function CoupleIntake() {
     })();
   }, [activeCoupleId, activePartnerKey, sectionIndex, sections, bootstrapped]);
 
+  // Before payment the answers live only on this page, so a refresh would lose them.
+  useEffect(() => {
+    if (!isDraft) return undefined;
+    const warn = (e) => {
+      if (leavingRef.current || !Object.keys(draftSectionsRef.current).length) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDraft]);
+
   const persistSection = async () => {
     const section = sections[sectionIndex];
     const payload =
@@ -225,11 +247,11 @@ export default function CoupleIntake() {
         // Paystack took the money and the commit then refused it.
         leavingRef.current = true;
         if (activePartnerKey !== 'partnerA') {
-          navigate('/couple/waiting', { state: { draftToken }, replace: true });
+          navigate('/couple/waiting', { state: { draftToken, partnerRole: activePartnerKey }, replace: true });
           return;
         }
         if (!res?.readyToPay) {
-          navigate('/couple/waiting', { state: { draftToken }, replace: true });
+          navigate('/couple/waiting', { state: { draftToken, partnerRole: activePartnerKey }, replace: true });
           return;
         }
 
