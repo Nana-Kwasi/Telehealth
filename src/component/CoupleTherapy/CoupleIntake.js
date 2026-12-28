@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { COUPLE_STORAGE_KEYS } from '../../utils/coupleTherapyConfig';
 import { api } from '../../services/apiClient';
 import { updateFlow } from '../../utils/medpsychFlow';
+import { ownAnswers } from '../../utils/coupleIntakeSections';
 import CoupleSectionForm from './CoupleSectionForm';
 import {
   loadSectionData,
@@ -176,14 +177,13 @@ export default function CoupleIntake() {
 
   const persistSection = async () => {
     const section = sections[sectionIndex];
-    const payload =
-      section.id === 'consent'
-        ? {
+    const payload = ownAnswers(section, section.id === 'consent'
+      ? {
             ...form,
             signedAt: new Date().toISOString(),
             consentDate: new Date().toISOString().split('T')[0],
           }
-        : form;
+      : form);
 
     // Nothing to save to yet — no couple, no account. Answers are held in
     // `form` (the section-loading effect is inert while activeCoupleId is

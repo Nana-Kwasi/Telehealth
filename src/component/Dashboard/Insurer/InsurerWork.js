@@ -37,7 +37,7 @@ export function InsOverview({ me }) {
       <div className="dx-alert" style={{ background: '#f0fdf4', borderColor: '#86efac', color: '#14532d' }}>
         <span style={{ fontSize: '1.6rem' }}>🛡️</span>
         <div style={{ flex: 1 }}><strong style={{ fontSize: '1.05rem' }}>{money(prevented)} stopped before you paid it</strong>
-          <p>{d.blocked?.count || 0} invalid requests blocked at the counter · {d.deniedByPatient?.count || 0} claims your members said they never received · last {d.days} days</p></div>
+          <p>{d.blocked?.count || 0} invalid request{d.blocked?.count === 1 ? '' : 's'} blocked at the counter · {d.deniedByPatient?.count || 0} claim{d.deniedByPatient?.count === 1 ? '' : 's'} your members said they never received · last {d.days} days</p></div>
       </div>
       <div className="dx-today">
         <Kpi label="Claims to review" value={q.to_review || 0} color="#7c3aed" sub={`${q.queried || 0} queried`} onClick={() => navigate('/dashboard/claims')} />

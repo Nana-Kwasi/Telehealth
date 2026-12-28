@@ -133,7 +133,7 @@ function Overview({ onTab }) {
               <h3>Insurer platform fees</h3>
               <p className="ct-meta">Insurers pay their providers directly; NessaHub charges each insurer a fee per claim, invoiced monthly.</p>
               <ul className="af-rates">
-                {d.insurers.map((i) => <li key={i.insurer}><span>{i.insurer} — {i.claims} claims × {GHS(i.feePerClaim)}</span><strong>{GHS(i.fees)}</strong></li>)}
+                {d.insurers.map((i) => <li key={i.insurer}><span>{i.insurer} — {i.claims} claim{i.claims === 1 ? '' : 's'} × {GHS(i.feePerClaim)}</span><strong>{GHS(i.fees)}</strong></li>)}
                 {d.insurers.length === 0 ? <li className="ct-meta">No claims in this period.</li> : null}
               </ul>
             </section>

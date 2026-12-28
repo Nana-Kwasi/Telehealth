@@ -4,6 +4,7 @@ import { EmptyLine, IconBubble } from '../../Common/EmptyState';
 import { Users, ArrowLeft, ShieldAlert, RefreshCw } from 'lucide-react';
 import { listMyCouples, getCoupleCaseForTherapist } from '../../../services/coupleTherapyService';
 import './CoupleCases.css';
+import { readableSections } from '../../../utils/coupleIntakeSections';
 import Paged from '../../Common/Paged';
 
 // Web counterpart of the mobile TherapistCoupleCaseScreen. A therapist matched to
@@ -25,13 +26,6 @@ function parseSectionData(raw) {
   }
 }
 
-function prettyKey(k) {
-  return String(k)
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .replace(/^\w/, (c) => c.toUpperCase());
-}
-
 function renderValue(v) {
   if (v == null || v === '') return '—';
   if (Array.isArray(v)) return v.length ? v.join(', ') : '—';
@@ -46,13 +40,20 @@ function fmtDate(value) {
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString();
 }
 
+const STATUS_LABELS = {
+  pending: 'Waiting for partner', waiting_intake: 'Waiting for partner', awaiting_partner_b: 'Waiting for partner',
+  matching: 'Choosing a therapist', ready_for_therapist: 'Choosing a therapist',
+  therapist_proposed: 'Therapist proposed', therapist_pending_confirm: 'Therapist proposed',
+  matched: 'Matched', therapist_selected: 'Matched', active: 'Active',
+};
+
 function StatusPill({ status }) {
   const s = String(status || '').toLowerCase();
   const tone =
     s.includes('matched') || s.includes('therapist_selected') || s === 'active' ? 'ok'
       : s.includes('proposed') || s.includes('pending') ? 'warn'
         : 'muted';
-  return <span className={`cc-pill cc-pill-${tone}`}>{status || 'unknown'}</span>;
+  return <span className={`cc-pill cc-pill-${tone}`}>{STATUS_LABELS[s] || status || 'Unknown'}</span>;
 }
 
 export default function CoupleCases() {
@@ -93,15 +94,15 @@ export default function CoupleCases() {
     }
   }, []);
 
-  // Group the flat intake list by partner, newest section first.
+  // Group the flat intake list by partner, in the order the questions were asked.
   const intakesByPartner = useMemo(() => {
     const list = Array.isArray(caseData?.intakes) ? caseData.intakes : [];
     const out = { A: [], B: [] };
     list.forEach((row) => {
       const key = String(row.partnerKey || '').toUpperCase() === 'B' ? 'B' : 'A';
-      out[key].push(row);
+      out[key].push({ id: row.id, sectionId: row.sectionId, when: row.submittedAt || row.createdAt, data: parseSectionData(row.sectionData) });
     });
-    return out;
+    return { A: readableSections(out.A), B: readableSections(out.B) };
   }, [caseData]);
 
   const couple = caseData?.couple || caseData?.registration || null;
@@ -154,13 +155,12 @@ export default function CoupleCases() {
                   <div className="cc-empty-sm"><EmptyLine icon={HI.Health} tone="indigo">No intake sections submitted yet.</EmptyLine></div>
                 ) : (
                   intakesByPartner[key].map((row) => {
-                    const data = parseSectionData(row.sectionData);
-                    const entries = Object.entries(data);
+                    const entries = row.answers;
                     return (
                       <div key={row.id} className="cc-section">
                         <div className="cc-section-head">
-                          <h3>{prettyKey(row.sectionId)}</h3>
-                          <span className="cc-when">{fmtDate(row.submittedAt || row.createdAt)}</span>
+                          <h3>{row.title}</h3>
+                          <span className="cc-when">{fmtDate(row.when)}</span>
                         </div>
                         {entries.length === 0 ? (
                           <div className="cc-empty-sm"><EmptyLine icon={HI.PrescriptionDocument} tone="violet">No answers recorded.</EmptyLine></div>
@@ -168,7 +168,7 @@ export default function CoupleCases() {
                           <dl className="cc-kv">
                             {entries.map(([k, v]) => (
                               <div key={k}>
-                                <dt>{prettyKey(k)}</dt>
+                                <dt>{k}</dt>
                                 <dd>{renderValue(v)}</dd>
                               </div>
                             ))}

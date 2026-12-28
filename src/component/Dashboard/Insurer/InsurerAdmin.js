@@ -61,7 +61,7 @@ function RunDrawer({ id, can, onClose, onChanged }) {
   const paid = async () => { try { await post(`${INS}/finance/runs/${id}/paid`, { paymentReference: ref }); await reload(); onChanged(); } catch (e) { alert(e?.message); } };
   if (!r) return <Modal title="Payment file" onClose={onClose}><Empty>Loading…</Empty></Modal>;
   return (
-    <Modal title={`Payment file ${r.ref}`} sub={`${r.status === 'PAID' ? 'paid' : 'awaiting payment'} · ${money(r.totalAmount)} · ${r.claimCount} claims`} onClose={onClose}
+    <Modal title={`Payment file ${r.ref}`} sub={`${r.status === 'PAID' ? 'paid' : 'awaiting payment'} · ${money(r.totalAmount)} · ${r.claimCount} claim${r.claimCount === 1 ? '' : 's'}`} onClose={onClose}
       footer={<>
         <button type="button" className="dx-btn" style={{ marginRight: 'auto' }} onClick={() => downloadCsv(`${INS}/export/claims.csv?runId=${id}`, `${r.ref}.csv`).catch(e => alert(e.message))}>⬇ Download payment file (CSV)</button>
         {can && r.status === 'DRAFT' && <><input className="dx-input" placeholder="Reference of the payment you made" value={ref} onChange={e => setRef(e.target.value)} /><button type="button" className="dx-btn dx-btn--primary" disabled={!ref.trim()} onClick={paid}>Record payment & notify providers</button></>}
@@ -103,11 +103,11 @@ export function InsReports() {
             <section className="dx-card dx-span-6"><div className="dx-card-head"><h2 className="dx-card-title">Top medicines by cost</h2></div>
               <table className="dx-table"><tbody>{(r.topMedicines || []).map(m => <tr key={m.name}><td><b>{m.name}</b></td><td>{Number(m.quantity)} units</td><td>{money(m.amount)}</td></tr>)}</tbody></table></section>
             <section className="dx-card dx-span-6"><div className="dx-card-head"><h2 className="dx-card-title">Top diagnoses (ICD-10)</h2></div>
-              {(r.topDiagnoses || []).length ? <table className="dx-table"><tbody>{r.topDiagnoses.map(d => <tr key={d.code}><td><b>{d.code}</b></td><td>{d.claims} claims</td><td>{money(d.amount)}</td></tr>)}</tbody></table> : <Empty>No coded claims yet.</Empty>}</section>
+              {(r.topDiagnoses || []).length ? <table className="dx-table"><tbody>{r.topDiagnoses.map(d => <tr key={d.code}><td><b>{d.code}</b></td><td>{d.claims} claim{d.claims === 1 ? '' : 's'}</td><td>{money(d.amount)}</td></tr>)}</tbody></table> : <Empty>No coded claims yet.</Empty>}</section>
             <section className="dx-card dx-span-6"><div className="dx-card-head"><h2 className="dx-card-title">Employer groups</h2></div>
-              <table className="dx-table"><tbody>{(r.byGroup || []).map(g => <tr key={g.groupName}><td><b>{g.groupName}</b></td><td>{g.members} members</td><td>{money(g.spendYtd)} YTD</td></tr>)}</tbody></table></section>
+              <table className="dx-table"><tbody>{(r.byGroup || []).map(g => <tr key={g.groupName}><td><b>{g.groupName}</b></td><td>{g.members} member{g.members === 1 ? '' : 's'}</td><td>{money(g.spendYtd)} YTD</td></tr>)}</tbody></table></section>
             <section className="dx-card dx-span-6"><div className="dx-card-head"><h2 className="dx-card-title">By provider type</h2></div>
-              <table className="dx-table"><tbody>{(r.byProviderType || []).map(p => <tr key={p.type}><td><b>{p.type}</b></td><td>{p.claims} claims</td><td>{money(p.amount)}</td></tr>)}</tbody></table></section>
+              <table className="dx-table"><tbody>{(r.byProviderType || []).map(p => <tr key={p.type}><td><b>{p.type}</b></td><td>{p.claims} claim{p.claims === 1 ? '' : 's'}</td><td>{money(p.amount)}</td></tr>)}</tbody></table></section>
           </div>
         </>
       )}

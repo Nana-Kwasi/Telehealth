@@ -50,7 +50,7 @@ function Overview({ insurers }) {
       <div className="dx-alert" style={{ background: '#f0fdf4', borderColor: '#86efac', color: '#14532d' }}>
         <span style={{ fontSize: '1.6rem' }}>🛡️</span>
         <div style={{ flex: 1 }}><strong style={{ fontSize: '1.05rem' }}>{money(prevented)} stopped before it was paid</strong>
-          <p>{d.blocked?.count || 0} blocked at the counter ({money(d.blocked?.amount)}) · {d.deniedByPatient?.count || 0} claims the patient said they never received ({money(d.deniedByPatient?.amount)}) · last {d.days} days</p></div>
+          <p>{d.blocked?.count || 0} blocked at the counter ({money(d.blocked?.amount)}) · {d.deniedByPatient?.count || 0} claim{d.deniedByPatient?.count === 1 ? '' : 's'} the patient said they never received ({money(d.deniedByPatient?.amount)}) · last {d.days} days</p></div>
       </div>
       <div className="dx-today">
         <Kpi label="Active insurers" value={d.insurers} color="#0369a1" />
