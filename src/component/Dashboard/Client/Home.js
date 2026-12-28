@@ -1,4 +1,5 @@
 import { getJoinWindow } from '../../../utils/sessionJoinWindow';
+import { plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect } from 'react';
 import { isBookedSession } from '../../../utils/sessionStatus';
 import { localYmd, stepMonth } from '../../../utils/localDate';
@@ -2061,7 +2062,7 @@ export default function ClientHome({ profile }) {
                   <div className="mp-rx-icon"><Pill size={16} /></div>
                   <div className="mp-rx-info">
                     <p className="mp-rx-name">{rx.medication || rx.medications?.[0]?.name || 'Medication'}</p>
-                    <p className="mp-rx-meta">{rx.dosage || ''}{rx.medications?.[0]?.frequency ? ' · ' + rx.medications[0].frequency : ''}</p>
+                    <p className="mp-rx-meta">{rx.dosage || ''}{rx.medications?.[0]?.frequency ? ' · ' + plainFrequency(rx.medications[0].frequency) : ''}</p>
                     <p className="mp-rx-doctor">{rx.doctorName || 'Your psychiatrist'}</p>
                   </div>
                   <span className="mp-rx-badge">Active</span>

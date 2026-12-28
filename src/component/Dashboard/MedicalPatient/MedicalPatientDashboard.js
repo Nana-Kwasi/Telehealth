@@ -1,5 +1,5 @@
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
-import { doseWhen } from '../../../utils/doseTimes';
+import { plainWhen, plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LabValues from '../../Common/LabValues';
 import AiAssistantFab from '../../Common/AiAssistantFab';
@@ -772,7 +772,7 @@ function MedPatHome({ profile }) {
                   <div className="mp-rx-icon"><Pill size={16} /></div>
                   <div className="mp-rx-info">
                     <p className="mp-rx-name">{rx.medication || rx.medicationName || 'Medication'}</p>
-                    <p className="mp-rx-meta">{rx.dosage || ''}{rx.frequency ? ' · ' + rx.frequency : ''}</p>
+                    <p className="mp-rx-meta">{rx.dosage || ''}{rx.frequency ? ' · ' + plainFrequency(rx.frequency) : ''}</p>
                     <p className="mp-rx-doctor">Dr. {rx.doctorName || 'Doctor'}</p>
                   </div>
                   <span className="mp-rx-badge">Active</span>
@@ -2034,8 +2034,8 @@ export function MedPatPrescriptions({ profile }) {
           <div key={i} className="mp-rx-card-details" style={i > 0 ? { borderTop: '1px solid #e2e8f0', marginTop: '0.5rem', paddingTop: '0.5rem' } : {}}>
             {i > 0 && <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', marginBottom: '0.4rem' }}>{m.name}</div>}
             {m.dosage && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Dosage</span><span>{m.dosage}</span></div>}
-            {m.frequency && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Frequency</span><span>{m.frequency}</span></div>}
-            {doseWhen(m) && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">When</span><span>{doseWhen(m)}</span></div>}
+            {m.frequency && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Frequency</span><span>{plainFrequency(m.frequency)}</span></div>}
+            {plainWhen(m) && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">When</span><span>{plainWhen(m)}</span></div>}
             {m.duration && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Duration</span><span>{m.duration}</span></div>}
             {m.quantity && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Quantity</span><span>{m.quantity}{m.quantityUnit ? ` ${m.quantityUnit}` : ''}</span></div>}
             {i === 0 && rx.createdAt?.toDate && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Date</span><span>{rx.createdAt.toDate().toLocaleDateString()}</span></div>}
@@ -2630,7 +2630,7 @@ function MedPatHistory({ profile }) {
                           <div style={{ flex: 1 }}>
                             <p style={{ margin: '0 0 0.2rem', fontWeight: 700, fontSize: '0.95rem', color: '#0f172a' }}>{rx.medication}</p>
                             {rx.dosage && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Dosage: {rx.dosage}</p>}
-                            {rx.frequency && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Frequency: {rx.frequency}</p>}
+                            {rx.frequency && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Frequency: {plainFrequency(rx.frequency)}</p>}
                             {rx.duration && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Duration: {rx.duration}</p>}
                             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.4rem', flexWrap: 'wrap' }}>
                               <span style={{ background: '#dbeafe', color: '#1e6bb8', padding: '0.1rem 0.55rem', borderRadius: 4, fontSize: '0.72rem', fontWeight: 700 }}>Active</span>
@@ -2655,7 +2655,7 @@ function MedPatHistory({ profile }) {
                           <div style={{ flex: 1 }}>
                             <p style={{ margin: '0 0 0.2rem', fontWeight: 700, fontSize: '0.95rem', color: '#0f172a' }}>{rx.medication}</p>
                             {rx.dosage && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Dosage: {rx.dosage}</p>}
-                            {rx.frequency && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Frequency: {rx.frequency}</p>}
+                            {rx.frequency && <p style={{ margin: '0 0 0.15rem', fontSize: '0.8rem', color: '#475569' }}>Frequency: {plainFrequency(rx.frequency)}</p>}
                             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.4rem', flexWrap: 'wrap' }}>
                               <span style={{ background: '#dcfce7', color: '#16a34a', padding: '0.1rem 0.55rem', borderRadius: 4, fontSize: '0.72rem', fontWeight: 700 }}>✓ Completed</span>
                               {rx.doctorName && <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Dr. {rx.doctorName}</span>}
@@ -4584,7 +4584,7 @@ export function MedPatEPharmacy({ profile }) {
                   <div>
                     <b style={{ fontSize: '0.875rem', color: '#0f172a' }}>{m.name}</b>
                     {m.strength && <span style={{ fontSize: '0.75rem', color: '#64748b' }}> ({m.strength})</span>}
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 2 }}>{[m.dosage, m.frequency, doseWhen(m), [m.duration, m.durationUnit].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 2 }}>{[m.dosage, plainFrequency(m.frequency), plainWhen(m), [m.duration, m.durationUnit].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
                     {m.alternativeSuggested && (
                       <div style={{ fontSize: '0.78rem', color: '#7c3aed', marginTop: 4, background: '#fdf4ff', border: '1px solid #e9d5ff', borderRadius: 6, padding: '3px 8px', display: 'inline-block' }}>
                         🔁 Alternative: {m.alternativeSuggested} {m.drugStatus === 'approved_replacement'
