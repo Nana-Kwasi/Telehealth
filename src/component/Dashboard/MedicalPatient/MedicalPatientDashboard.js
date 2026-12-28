@@ -1,4 +1,5 @@
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
+import { collectAt } from '../../../utils/pharmacyTransfers';
 import { plainWhen, plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LabValues from '../../Common/LabValues';
@@ -4489,7 +4490,7 @@ export function MedPatEPharmacy({ profile }) {
               {prescriptions.map(rx => {
                 const pm = rx.pharmacyStatus ? (RX_STATUS_META[rx.pharmacyStatus] || null) : null;
                 const meds = rx.medications || [];
-                const transferredMed = meds.find(m => m.drugStatus === 'transferred' && m.transferBranchName);
+                const transferredMed = meds.find(m => collectAt(m, rx));
                 return (
                   <div key={rx.id} style={{ background: 'white', borderRadius: 14, border: '1.5px solid #e2e8f0', padding: '1.25rem', boxShadow: '0 1px 4px rgba(0,0,0,0.05)', cursor: 'pointer' }}
                     onClick={() => setSelectedRx(rx)}>
@@ -4561,7 +4562,7 @@ export function MedPatEPharmacy({ profile }) {
                     </div>
                     {transferredMed && (
                       <div style={{ marginTop: '0.35rem', fontSize: '0.74rem', color: '#0369a1', fontWeight: 700 }}>
-                        Collect {transferredMed.name || 'this medicine'} at {transferredMed.transferBranchName}{transferredMed.transferBranchAddress ? `, ${transferredMed.transferBranchAddress}` : ''}.
+                        Collect {transferredMed.name || 'this medicine'} at {collectAt(transferredMed, rx)}.
                       </div>
                     )}
                   </div>
@@ -4599,9 +4600,9 @@ export function MedPatEPharmacy({ profile }) {
                         {m.alternativeRationale ? ` · Why: ${m.alternativeRationale}` : ''}
                       </div>
                     )}
-                    {m.drugStatus === 'transferred' && m.transferBranchName && (
+                    {collectAt(m, selectedRx) && (
                       <div style={{ fontSize: '0.78rem', color: '#0369a1', marginTop: 4, background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 6, padding: '3px 8px', display: 'inline-block' }}>
-                        Collect {m.name || 'this medicine'} at {m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}.
+                        Collect {m.name || 'this medicine'} at {collectAt(m, selectedRx)}.
                       </div>
                     )}
                     {m.transferRequestStatus === 'superseded' && (

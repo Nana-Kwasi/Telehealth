@@ -549,7 +549,7 @@ export default function BranchPrescriptionOps({ profile }) {
                     Approved alternative: <b>{med.alternativeSuggested}</b>
                   </div>
                 )}
-                {med.transferBranchName && med.transferOutcome !== 'not_received'
+                {med.transferBranchName && med.transferOutcome !== 'not_received' && med.drugStatus !== 'not_available' && !med.pickupDeliveredAt
                   && (med.transferBranchId || '') !== (profile?.id || '') && (
                   <div style={{ fontSize: '0.8rem', color: med.transferOutcome === 'received' ? '#15803d' : '#0369a1', marginTop: 4, fontWeight: med.transferOutcome === 'received' ? 700 : 400 }}>
                     {med.transferOutcome === 'received'
@@ -557,7 +557,7 @@ export default function BranchPrescriptionOps({ profile }) {
                       : `↔️ Transferred to ${med.transferBranchName}${med.transferBranchAddress ? ` · ${med.transferBranchAddress}` : ''} · awaiting their confirmation.`}
                   </div>
                 )}
-                {med.transferOutcome === 'received' && (med.transferBranchId || '') === (profile?.id || '') && (
+                {med.transferOutcome === 'received' && med.drugStatus !== 'not_available' && (med.transferBranchId || '') === (profile?.id || '') && (
                   <div style={{ fontSize: '0.8rem', color: '#15803d', marginTop: 4, fontWeight: 700 }}>
                     ✓ Received from {med.transferFromBranchName || 'the sending branch'} and confirmed available here.
                   </div>
