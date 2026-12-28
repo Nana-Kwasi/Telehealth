@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { doseWhen } from '../../../utils/doseTimes';
 import { useParams, useNavigate } from 'react-router-dom';
 import AdherencePanel from '../../Common/AdherencePanel';
 import RecordGapsPanel from '../../Common/RecordGapsPanel';
@@ -1357,7 +1358,7 @@ export default function DoctorPatientDetail({ profile }) {
             {(viewingRx.medications || []).map((m, i) => (
               <div key={i} style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '0.75rem', marginBottom: '0.5rem' }}>
                 <p style={{ margin: 0, fontWeight: 700 }}>{m.name || 'Medication'}{m.strength ? ` (${m.strength})` : ''}</p>
-                <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#64748b' }}>{[m.dosage, m.frequency, m.duration].filter(Boolean).join(' · ') || '—'}</p>
+                <p style={{ margin: '2px 0 0', fontSize: '0.82rem', color: '#64748b' }}>{[m.dosage, m.frequency, doseWhen(m), m.duration].filter(Boolean).join(' · ') || '—'}</p>
                 {m.drugStatus === 'transferred' && m.transferBranchName ? (
                   <p style={{ margin: '5px 0 0', fontSize: '0.8rem', color: '#0369a1', fontWeight: 700 }}>
                     This drug ({m.name || 'Drug'}) is transfered to branch ({m.transferBranchName}{m.transferBranchAddress ? `, ${m.transferBranchAddress}` : ''}).

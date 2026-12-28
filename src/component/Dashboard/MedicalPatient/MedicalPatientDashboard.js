@@ -1,4 +1,5 @@
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
+import { doseWhen } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LabValues from '../../Common/LabValues';
 import AiAssistantFab from '../../Common/AiAssistantFab';
@@ -2034,6 +2035,7 @@ export function MedPatPrescriptions({ profile }) {
             {i > 0 && <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', marginBottom: '0.4rem' }}>{m.name}</div>}
             {m.dosage && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Dosage</span><span>{m.dosage}</span></div>}
             {m.frequency && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Frequency</span><span>{m.frequency}</span></div>}
+            {doseWhen(m) && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">When</span><span>{doseWhen(m)}</span></div>}
             {m.duration && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Duration</span><span>{m.duration}</span></div>}
             {m.quantity && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Quantity</span><span>{m.quantity}{m.quantityUnit ? ` ${m.quantityUnit}` : ''}</span></div>}
             {i === 0 && rx.createdAt?.toDate && <div className="mp-rx-detail-item"><span className="mp-rx-detail-label">Date</span><span>{rx.createdAt.toDate().toLocaleDateString()}</span></div>}
@@ -4580,7 +4582,7 @@ export function MedPatEPharmacy({ profile }) {
                   <div>
                     <b style={{ fontSize: '0.875rem', color: '#0f172a' }}>{m.name}</b>
                     {m.strength && <span style={{ fontSize: '0.75rem', color: '#64748b' }}> ({m.strength})</span>}
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 2 }}>{m.dosage} · {m.frequency} · {m.duration} {m.durationUnit}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 2 }}>{[m.dosage, m.frequency, doseWhen(m), [m.duration, m.durationUnit].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}</div>
                     {m.alternativeSuggested && (
                       <div style={{ fontSize: '0.78rem', color: '#7c3aed', marginTop: 4, background: '#fdf4ff', border: '1px solid #e9d5ff', borderRadius: 6, padding: '3px 8px', display: 'inline-block' }}>
                         🔁 Alternative: {m.alternativeSuggested} {m.drugStatus === 'approved_replacement'

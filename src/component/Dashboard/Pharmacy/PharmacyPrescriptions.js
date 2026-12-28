@@ -1,4 +1,5 @@
 import PrescriptionCodeVerify from './PrescriptionCodeVerify';
+import { doseWhen } from '../../../utils/doseTimes';
 import * as HI from '@healthicons/react';
 import { IconBubble } from '../../Common/EmptyState';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -340,7 +341,7 @@ export default function PharmacyPrescriptions({ profile }) {
                       <b style={{ fontSize: '0.9rem', color: '#0f172a' }}>{med.name}</b>
                       {med.strength && <span style={{ fontSize: '0.78rem', color: '#64748b' }}> ({med.strength})</span>}
                       <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                        {med.drugForm} · {med.dosage} · {med.frequency} · {med.duration}
+                        {[med.drugForm, med.dosage, med.frequency, doseWhen(med), med.duration].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: ds.color, background: `${ds.color}15`, padding: '3px 8px', borderRadius: 20 }}>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { doseWhen } from '../../../utils/doseTimes';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -542,7 +543,7 @@ export default function BranchPrescriptionOps({ profile }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
               <div>
                 <b>{med.name}</b>
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{[med.drugForm, med.dosage, med.frequency].filter(Boolean).join(' · ')}</div>
+                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>{[med.drugForm, med.dosage, med.frequency, doseWhen(med)].filter(Boolean).join(' · ')}</div>
                 {med.drugStatus === 'approved_replacement' && med.alternativeSuggested && (
                   <div style={{ fontSize: '0.8rem', color: '#15803d', marginTop: 4 }}>
                     Approved alternative: <b>{med.alternativeSuggested}</b>
