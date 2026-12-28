@@ -28,6 +28,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
+  const [filed, setFiled] = useState('');   // the text already filed, so it is not filed twice
 
   useEffect(() => {
     (async () => {
@@ -42,6 +43,14 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
   }, [role]);
 
   const current = KINDS.find((k) => k.kind === kind);
+
+  // A draft belongs to one person and one kind of document: never file it under another.
+  const pick = (setter, now) => (next) => {
+    if (busy || next === now) return;
+    setter(next); setText(''); setNote(''); setFiled('');
+  };
+  const pickPatient = pick(setPatientId, patientId);
+  const pickKind = pick(setKind, kind);
 
   const draft = async () => {
     if (!patientId) { setNote(`Choose a ${who} first.`); return; }
@@ -68,6 +77,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
         method: 'POST', body: { kind, patientId, title: current.title, text },
       });
       setNote(res?.message || 'Filed.');
+      setFiled(text);
     } catch (e) {
       setNote(e?.message || 'That could not be filed.');
     } finally { setBusy(''); }
@@ -101,12 +111,12 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
       <section style={S.card}>
         <div style={S.kinds}>
           {KINDS.map((k) => (
-            <button key={k.kind} type="button" onClick={() => setKind(k.kind)}
+            <button key={k.kind} type="button" onClick={() => pickKind(k.kind)}
               style={{ ...S.kind, ...(kind === k.kind ? S.kindOn : null) }}>{k.title}</button>
           ))}
         </div>
         <label style={S.label}>{Who}
-          <select style={S.input} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
+          <select style={S.input} value={patientId} onChange={(e) => pickPatient(e.target.value)}>
             <option value="">Choose…</option>
             {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
@@ -128,9 +138,9 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
           </label>
           <div style={S.actions}>
             <button type="button" style={S.ghost} onClick={print}><Printer size={15} /> Print</button>
-            <button type="button" style={{ ...S.primary, marginTop: 0, ...(busy ? S.off : null) }}
-              disabled={!!busy} onClick={fileIt}>
-              <FolderInput size={15} /> File to {who}&apos;s record
+            <button type="button" style={{ ...S.primary, marginTop: 0, ...(busy || filed === text ? S.off : null) }}
+              disabled={!!busy || filed === text} onClick={fileIt}>
+              <FolderInput size={15} /> {filed === text ? 'Filed' : <>File to {who}&apos;s record</>}
             </button>
           </div>
           <p style={S.hint}>AI-drafted from your details. You are the author — check every line.</p>

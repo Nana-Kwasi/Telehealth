@@ -118,6 +118,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
 
   // The plan belongs to one person: never carry it over to someone else.
   const choosePatient = (id) => {
+    if (busy) return;
     if (patientId && String(id) !== String(patientId)) { setPlan(null); setSummary(''); setProposed(null); setAuditId(null); setDraftId(null); }
     setPatientId(id);
   };

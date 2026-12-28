@@ -287,17 +287,20 @@ function TimeOff() {
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
-    setClashes(null);
-    if (!from || !to || new Date(to) <= new Date(from)) return;
+    setClashes(null); setError('');
+    if (!from || !to || new Date(to) <= new Date(from)) return undefined;
+    let live = true;
     const q = new URLSearchParams({ startsAt: toIso(from), endsAt: toIso(to) });
-    api(`/api/v1/practice/time-off/clashes?${q}`).then(setClashes).catch(() => setClashes(null));
+    api(`/api/v1/practice/time-off/clashes?${q}`).then((c) => { if (live) setClashes(Array.isArray(c) ? c : []); })
+      .catch(() => { if (live) setError('Could not check your booked sessions. Change the time or try again.'); });
+    return () => { live = false; };
   }, [from, to]);
 
   const add = async () => {
     setBusy(true); setError(''); setMsg('');
     try {
       const r = await api('/api/v1/practice/time-off', {
-        method: 'POST', body: { startsAt: toIso(from), endsAt: toIso(to), reason, cancelSessions: cancel, notifyClients: notify },
+        method: 'POST', body: { startsAt: toIso(from), endsAt: toIso(to), reason, cancelSessions: cancel && clashes.length > 0, notifyClients: notify },
       });
       setMsg(`Time off saved.${r.cancelled ? ` ${r.cancelled} session${r.cancelled === 1 ? '' : 's'} cancelled.` : ''}`
         + `${r.refundsRequested ? ` NessaHub will refund ${r.refundsRequested} paid session${r.refundsRequested === 1 ? '' : 's'} in full.` : ''}`
@@ -333,7 +336,11 @@ function TimeOff() {
       {msg && <p className="ms-ok">{msg}</p>}
       {error && <p className="ms-err">{error}</p>}
       <div className="ms-actions">
-        <button className="ms-btn" onClick={add} disabled={busy || !from || !to}>{busy ? 'Saving…' : 'Add time off'}</button>
+        {/* Waits for the booked-session check, so nothing is cancelled unseen. */}
+        <button className="ms-btn" onClick={add} disabled={busy || !clashes}>
+          {busy ? 'Saving…' : clashes?.length && cancel
+            ? `Add time off and cancel ${clashes.length} session${clashes.length === 1 ? '' : 's'}` : 'Add time off'}
+        </button>
       </div>
       {list.length > 0 && (
         <ul className="ms-pending">

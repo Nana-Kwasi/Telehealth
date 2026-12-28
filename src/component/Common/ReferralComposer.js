@@ -85,6 +85,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
   }, [role]);
 
   const set = (k, v) => {
+    if (busy) return;
     // The packet belongs to one person: never carry it over to someone else.
     if (k === 'patientId' && String(v) !== String(form.patientId)) { setPacket(null); setAuditId(null); setChecked(false); setDraftId(null); }
     setForm((f) => ({ ...f, [k]: v }));
