@@ -511,7 +511,7 @@ function MedPatHome({ profile }) {
               <button className="mp-hero-primary" onClick={() => navigate('/dashboard/video')}>
                 <Video size={16} /> Join today's call
               </button>
-            ) : !primaryDoctor ? (
+            ) : !loading && !primaryDoctor ? (
               <button className="mp-hero-primary" onClick={() => navigate('/doctors')}>
                 <Plus size={16} /> Find a doctor
               </button>
@@ -555,7 +555,7 @@ function MedPatHome({ profile }) {
         <div className="mp-stat-card mp-stat-blue" onClick={() => navigate('/dashboard/appointments')} style={{ cursor: 'pointer' }}>
           <div className="mp-stat-icon-wrap"><Calendar size={20} /></div>
           <div className="mp-stat-body">
-            <p className="mp-stat-number">{stats.upcoming}</p>
+            <p className="mp-stat-number">{loading ? '–' : stats.upcoming}</p>
             <p className="mp-stat-label">Upcoming</p>
           </div>
           <div className="mp-stat-trend"><TrendingUp size={14} /> Active</div>
@@ -563,7 +563,7 @@ function MedPatHome({ profile }) {
         <div className="mp-stat-card mp-stat-amber">
           <div className="mp-stat-icon-wrap"><Clock size={20} /></div>
           <div className="mp-stat-body">
-            <p className="mp-stat-number">{stats.pending}</p>
+            <p className="mp-stat-number">{loading ? '–' : stats.pending}</p>
             <p className="mp-stat-label">Awaiting Confirm</p>
           </div>
           <div className="mp-stat-trend"><AlertCircle size={14} /> Pending</div>
@@ -571,7 +571,7 @@ function MedPatHome({ profile }) {
         <div className="mp-stat-card mp-stat-green">
           <div className="mp-stat-icon-wrap"><CheckCircle size={20} /></div>
           <div className="mp-stat-body">
-            <p className="mp-stat-number">{stats.completed}</p>
+            <p className="mp-stat-number">{loading ? '–' : stats.completed}</p>
             <p className="mp-stat-label">Completed</p>
           </div>
           <div className="mp-stat-trend"><BarChart2 size={14} /> Total</div>
@@ -579,7 +579,7 @@ function MedPatHome({ profile }) {
         <div className="mp-stat-card mp-stat-purple" onClick={() => navigate('/dashboard/prescriptions')} style={{ cursor: 'pointer' }}>
           <div className="mp-stat-icon-wrap"><Pill size={20} /></div>
           <div className="mp-stat-body">
-            <p className="mp-stat-number">{stats.prescriptions}</p>
+            <p className="mp-stat-number">{loading ? '–' : stats.prescriptions}</p>
             <p className="mp-stat-label">Prescriptions</p>
           </div>
           <div className="mp-stat-trend"><Activity size={14} /> Active</div>
@@ -1823,16 +1823,32 @@ function MedPatVideoCalls({ profile }) {
 
   useEffect(() => {
     if (!profile?.id) return;
-    (async () => {
+    let live = true;
+    const load = async () => {
       const q = query(collection(db, 'doctorAppointments'), where('clientId', '==', profile.id));
       const snap = await getDocs(q);
       const all = snap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(a => a.consultationType === 'video' || !a.consultationType)
         .sort((a, b) => a.date?.localeCompare(b.date || '') || 0);
+      if (!live) return;
       setAppts(all);
       setLoading(false);
-    })();
+    };
+    load().catch(() => { if (live) setLoading(false); });
+    // Join appears by itself once the doctor starts the call.
+    const timer = setInterval(() => { load().catch(() => {}); }, 15000);
+    return () => { live = false; clearInterval(timer); };
   }, [profile]);
+
+  // The doctor opens the room; the patient joins that same room.
+  const joinCall = (a) => {
+    const name = profile.fullName || profile.name || 'Patient';
+    // No token here: the call page fetches one for this user.
+    localStorage.setItem('videoCallInfo', JSON.stringify({
+      roomName: a.callRoomName, targetPerson: a.doctorName, displayNames: a.doctorId ? { [a.doctorId]: a.doctorName } : {},
+    }));
+    navigate(`/video-call/${a.callRoomName}/${encodeURIComponent(name)}`);
+  };
 
   const upcoming = appts.filter(a => a.date >= TODAY && a.status !== 'cancelled' && a.status !== 'completed');
   const past = appts.filter(a => a.date < TODAY || a.status === 'completed');
@@ -1870,11 +1886,16 @@ function MedPatVideoCalls({ profile }) {
               </div>
               <div className="mp-video-card-right">
                 <StatusBadge status={a.status} />
-                {a.status === 'confirmed' ? (
-                  <button className="mp-btn mp-btn-primary" style={{ marginTop: '0.5rem' }}>
+                {a.status === 'confirmed' ? (a.callStatus === 'in_progress' && a.callRoomName ? (
+                  <button className="mp-btn mp-btn-primary" style={{ marginTop: '0.5rem' }} onClick={() => joinCall(a)}>
                     <Video size={14} /> Join Now
                   </button>
                 ) : (
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <Clock size={13} />
+                    {getJoinWindow(a).state === 'early' ? `Opens ${getJoinWindow(a).waitLabel}` : 'Waiting for your doctor to start the call'}
+                  </p>
+                )) : (
                   <p style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.5rem' }}>Awaiting confirmation</p>
                 )}
               </div>
@@ -2715,7 +2736,7 @@ function MedPatBilling({ profile }) {
       <div className="mp-page-header"><h1>Billing &amp; Payments</h1><p>Your consultation invoices and payment history</p></div>
       <PaymentsAndRefunds />
 
-      <div className="mp-stats-grid-4" style={{ marginBottom: '1.5rem' }}>
+      <div className="mp-stats-grid" style={{ marginBottom: '1.5rem' }}>
         <div className="mp-stat-card mp-stat-blue">
           <div className="mp-stat-icon-wrap"><CreditCard size={20} /></div>
           <div className="mp-stat-body"><p className="mp-stat-number">GHS {totalBilled.toFixed(2)}</p><p className="mp-stat-label">Total Billed</p></div>
@@ -2812,7 +2833,7 @@ function MedPatInsurance({ profile }) {
       {/* Cards checked live with an insurer connected to NessaHub. */}
       <InsuranceCards />
       <h3 style={{ margin: '0.5rem 0 0.75rem', fontSize: '0.9rem', color: '#64748b' }}>Other cover (insurers not yet connected — checked by our team)</h3>
-      <form onSubmit={handleSave} style={{ maxWidth: 700 }}>
+      <form onSubmit={handleSave}>
         <div className="mp-card" style={{ marginBottom: '1.25rem' }}>
           <h3 style={{ marginTop: 0, marginBottom: '1rem', fontSize: '0.95rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Plan Information</h3>
           {field('Insurance Provider *', 'provider', { placeholder: 'e.g., Blue Cross Blue Shield', required: true })}
@@ -2914,7 +2935,7 @@ function MedPatEmergencyContacts({ profile }) {
           <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '1.25rem' }}>Add at least one person your doctor can contact in an emergency.</p>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', maxWidth: 700 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
           {contacts.map((c, idx) => (
             <div key={idx} className="mp-card" style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem 1.25rem' }}>
               <div className="mp-ec-avatar">{(c.name || '?')[0].toUpperCase()}</div>
@@ -3129,7 +3150,7 @@ function MedPatHealthRecords({ profile }) {
           <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '1.25rem' }}>Upload lab results, scans, or reports so your doctor has a full picture.</p>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', maxWidth: 800 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
           {records.map((r, idx) => {
             const displayTypes = getDisplayTypes(r);
             return (
@@ -3720,7 +3741,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ PROFILE ═══ */}
       {tab === 'therapy' && (
-        <div style={{ ...card, maxWidth: 720 }}>
+        <div style={card}>
           <h3 style={{ margin: '0 0 0.4rem', fontSize: '1rem', fontWeight: 700 }}>Your therapy details</h3>
           <p style={{ margin: '0 0 0.875rem', fontSize: '0.82rem', color: '#64748b' }}>From the questionnaire you completed when you joined. Ask your therapist to update anything that has changed.</p>
           {[
@@ -3837,7 +3858,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ SECURITY ═══ */}
       {tab === 'security' && (
-        <div style={{ maxWidth: therapy ? 'none' : 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={card}>
             <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', fontWeight: 700 }}>Authentication</h3>
             {/* Real two-step sign-in (/api/v1/auth/2fa). The old toggle only saved a
@@ -3887,7 +3908,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ EMERGENCY ═══ */}
       {tab === 'emergency' && (
-        <div style={{ maxWidth: therapy ? 'none' : 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.875rem', fontSize: '0.82rem', color: '#92400e' }}>
             {therapy
               ? '⚠️ If you are in danger or thinking of harming yourself, call 112 now. Keep an emergency contact here so your therapist can reach someone if you are at risk.'
@@ -4945,7 +4966,7 @@ export function MedPatDiagnostics({ profile }) {
                       )}
                     </div>
                     <p style={{ margin: '0 0 0.2rem', fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>{order.testType}</p>
-                    <p style={{ margin: '0 0 0.1rem', fontSize: '0.8rem', color: '#64748b' }}>📍 {order.centerName}</p>
+                    <p style={{ margin: '0 0 0.1rem', fontSize: '0.8rem', color: '#64748b' }}>{order.centerName ? `📍 ${order.centerName}` : ''}</p>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: '#94a3b8' }}>Ordered by Dr. {order.doctorName} · {fmtDate(order.createdAt)}</p>
                   </div>
                   <button className="mp-btn mp-btn-primary" style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', flexShrink: 0 }}

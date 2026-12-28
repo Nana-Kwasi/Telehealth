@@ -124,3 +124,8 @@
 .nd-home .nd-grid > a.ms-card strong { margin-left: 0.3rem; font-size: 1.1rem; }
 .zc-therapy .therapist-sidebar .nav-item.active { border-left-color: #2f7d43; }
 .th-home .nh-faq a, .th-home .nh-faq button { --nh-accent: #2f7d43; }
+.mp-home .mp-quick-action-btn span { font-size: 0.86rem; }
+.mp-home .mp-cal-card .mp-cal-day { aspect-ratio: auto; height: 58px; min-height: 0; }
+@media (max-width: 600px) { .mp-home .mp-quick-action-btn span { font-size: 0.76rem; } .mp-home .mp-cal-card .mp-cal-day { height: 42px; } }
+/* The appointments page has an unrelated 36px .mp-cal-nav button; undo its box here. */
+.mp-home .mp-cal-card .mp-cal-nav, .mp-home .mp-cal-card .mp-cal-nav:hover { width: auto; height: auto; border: 0; background: none; cursor: default; }

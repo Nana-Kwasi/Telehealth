@@ -79,7 +79,7 @@ function fmt(iso) {
 }
 
 const S = {
-  page: { padding: '1.5rem', maxWidth: 720, margin: '0 auto' },
+  page: { padding: '1.5rem' },
   head: { display: 'flex', gap: '0.85rem', alignItems: 'flex-start', marginBottom: '1.25rem' },
   icon: {
     display: 'flex', alignItems: 'center', justifyContent: 'center',

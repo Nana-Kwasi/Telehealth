@@ -1622,7 +1622,6 @@
   padding: 3rem 1rem;
   text-align: center;
   margin-bottom: 1.25rem;
-  max-width: 800px;
 }
 
 /* ─── Appointments calendar ─────────────────────────────────────────────────── */
@@ -1682,7 +1681,7 @@ button.mp-cal-day { border: 1px solid transparent; background: none; font: inher
 .mp-cal-day--other { color: #cbd5e1; }
 .mp-cal-day.mp-cal-day--today { border: 1px solid #2563eb; }
 
-.mp-cal-day--booked {
+.mp-cal-day.mp-cal-day--booked {
   background: #2563eb;
   color: #fff;
   font-weight: 700;

@@ -291,7 +291,7 @@
 :where(.zc-client) .mp-upload-btn:hover:not(:disabled) { background: #d8efdd; }
 :where(.zc-client) .mp-cal-day--open:not(.mp-cal-day--booked):hover { background: #eef8f0; }
 :where(.zc-client) .mp-cal-day.mp-cal-day--today { border: 1px solid #2f7d43; }
-:where(.zc-client) .mp-cal-day--booked { background: #2f7d43; }
+.zc-client .mp-cal-day.mp-cal-day--booked { background: #2f7d43; }
 :where(.zc-client) .mp-hero { background: radial-gradient(520px 320px at 92% 12%,rgba(47, 125, 67, 0.38),#0000 68%),radial-gradient(420px 300px at 4% 94%,#a0d8c452,#0000 66%),linear-gradient(118deg,#d8efdd,#d8efdd 52%,#e9f5f0); }
 :where(.zc-client) .mp-hero-avatar { background: #d8efdd; color: #1d4a2c; }
 :where(.zc-client) .mp-hero-name { color: #2f7d43; }
