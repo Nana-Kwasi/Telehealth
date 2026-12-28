@@ -964,6 +964,7 @@
 }
 
 .incident-header::before {
+  pointer-events: none; /* decoration: it was catching clicks meant for the buttons under it */
   content: '';
   position: absolute;
   top: 0;

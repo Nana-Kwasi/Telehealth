@@ -211,6 +211,7 @@
 }
 
 .mp-welcome-banner::before {
+  pointer-events: none; /* decoration: it was catching clicks meant for the buttons under it */
   content: '';
   position: absolute;
   right: -40px;
@@ -222,6 +223,7 @@
 }
 
 .mp-welcome-banner::after {
+  pointer-events: none; /* decoration: it was catching clicks meant for the buttons under it */
   content: '';
   position: absolute;
   right: 80px;

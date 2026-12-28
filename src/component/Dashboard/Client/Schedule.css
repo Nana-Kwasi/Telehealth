@@ -465,6 +465,7 @@
 }
 
 .client-schedule-modal-header::after {
+  pointer-events: none; /* decoration: it was catching clicks meant for the buttons under it */
   content: '';
   position: absolute;
   bottom: 0;

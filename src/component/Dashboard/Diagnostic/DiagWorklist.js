@@ -186,11 +186,6 @@ function ResultModal({ type, order, catalogItem, onClose, onDone }) {
         <button type="button" className="dx-btn" onClick={onClose}>Cancel</button>
         <button type="button" className="dx-btn dx-btn--primary" disabled={busy || !canSave} onClick={save}>{busy ? 'Saving…' : anyCritical ? 'Submit & alert doctor' : 'Submit result'}</button>
       </>}>
-      {anyCritical && (
-        <div className="dx-alert dx-alert--red" style={{ marginBottom: 0 }}>
-          <span>🚨</span><div><strong>Critical {type === 'lab' ? 'value' : 'finding'}</strong><p>The doctor gets an urgent alert when you submit. Follow your critical-value call protocol as well.</p></div>
-        </div>
-      )}
       {type === 'lab' ? (
         <>
           <div className="dx-table-wrap">
@@ -227,6 +222,12 @@ function ResultModal({ type, order, catalogItem, onClose, onDone }) {
             <input type="checkbox" checked={criticalScan} onChange={e => setCriticalScan(e.target.checked)} /> Critical / urgent finding — alert the doctor now
           </label>
         </>
+      )}
+      {/* Below the fields: above them it pushed every row down mid-typing, and the next value went in the wrong box. */}
+      {anyCritical && (
+        <div className="dx-alert dx-alert--red" style={{ marginBottom: 0 }}>
+          <span>🚨</span><div><strong>Critical {type === 'lab' ? 'value' : 'finding'}</strong><p>The doctor gets an urgent alert when you submit. Follow your critical-value call protocol as well.</p></div>
+        </div>
       )}
       <div className="dx-two">
         <div className="dx-field">

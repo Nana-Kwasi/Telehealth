@@ -252,6 +252,7 @@
 }
 
 .doctor-page-header::before {
+  pointer-events: none; /* decoration: it was catching clicks meant for the buttons under it */
   content: '';
   position: absolute;
   right: -30px;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import LabValues from '../../Common/LabValues';
 import * as HI from '@healthicons/react';
 import { IconBubble } from '../../Common/EmptyState';
 import { useNavigate } from 'react-router-dom';
@@ -272,7 +273,8 @@ export default function DoctorDiagnosticResults({ profile }) {
                     </td>
                     <td style={{ fontSize: '0.8rem', color: '#64748b', whiteSpace: 'nowrap' }}>{fmtDate(rowDate(r))}</td>
                     <td>
-                      <span style={{ background: smt.bg, color: smt.color, padding: '0.2rem 0.6rem', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700 }}>
+                      {r.critical ? <span style={{ background: '#dc2626', color: '#fff', padding: '0.2rem 0.6rem', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700, display: 'inline-block', marginRight: 6, marginBottom: 4 }}>CRITICAL</span> : null}
+                      <span style={{ background: smt.bg, color: smt.color, padding: '0.2rem 0.6rem', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700, display: 'inline-block', whiteSpace: 'nowrap' }}>
                         {isReady ? 'RESULT READY' : statusKey}
                       </span>
                       {isReady && (
@@ -368,6 +370,8 @@ export default function DoctorDiagnosticResults({ profile }) {
                   </div>
                 )}
                 {viewing.kind === 'order' && <DiagnosticCodeCard order={viewing} canManage />}
+
+                <LabValues result={viewing} />
 
                 {/* Findings */}
                 {viewing.findings && (

@@ -1,7 +1,7 @@
 /* Sign-in page: clinic photo and doctor, smoke-white ground, glass card. */
 .lg-page { min-height: calc(100vh - 70px); display: flex; background: #f5f5f5; font-family: 'Outfit', 'Poppins', -apple-system, 'Segoe UI', Roboto, sans-serif; }
 .lg-hero { position: relative; flex: 0 0 56%; overflow: hidden; background-color: #e8f3ea; background-size: cover; background-position: center top; }
-.lg-hero::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 34%; background: linear-gradient(90deg, rgba(245, 245, 245, 0), #f5f5f5); }
+.lg-hero::after { pointer-events: none; content: ''; position: absolute; inset: 0 0 0 auto; width: 34%; background: linear-gradient(90deg, rgba(245, 245, 245, 0), #f5f5f5); }
 .lg-hero-text { position: absolute; z-index: 2; left: 5%; top: 7%; }
 .lg-hero-text h1 { margin: 1.6rem 0 0.35rem; font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 800; letter-spacing: -0.02em; color: #1d4a2c; }
 .lg-hero-text p { margin: 0; max-width: 15rem; font-size: 1.1rem; line-height: 1.45; font-weight: 500; color: #36454f; }

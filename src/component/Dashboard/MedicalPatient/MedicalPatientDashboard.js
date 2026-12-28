@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import LabValues from '../../Common/LabValues';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import ClientWellness from '../../Common/ClientWellness';
 import { FollowUpBar, FollowUpOffer, useFollowUp } from '../../Common/FollowUpTime';
@@ -5010,7 +5011,7 @@ export function MedPatDiagnostics({ profile }) {
                 {/* Status */}
                 <div style={{ background: smt.bg, borderRadius: 10, padding: '0.85rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <span style={{ fontSize: '1rem' }}>{vnorm === 'PENDING' ? '⏳' : vnorm === 'IN_PROGRESS' ? '🔬' : vnorm === 'REJECTED' ? '⚠️' : '✅'}</span>
-                  <p style={{ margin: 0, fontWeight: 700, fontSize: '0.875rem', color: smt.color }}>{smt.label}</p>
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: '0.875rem', color: smt.color }}>{sharedByOrder[viewing.id] ? 'Completed. Your doctor has shared the result.' : smt.label}</p>
                 </div>
 
                 {/* Details grid */}
@@ -5055,6 +5056,7 @@ export function MedPatDiagnostics({ profile }) {
                             <div style={{ ...box, background: '#eff6ff', borderColor: '#bfdbfe' }}>{res.doctorNote}</div>
                           </div>
                         )}
+                        <LabValues result={res} forPatient />
                         {res.findings && (<div><p style={label}>Findings</p><div style={box}>{res.findings}</div></div>)}
                         {res.conclusion && (<div><p style={label}>Conclusion</p><div style={box}>{res.conclusion}</div></div>)}
                         {file && (
