@@ -62,7 +62,7 @@ import ForcedPasswordChangeOverlay from '../../Common/ForcedPasswordChangeOverla
 import SidebarSavedLocation from '../../Common/SidebarSavedLocation';
 import { readPendingBooking, materializePendingBooking } from '../../../utils/pendingDoctorBooking';
 import { getJoinWindow } from '../../../utils/sessionJoinWindow';
-import { payForBooking } from '../../../services/paystack';
+import { payForBooking, filePayment } from '../../../services/paystack';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
 import FaqSection from '../../Common/FaqSection';
@@ -1430,6 +1430,7 @@ function MedPatAppointments({ profile }) {
         return;
       }
 
+      filePayment(paid.reference, `Consultation with Dr. ${sForm.doctorName || ''}`.trim());
       const booked = await addDoc(collection(db, 'doctorAppointments'), {
         doctorId: sForm.doctorId,
         doctorName: sForm.doctorName,
@@ -2759,7 +2760,11 @@ function MedPatBilling({ profile }) {
     })();
   }, [profile]);
 
-  const totalBilled = appts.reduce((sum, a) => sum + (Number(a.consultationFee) || 0), 0);
+  // What was really paid, from the invoices. Counting completed visits showed GHS 0.00 to
+  // someone who had just paid for a booking.
+  const [invoices, setInvoices] = useState([]);
+  useEffect(() => { api('/api/v1/billing/assist/invoices').then((r) => setInvoices(Array.isArray(r) ? r : [])).catch(() => {}); }, []);
+  const totalBilled = invoices.reduce((sum, i) => sum + (i.status === 'paid' ? Number(i.amount_cents || 0) / 100 : 0), 0);
 
   return (
     <div className="mp-page">
@@ -2783,12 +2788,12 @@ function MedPatBilling({ profile }) {
       </div>
 
       <div className="mp-card">
-        <div className="mp-card-header"><h3>Invoice History</h3></div>
+        <div className="mp-card-header"><h3>Completed visits</h3></div>
         {loading ? <p className="mp-loading-text">Loading…</p> : appts.length === 0 ? (
           <div className="mp-empty">
             <IconBubble icon={HI.MoneyBag} tone="amber" size={44} />
-            <h3>No invoices yet</h3>
-            <p>Billing records appear after completed consultations.</p>
+            <h3>No completed visits yet</h3>
+            <p>Your visits appear here once they are completed. Invoices are listed above.</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

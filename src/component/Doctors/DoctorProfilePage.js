@@ -9,7 +9,7 @@ import {
 } from '../../services/firestoreShim';
 import './DoctorProfilePage.css';
 import { savePendingBooking } from '../../utils/pendingDoctorBooking';
-import { payForBooking } from '../../services/paystack';
+import { payForBooking, filePayment } from '../../services/paystack';
 import { api } from '../../services/apiClient';
 import { chooseService } from '../../utils/careServices';
 import CheckoutBreakdown from '../Common/CheckoutBreakdown';
@@ -218,6 +218,7 @@ export default function DoctorProfilePage({ session }) {
         return;
       }
 
+      filePayment(paid.reference, `Consultation with ${doctor.name || 'your doctor'}`);
       const booked = await addDoc(collection(db, 'doctorAppointments'), {
         paymentReference: paid.reference,
         consultationFee: paid.amount,

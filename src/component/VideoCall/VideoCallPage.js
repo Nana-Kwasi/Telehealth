@@ -8,6 +8,14 @@ import CallRingStatus from './CallRingStatus';
 import { generateVideoToken } from '../../services/twilioVideoService';
 import { getStoredUserId } from '../../services/apiClient';
 
+/** Whether a video pass was made out to this user. A pass we cannot read is not trusted. */
+function passIsFor(token, userId) {
+  try {
+    const body = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return !!userId && body?.grants?.identity === userId;
+  } catch { return false; }
+}
+
 /**
  * A readable label for a Twilio participant.
  *
@@ -44,6 +52,29 @@ const VideoCallPage = () => {
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [participants, setParticipants] = useState([]);
   const [error, setError] = useState(null);
+
+  // True from the moment the other person has been in the call, even if they leave again.
+  const [someoneJoined, setSomeoneJoined] = useState(false);
+  useEffect(() => { if (participants.length > 0) setSomeoneJoined(true); }, [participants.length]);
+
+  // Until the camera question is answered the call cannot start, and "Connecting" alone
+  // does not tell anyone that the browser is waiting for them.
+  const [askingPermission, setAskingPermission] = useState(false);
+  useEffect(() => {
+    if (!isConnecting || !navigator.permissions?.query) { setAskingPermission(false); return undefined; }
+    let live = true;
+    const watched = [];
+    const check = () => { if (live) setAskingPermission(watched.some((p) => p.state === 'prompt')); };
+    ['camera', 'microphone'].forEach((name) => {
+      navigator.permissions.query({ name }).then((p) => {
+        if (!live) return;
+        watched.push(p);
+        p.onchange = check;
+        check();
+      }).catch(() => { /* this browser cannot say; keep the plain message */ });
+    });
+    return () => { live = false; watched.forEach((p) => { p.onchange = null; }); };
+  }, [isConnecting]);
   const pageRef = useRef(null);
   // The screen-share track, and the camera track it temporarily replaces.
   const screenTrackRef = useRef(null);
@@ -159,11 +190,13 @@ const VideoCallPage = () => {
     let cancelled = false;
     let info = {};
     try { info = JSON.parse(localStorage.getItem('videoCallInfo') || '{}') || {}; } catch { info = {}; }
-    if (info.token && info.roomName === roomName) {
+    const identity = getStoredUserId();
+    // Only a pass made for this person: the saved one is shared by every tab, and joining
+    // with somebody else's pushes them out of the call.
+    if (info.token && info.roomName === roomName && passIsFor(info.token, identity)) {
       setCallInfo(info);
       return undefined;
     }
-    const identity = getStoredUserId();
     if (!identity || !roomName) {
       setError('No call information found. Please start a new call.');
       return undefined;
@@ -542,8 +575,10 @@ const VideoCallPage = () => {
     return (
       <div className="video-call-loading">
         <div className="loading-spinner"></div>
-        <h2>Connecting to call...</h2>
-        <p>Please wait while we connect you to the video room.</p>
+        <h2>{askingPermission ? 'Allow your camera and microphone' : 'Connecting to call...'}</h2>
+        <p>{askingPermission
+          ? 'Your browser is asking to use them. Choose Allow and the call will start.'
+          : 'Please wait while we connect you to the video room.'}</p>
       </div>
     );
   }
@@ -577,9 +612,8 @@ const VideoCallPage = () => {
   return (
     <div className="video-call-page" ref={pageRef}>
       <div className="call-header">
-        <h1>Video Call - {roomName}</h1>
-        <p>Connected as: {participantName}</p>
-        <p>Participants: {participants.length + 1}</p>
+        <h1>Video call</h1>
+        <p>You are {participantName} · {participants.length === 0 ? 'nobody else is here yet' : `${participants.length + 1} people in the call`}</p>
       </div>
       
       <div className="video-container">
@@ -604,8 +638,8 @@ const VideoCallPage = () => {
             <div className="waiting-participant">
               <div className="waiting-content">
                 <Phone size={64} />
-                <h3>Waiting for participant to join...</h3>
-                <p>Room: <strong>{roomName}</strong></p>
+                <h3>{someoneJoined ? 'The other person has left' : 'Waiting for the other person to join…'}</h3>
+                <p>{someoneJoined ? 'You can wait for them to come back, or end the call.' : 'They will appear here as soon as they join.'}</p>
               </div>
             </div>
           )}
@@ -615,7 +649,9 @@ const VideoCallPage = () => {
       {/* Consented transcription: the clinician asks, the patient allows or
           declines, either can stop. Audio is never stored — only text. */}
       {/* For the caller: ringing / declined / no answer, with Ring again. */}
-      {roomName ? <CallRingStatus roomName={roomName} /> : null}
+      {/* Not once they are here: joining from the Join button never "answers" the ring, so it
+          said "didn't answer" about someone already in the call. */}
+      {roomName && !someoneJoined ? <CallRingStatus roomName={roomName} /> : null}
       {room ? <SessionTranscriber room={room} roomName={roomName} /> : null}
 
       <div className="video-controls">

@@ -9,7 +9,7 @@ import { quotePrice } from '../../services/pricing';
 import { auth } from '../../services/firestoreShim';
 import { api, getStoredUserId } from '../../services/apiClient';
 import { COUPLE_STORAGE_KEYS } from '../../utils/coupleTherapyConfig';
-import { payForBooking } from '../../services/paystack';
+import { payForBooking, filePayment } from '../../services/paystack';
 import { upcomingDays, SESSION_TIMES, busyTimes, bookFirstTherapySession } from '../../services/therapyBooking';
 import {
   loadCouple,
@@ -145,6 +145,7 @@ export default function Payment() {
           metadata: { coupleId, plan },
         });
         if (!paid.ok) { alert(paid.reason || 'The payment did not go through.'); return; }
+        filePayment(paid.reference, 'Couples therapy');
         await markCouplePaymentComplete(coupleId, plan, paid.reference);
         navigate('/match-therapist', { state: { coupleId, therapyType: 'couples' }, replace: true });
       } catch (err) {
