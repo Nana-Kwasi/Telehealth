@@ -4713,6 +4713,10 @@ export function MedPatTimeline({ profile }) {
     PENDING:     { bg: '#fef3c7', color: '#92400e' },
     IN_PROGRESS: { bg: '#dbeafe', color: '#1e40af' },
     COMPLETED:   { bg: '#dcfce7', color: '#14532d' },
+    COLLECTED:   { bg: '#dcfce7', color: '#14532d' },
+    CANCELLED:   { bg: '#f1f5f9', color: '#475569' },
+    REJECTED:    { bg: '#fee2e2', color: '#991b1b' },
+    EXPIRED:     { bg: '#f1f5f9', color: '#475569' },
   };
 
   const FILTERS = [
@@ -4814,7 +4818,7 @@ export function MedPatTimeline({ profile }) {
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.7rem', fontWeight: 700, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{cfg.label}</span>
-                          <span style={{ background: sc.bg, color: sc.color, borderRadius: 20, padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>{evt.status}</span>
+                          <span style={{ background: sc.bg, color: sc.color, borderRadius: 20, padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>{String(evt.status || '').replace(/_/g, ' ')}</span>
                         </div>
                         <p style={{ margin: '0 0 0.1rem', fontSize: '0.9rem', fontWeight: 700, color: '#0f172a' }}>{evt.title}</p>
                         {evt.actor?.name && <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748b' }}>by {evt.actor.name}</p>}

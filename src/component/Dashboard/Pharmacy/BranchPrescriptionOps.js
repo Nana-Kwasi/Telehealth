@@ -580,10 +580,10 @@ export default function BranchPrescriptionOps({ profile }) {
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: ds.color }}>{ds.icon} {ds.label}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-              <button className="doctor-btn doctor-btn-sm doctor-btn-outline" disabled={saving || isFinalized || !canManageDrugRow || lockedPendingDoctor || alreadyAvailable} onClick={() => setDrugStatus(i, 'available')}>Available</button>
+              <button className="doctor-btn doctor-btn-sm doctor-btn-outline" disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor || alreadyAvailable} onClick={() => setDrugStatus(i, 'available')}>Available</button>
               <button
                 className="doctor-btn doctor-btn-sm doctor-btn-danger"
-                disabled={saving || isFinalized || !canManageDrugRow || lockedPendingDoctor || alreadyUnavailable}
+                disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor || alreadyUnavailable}
                 onClick={() => {
                   const reason = (partialFillReasonDraft[i] || med.partialFillReasoning || '').trim();
                   if (!reason) {
@@ -598,7 +598,7 @@ export default function BranchPrescriptionOps({ profile }) {
               </button>
               <button
                 className="doctor-btn doctor-btn-sm doctor-btn-outline"
-                disabled={saving || isFinalized || !canManageDrugRow || lockedPendingDoctor || med.drugStatus !== 'not_available'}
+                disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor || med.drugStatus !== 'not_available'}
                 onClick={() => setBranchPickerFor(branchPickerFor === i ? null : i)}
               >
                 Transfer

@@ -119,6 +119,7 @@ export default function GlobalReportForm({ profile, reporterType = 'user' }) {
         <button
           type="button"
           className="btn btn-ghost btn-sm"
+          style={{ marginRight: 56 }} /* clear of the floating bell */
           onClick={loadReports}
           disabled={loadingReports}
         >
@@ -126,21 +127,21 @@ export default function GlobalReportForm({ profile, reporterType = 'user' }) {
         </button>
       </div>
 
-      <form onSubmit={submit} className="admin-table-card" style={{ padding: '1.25rem', maxWidth: 760 }}>
+      <form onSubmit={submit} className="admin-table-card" style={{ padding: '1.25rem', width: '100%' }}>
         <div className="admin-form-grid">
           <div className="admin-field">
             <label>Category</label>
             <select value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CATEGORIES.map(c => <option key={c} value={c}>{c[0].toUpperCase() + c.slice(1)}</option>)}
             </select>
           </div>
           <div className="admin-field">
             <label>Severity</label>
             <select value={form.severity} onChange={e => setForm(p => ({ ...p, severity: e.target.value }))}>
-              <option value="low">low</option>
-              <option value="medium">medium</option>
-              <option value="high">high</option>
-              <option value="critical">critical</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
             </select>
           </div>
           <div className="admin-field" style={{ gridColumn: '1 / -1' }}>
@@ -161,7 +162,7 @@ export default function GlobalReportForm({ profile, reporterType = 'user' }) {
       </form>
 
       {/* ── My reports ── */}
-      <div className="admin-table-card" style={{ padding: '1.25rem', maxWidth: 980, marginTop: '1.5rem' }}>
+      <div className="admin-table-card" style={{ padding: '1.25rem', marginTop: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>My Reports</h2>
           <span style={{ fontSize: '0.8rem', color: '#64748b' }}>{reports.length} report{reports.length !== 1 ? 's' : ''}</span>

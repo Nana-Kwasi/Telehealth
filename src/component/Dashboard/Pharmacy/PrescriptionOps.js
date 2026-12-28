@@ -575,10 +575,10 @@ export default function PrescriptionOps({ profile, mode = 'branch' }) {
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: ds.color }}>{ds.icon} {ds.label}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-              <button className="doctor-btn doctor-btn-sm doctor-btn-outline" disabled={saving || isFinalized || !canManageDrugRow || lockedPendingDoctor} onClick={() => setDrugStatus(i, 'available')}>Available</button>
+              <button className="doctor-btn doctor-btn-sm doctor-btn-outline" disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor} onClick={() => setDrugStatus(i, 'available')}>Available</button>
               <button
                 className="doctor-btn doctor-btn-sm doctor-btn-danger"
-                disabled={saving || isFinalized || !canManageDrugRow || lockedPendingDoctor}
+                disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor}
                 onClick={() => {
                   const reason = (partialFillReasonDraft[i] || med.partialFillReasoning || '').trim();
                   if (!reason) {
