@@ -2766,7 +2766,9 @@ function MedPatBilling({ profile }) {
   // someone who had just paid for a booking.
   const [invoices, setInvoices] = useState([]);
   useEffect(() => { api('/api/v1/billing/assist/invoices').then((r) => setInvoices(Array.isArray(r) ? r : [])).catch(() => {}); }, []);
-  const totalBilled = invoices.reduce((sum, i) => sum + (i.status === 'paid' ? Number(i.amount_cents || 0) / 100 : 0), 0);
+  const totalBilled = invoices.reduce((sum, i) => sum + (i.status === 'paid' ? 1 : i.status === 'refunded' ? -1 : 0) * (Number(i.amount_cents || 0) / 100), 0);
+  // The payment for one visit; a free visit has none.
+  const paidFor = (visitId) => invoices.find((i) => i.booking_id === visitId);
 
   return (
     <div className="mp-page">
@@ -2809,8 +2811,12 @@ function MedPatBilling({ profile }) {
                   <p style={{ margin: '0.1rem 0 0', fontSize: '0.78rem', color: '#64748b' }}>{fmtDate(a.date)} &bull; {a.consultationType || 'Video'}</p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <p style={{ margin: 0, fontWeight: 700, color: '#0f172a' }}>GHS {a.consultationFee || '0.00'}</p>
-                  <span style={{ fontSize: '0.7rem', background: '#dcfce7', color: '#16a34a', padding: '0.1rem 0.45rem', borderRadius: 4, fontWeight: 600 }}>Paid</span>
+                  {paidFor(a.id) ? (
+                    <>
+                      <p style={{ margin: 0, fontWeight: 700, color: '#0f172a' }}>GHS {(Number(paidFor(a.id).amount_cents || 0) / 100).toFixed(2)}</p>
+                      <span style={{ fontSize: '0.7rem', background: '#dcfce7', color: '#16a34a', padding: '0.1rem 0.45rem', borderRadius: 4, fontWeight: 600 }}>{paidFor(a.id).fully_refunded ? 'Refunded' : 'Paid'}</span>
+                    </>
+                  ) : <span style={{ fontSize: '0.78rem', color: '#64748b' }}>No charge</span>}
                 </div>
               </div>
             ))}

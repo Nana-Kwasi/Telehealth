@@ -277,7 +277,7 @@ export default function AdminAppointments() {
                   <td style={{ fontSize: '0.82rem' }}>{appt.type || appt.sessionType || appt.appointmentType || appt.bookingType || appt.careType || '—'}</td>
                   <td style={{ fontSize: '0.8rem', maxWidth: 160 }}>
                     <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {appt.reason || appt.chiefComplaint || appt.specialNotes || appt.notes || '—'}
+                      {appt.reason || appt.chiefComplaint || appt.specialNotes || (appt.notes || '').replace(/^\[[a-z-]+\]\s*/i, '') || '—'}
                     </div>
                   </td>
                   <td>{statusBadge(appt.status)}</td>
