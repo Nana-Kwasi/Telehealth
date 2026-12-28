@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect, useMemo } from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
@@ -157,16 +158,16 @@ export default function PharmacyBranchDetail({ profile }) {
         region: (form.region || '').trim(),
         street: (form.street || '').trim(),
         ghanaDigitalAddress: (form.ghanaDigitalAddress || '').trim(),
-        latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-        longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+        latitude: coordinate(form.latitude),
+        longitude: coordinate(form.longitude),
         location: {
           country: (form.country || '').trim(),
           city: (form.city || '').trim(),
           area: (form.area || '').trim(),
           region: (form.region || '').trim(),
           street: (form.street || '').trim(),
-          latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-          longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+          latitude: coordinate(form.latitude),
+          longitude: coordinate(form.longitude),
         },
         contactNumber: form.contactNumber.trim(),
         status: form.status || 'active',

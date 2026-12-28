@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect } from 'react';
 import { 
   User, 
@@ -397,16 +398,16 @@ export default function TherapistSettings() {
       const profileData = {
         ...profileForm,
         email: loginEmail || profileForm.email,
-        latitude: Number.isFinite(Number(profileForm.latitude)) ? Number(profileForm.latitude) : null,
-        longitude: Number.isFinite(Number(profileForm.longitude)) ? Number(profileForm.longitude) : null,
+        latitude: coordinate(profileForm.latitude),
+        longitude: coordinate(profileForm.longitude),
         locationMeta: {
           country: profileForm.country || null,
           city: profileForm.city || null,
           area: profileForm.area || null,
           region: profileForm.region || null,
           street: profileForm.street || null,
-          latitude: Number.isFinite(Number(profileForm.latitude)) ? Number(profileForm.latitude) : null,
-          longitude: Number.isFinite(Number(profileForm.longitude)) ? Number(profileForm.longitude) : null,
+          latitude: coordinate(profileForm.latitude),
+          longitude: coordinate(profileForm.longitude),
         },
         photoURL,
         updatedAt: serverTimestamp()

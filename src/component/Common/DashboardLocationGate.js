@@ -1,3 +1,4 @@
+import { coordinate } from '../../utils/coordinate';
 import { useEffect, useMemo, useRef } from 'react';
 import { doc, getDoc, serverTimestamp, setDoc } from '../../services/firestoreShim';
 import { auth, db } from '../../services/firestoreShim';
@@ -24,8 +25,8 @@ function roleTarget(role, profile) {
 
 function hasLocationData(data) {
   if (!data) return false;
-  const lat = Number(data?.latitude ?? data?.locationMeta?.latitude ?? data?.location?.latitude);
-  const lng = Number(data?.longitude ?? data?.locationMeta?.longitude ?? data?.location?.longitude);
+  const lat = coordinate(data?.latitude ?? data?.locationMeta?.latitude ?? data?.location?.latitude) ?? NaN;
+  const lng = coordinate(data?.longitude ?? data?.locationMeta?.longitude ?? data?.location?.longitude) ?? NaN;
   if (Number.isFinite(lat) && Number.isFinite(lng)) return true;
   return !!(data?.country || data?.city || data?.area || data?.region || data?.street);
 }
@@ -59,8 +60,8 @@ export default function DashboardLocationGate({ role, profile, activePath = '' }
         // No location yet — detect and save silently.
         detectAddress(async (loc) => {
           if (cancelled || !loc) return;
-          const latitude = Number.isFinite(Number(loc.latitude)) ? Number(loc.latitude) : null;
-          const longitude = Number.isFinite(Number(loc.longitude)) ? Number(loc.longitude) : null;
+          const latitude = coordinate(loc.latitude);
+          const longitude = coordinate(loc.longitude);
           if (latitude == null && !loc.city && !loc.countryCode && !loc.country) return;
 
           const payload = {

@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState } from 'react';
 import { db, auth } from '../../../services/firestoreShim';
 import { doc, setDoc, serverTimestamp } from '../../../services/firestoreShim';
@@ -79,16 +80,16 @@ export default function AdminCreateLabScan() {
         region: form.region.trim(),
         street: form.street.trim(),
         ghanaDigitalAddress: form.ghanaDigitalAddress.trim(),
-        latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-        longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+        latitude: coordinate(form.latitude),
+        longitude: coordinate(form.longitude),
         location: {
           country: form.country,
           city: form.city.trim(),
           area: form.area.trim(),
           region: form.region.trim(),
           street: form.street.trim(),
-          latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-          longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+          latitude: coordinate(form.latitude),
+          longitude: coordinate(form.longitude),
         },
         status: 'active',
         mustChangePassword: true,

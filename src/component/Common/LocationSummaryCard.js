@@ -1,3 +1,4 @@
+import { coordinate } from '../../utils/coordinate';
 import React from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from './EmptyState';
@@ -55,8 +56,8 @@ export function pickLocation(profile = {}) {
   ).trim();
   const codeMatch = rawAddress.match(/\b[A-Z]{2}-\d{3}-\d{4}\b/i);
   const ghanaDigitalAddress = src.ghanaDigitalAddress || locationMeta.ghanaDigitalAddress || location.ghanaDigitalAddress || (codeMatch ? codeMatch[0].toUpperCase() : '');
-  const latitude = Number(src.latitude ?? locationMeta.latitude ?? location.latitude ?? current.latitude);
-  const longitude = Number(src.longitude ?? locationMeta.longitude ?? location.longitude ?? current.longitude);
+  const latitude = coordinate(src.latitude ?? locationMeta.latitude ?? location.latitude ?? current.latitude) ?? NaN;
+  const longitude = coordinate(src.longitude ?? locationMeta.longitude ?? location.longitude ?? current.longitude) ?? NaN;
   return {
     country,
     city,

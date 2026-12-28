@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useEffect, useState } from 'react';
 import { auth, db } from '../../../services/firestoreShim';
 import './Profile.css';
@@ -145,16 +146,16 @@ export default function ClientProfile() {
         region: profile.region || null,
         street: profile.street || null,
         ghanaDigitalAddress: profile.ghanaDigitalAddress || null,
-        latitude: Number.isFinite(Number(profile.latitude)) ? Number(profile.latitude) : null,
-        longitude: Number.isFinite(Number(profile.longitude)) ? Number(profile.longitude) : null,
+        latitude: coordinate(profile.latitude),
+        longitude: coordinate(profile.longitude),
         locationMeta: {
           country: profile.country || null,
           city: profile.city || null,
           area: profile.area || null,
           region: profile.region || null,
           street: profile.street || null,
-          latitude: Number.isFinite(Number(profile.latitude)) ? Number(profile.latitude) : null,
-          longitude: Number.isFinite(Number(profile.longitude)) ? Number(profile.longitude) : null,
+          latitude: coordinate(profile.latitude),
+          longitude: coordinate(profile.longitude),
         },
         dateOfBirth: profile.dateOfBirth,
         emergencyContact: profile.emergencyContact,

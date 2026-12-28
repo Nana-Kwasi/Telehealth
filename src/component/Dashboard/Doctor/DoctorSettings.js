@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect } from 'react';
 import { Save, Plus, Trash2, Clock } from 'lucide-react';
 import { db } from '../../../services/firestoreShim';
@@ -120,16 +121,16 @@ export default function DoctorSettings({ profile }) {
         region: profileForm.region || null,
         street: profileForm.street || null,
         ghanaDigitalAddress: profileForm.ghanaDigitalAddress || null,
-        latitude: Number.isFinite(Number(profileForm.latitude)) ? Number(profileForm.latitude) : null,
-        longitude: Number.isFinite(Number(profileForm.longitude)) ? Number(profileForm.longitude) : null,
+        latitude: coordinate(profileForm.latitude),
+        longitude: coordinate(profileForm.longitude),
         locationMeta: {
           country: profileForm.country || null,
           city: profileForm.city || null,
           area: profileForm.area || null,
           region: profileForm.region || null,
           street: profileForm.street || null,
-          latitude: Number.isFinite(Number(profileForm.latitude)) ? Number(profileForm.latitude) : null,
-          longitude: Number.isFinite(Number(profileForm.longitude)) ? Number(profileForm.longitude) : null,
+          latitude: coordinate(profileForm.latitude),
+          longitude: coordinate(profileForm.longitude),
         },
         consultationTypes: profileForm.consultationTypes,
         languages: profileForm.languages.split(',').map(l => l.trim()).filter(Boolean),

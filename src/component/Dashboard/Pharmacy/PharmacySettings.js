@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../../services/firestoreShim';
@@ -205,16 +206,16 @@ export default function PharmacySettings({ profile }) {
         region: biz.region.trim(),
         street: biz.street.trim(),
         ghanaDigitalAddress: biz.ghanaDigitalAddress.trim(),
-        latitude: Number.isFinite(Number(biz.latitude)) ? Number(biz.latitude) : null,
-        longitude: Number.isFinite(Number(biz.longitude)) ? Number(biz.longitude) : null,
+        latitude: coordinate(biz.latitude),
+        longitude: coordinate(biz.longitude),
         location: {
           country: biz.country,
           city: biz.city.trim(),
           area: biz.area.trim(),
           region: biz.region.trim(),
           street: biz.street.trim(),
-          latitude: Number.isFinite(Number(biz.latitude)) ? Number(biz.latitude) : null,
-          longitude: Number.isFinite(Number(biz.longitude)) ? Number(biz.longitude) : null,
+          latitude: coordinate(biz.latitude),
+          longitude: coordinate(biz.longitude),
         },
         licenseNote: biz.licenseNote.trim(),
         updatedAt: serverTimestamp(),

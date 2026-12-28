@@ -32,7 +32,7 @@ function isApprovedStatus(item) {
 /** Can still approve (not yet live, not rejected) */
 function needsDecision(item) {
   const s = (rowStatus(item) === undefined || rowStatus(item) === null ? '' : String(rowStatus(item))).toLowerCase().trim();
-  if (s === 'rejected') return false;
+  if (['rejected', 'suspended', 'deleted', 'inactive'].includes(s)) return false;
   if (isApprovedStatus(item)) return false;
   return true;
 }
@@ -76,7 +76,7 @@ export default function AdminApprovals() {
     QUEUES.forEach((q) => {
       const rows = queueData[q.key] || [];
       const approved = rows.filter((r) => isApprovedStatus(r));
-      const pending = rows.filter((r) => !isApprovedStatus(r));
+      const pending = rows.filter(needsDecision);
       pendingByQueue[q.key] = pending;
       approvedByQueue[q.key] = approved;
       pendingTotal += pending.length;
@@ -147,7 +147,9 @@ export default function AdminApprovals() {
   const fmtDate = (ts) =>
     ts?.seconds
       ? new Date(ts.seconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      : '—';
+      : typeof ts === 'string' && !Number.isNaN(Date.parse(ts))
+        ? new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '—';
 
   const currentQ = QUEUES.find((q) => q.key === entityTab);
   const currentList =

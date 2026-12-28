@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
 import Paged from '../../Common/Paged';
 import AdminReplies from '../Common/AdminReplies';
@@ -3572,8 +3573,8 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
   const saveProfile = async () => {
     setSaving(true);
     try {
-      const latitude = Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null;
-      const longitude = Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null;
+      const latitude = coordinate(form.latitude);
+      const longitude = coordinate(form.longitude);
       await setDoc(doc(db, 'auth', profile.id), {
         name: form.name,
         phone: form.phone,

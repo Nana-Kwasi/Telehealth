@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useRef, useEffect } from 'react';
 import { db, auth, storage } from '../../../services/firestoreShim';
 import { initializeApp, getApps } from '../../../services/authShim';
@@ -324,16 +325,16 @@ export default function OnboardTherapist() {
         region: form.region || null,
         street: form.street || null,
         ghanaDigitalAddress: form.ghanaDigitalAddress || null,
-        latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-        longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+        latitude: coordinate(form.latitude),
+        longitude: coordinate(form.longitude),
         locationMeta: {
           country: form.country || null,
           city: form.city || null,
           area: form.area || null,
           region: form.region || null,
           street: form.street || null,
-          latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-          longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+          latitude: coordinate(form.latitude),
+          longitude: coordinate(form.longitude),
         },
         consultationMode: form.consultationMode,
         availability: form.availability,

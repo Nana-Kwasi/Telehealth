@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../../../services/apiClient';
@@ -165,16 +166,16 @@ export default function OnboardDoctor({ profile }) {
         region: form.region || null,
         street: form.street || null,
         ghanaDigitalAddress: form.ghanaDigitalAddress || null,
-        latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-        longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+        latitude: coordinate(form.latitude),
+        longitude: coordinate(form.longitude),
         geo: {
           country: form.country || null,
           city: form.city || null,
           area: form.area || null,
           region: form.region || null,
           street: form.street || null,
-          latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
-          longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
+          latitude: coordinate(form.latitude),
+          longitude: coordinate(form.longitude),
         },
         bio: form.bio.trim(),
         gender: form.gender,
@@ -205,11 +206,11 @@ export default function OnboardDoctor({ profile }) {
       });
       setProfileImage(null);
       setImagePreview(null);
-      setSuccessMsg(`Dr. ${doctorData.name} has been successfully onboarded!`);
+      setSuccessMsg(`${doctorData.name} has been successfully onboarded!`);
       if (application?.id) {
         // Close the application: the applicant is emailed that their account is ready.
         api(`/api/v1/admin/applications/${application.id}/account-created`, { method: 'POST', body: { userId: uid, email: form.email.trim() } })
-          .then(() => setSuccessMsg(`Dr. ${doctorData.name} has been onboarded and application ${application.code} is closed.`))
+          .then(() => setSuccessMsg(`${doctorData.name} has been onboarded and application ${application.code} is closed.`))
           .catch((e) => setErrorMsg(`Account created, but the application could not be updated: ${e.message}. Record it from Provider Applications.`));
       }
       setTimeout(() => setSuccessMsg(''), 5000);

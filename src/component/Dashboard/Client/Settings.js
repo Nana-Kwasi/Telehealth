@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import React, { useEffect, useState } from 'react';
 import { auth, db, storage } from '../../../services/firestoreShim';
 import './Settings.css';
@@ -227,16 +228,16 @@ export default function ClientSettings() {
         region: clientData.region || '',
         street: clientData.street || '',
         ghanaDigitalAddress: clientData.ghanaDigitalAddress || '',
-        latitude: Number.isFinite(Number(clientData.latitude)) ? Number(clientData.latitude) : null,
-        longitude: Number.isFinite(Number(clientData.longitude)) ? Number(clientData.longitude) : null,
+        latitude: coordinate(clientData.latitude),
+        longitude: coordinate(clientData.longitude),
         locationMeta: {
           country: clientData.country || '',
           city: clientData.city || '',
           area: clientData.area || '',
           region: clientData.region || '',
           street: clientData.street || '',
-          latitude: Number.isFinite(Number(clientData.latitude)) ? Number(clientData.latitude) : null,
-          longitude: Number.isFinite(Number(clientData.longitude)) ? Number(clientData.longitude) : null,
+          latitude: coordinate(clientData.latitude),
+          longitude: coordinate(clientData.longitude),
         },
         lastModified: new Date(),
         modifiedBy: currentUser.uid

@@ -11,6 +11,7 @@
 // This lets existing component code run unchanged while the data comes from
 // the Spring Boot REST backend instead of Firebase.
 
+import { coordinate } from '../utils/coordinate';
 import { api, getStoredUserId, getStoredProfile, getStoredRole, getStoredToken, uploadFile } from './apiClient';
 // Safe to import: authService depends on apiClient only, never on this module, so
 // there is no import cycle.
@@ -1889,8 +1890,8 @@ export async function addDoc(colRef, data) {
           country: data.country || null,
           city: data.city || null,
           address: data.address || (typeof data.location === 'string' ? data.location : null),
-          latitude: Number.isFinite(Number(data.latitude)) ? Number(data.latitude) : null,
-          longitude: Number.isFinite(Number(data.longitude)) ? Number(data.longitude) : null,
+          latitude: coordinate(data.latitude),
+          longitude: coordinate(data.longitude),
         };
         // If a branch login account was created (createUserWithEmailAndPassword →
         // data.uid), tie the branch to it (branch id == uid) so it can log in.
@@ -1949,8 +1950,8 @@ export async function addDoc(colRef, data) {
           patientPhone: data.patientPhone || null,
           serviceType: data.serviceType || data.service || null,
           address: typeof data.address === 'string' ? data.address : (data.address?.address || null),
-          latitude: Number.isFinite(Number(data.latitude)) ? Number(data.latitude) : (data.location?.latitude ?? null),
-          longitude: Number.isFinite(Number(data.longitude)) ? Number(data.longitude) : (data.location?.longitude ?? null),
+          latitude: (coordinate(data.latitude) ?? data.location?.latitude ?? null),
+          longitude: (coordinate(data.longitude) ?? data.location?.longitude ?? null),
         };
         if (isEmergency) {
           return api('/api/v1/homecare/bookings/emergency', { method: 'POST', body: {
@@ -2865,8 +2866,8 @@ export async function setDoc(docRef, data, _opts = {}) {
           country: data.country || null,
           city: data.city || null,
           address: data.address || (typeof data.location === 'string' ? data.location : null),
-          latitude: Number.isFinite(Number(data.latitude)) ? Number(data.latitude) : null,
-          longitude: Number.isFinite(Number(data.longitude)) ? Number(data.longitude) : null,
+          latitude: coordinate(data.latitude),
+          longitude: coordinate(data.longitude),
         };
         if (!orgId) throw new Error('Branch is missing its parent organization id');
         // The doc id is the branch login's uid (data.uid carries the same value;

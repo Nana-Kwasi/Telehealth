@@ -2,6 +2,7 @@
 // E-Pharmacy feature on Doctor/DoctorHome.js (state, directory loading, save and
 // modal), for therapists. Differences are marked "Psychiatry:".
 // Keep fixes in step with DoctorHome.js.
+import { coordinate } from '../../../utils/coordinate';
 import React, { useState, useEffect, useMemo } from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
@@ -139,12 +140,8 @@ export default function ClientEPharmacyModal({ open, onClose, therapistId }) {
         region: (br?.region || ph?.region || br?.location?.region || ph?.location?.region || '').trim(),
         street: (br?.street || ph?.street || br?.location?.street || ph?.location?.street || '').trim(),
         ghanaDigitalAddress: (br?.ghanaDigitalAddress || ph?.ghanaDigitalAddress || '').trim(),
-        latitude: Number.isFinite(Number(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude))
-          ? Number(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude)
-          : null,
-        longitude: Number.isFinite(Number(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude))
-          ? Number(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude)
-          : null,
+        latitude: coordinate(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude),
+        longitude: coordinate(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude),
         phone: (br?.phone || ph?.phone || '').trim(),
         pharmacyId: ephPharmacyId,
         branchId: ephBranchId,

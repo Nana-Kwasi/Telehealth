@@ -1,3 +1,4 @@
+import { coordinate } from '../../../utils/coordinate';
 import * as HI from '@healthicons/react';
 import { IconBubble, EmptyLine } from '../../Common/EmptyState';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -353,12 +354,8 @@ export default function DoctorHome({ profile }) {
         region: (br?.region || ph?.region || br?.location?.region || ph?.location?.region || '').trim(),
         street: (br?.street || ph?.street || br?.location?.street || ph?.location?.street || '').trim(),
         ghanaDigitalAddress: (br?.ghanaDigitalAddress || ph?.ghanaDigitalAddress || '').trim(),
-        latitude: Number.isFinite(Number(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude))
-          ? Number(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude)
-          : null,
-        longitude: Number.isFinite(Number(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude))
-          ? Number(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude)
-          : null,
+        latitude: coordinate(br?.latitude ?? ph?.latitude ?? br?.location?.latitude ?? ph?.location?.latitude),
+        longitude: coordinate(br?.longitude ?? ph?.longitude ?? br?.location?.longitude ?? ph?.location?.longitude),
         phone: (br?.phone || ph?.phone || '').trim(),
         pharmacyId: ephPharmacyId,
         branchId: ephBranchId,
