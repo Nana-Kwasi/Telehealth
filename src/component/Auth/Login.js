@@ -149,7 +149,7 @@ export default function Login() {
             ) : (
             <form onSubmit={submit}>
               <div className="lg-group">
-                <label className="lg-label" htmlFor="login-id"><i><Mail size={16} /></i>Email or Username</label>
+                <label className="lg-label" htmlFor="login-id"><i><Mail size={16} /></i>Email</label>
                 <input
                   id="login-id"
                   className="lg-input"

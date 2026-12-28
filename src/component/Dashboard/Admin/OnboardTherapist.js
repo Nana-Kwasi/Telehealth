@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { db, auth, storage } from '../../../services/firestoreShim';
 import { initializeApp, getApps } from '../../../services/authShim';
 import { getAuth, createUserWithEmailAndPassword, signOut as fbSignOut } from '../../../services/authShim';
-import { collection, doc, setDoc } from '../../../services/firestoreShim';
+import { doc, setDoc } from '../../../services/firestoreShim';
 import { ref, uploadBytes, getDownloadURL } from '../../../services/firestoreShim';
 import { UserPlus, Upload, X, Plus, RefreshCw } from 'lucide-react';
 import './OnboardTherapist.css';
@@ -31,7 +31,6 @@ function getTherapistCreatorAuth() {
 const emptyForm = () => ({
     name: '',
     type: '',
-    username: '',
     email: '',
     phone: '',
     password: generateTemporaryPassword(),
@@ -77,7 +76,6 @@ export function validateTherapistForm(f, catalog) {
   const p = [];
   const need = (v, label) => { if (!v || !String(v).trim()) p.push(`${label} is required`); };
   need(f.name, 'Full name');
-  need(f.username, 'Username');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email || '')) p.push('A valid email is required');
   if (String(f.phone || '').replace(/\D/g, '').length < 9) p.push('A valid phone number is required');
   if (catalog && !catalog.therapistProfessionalTypes.includes(f.type)) p.push('Choose a professional type from the list');
@@ -301,7 +299,6 @@ export default function OnboardTherapist() {
         gender: form.gender,
         lgbtqiaAffirming: form.lgbtqiaAffirming === 'yes',
         religion: form.religion || null,
-        username: form.username,
         email: form.email,
         phone: form.phone,
         role: form.role,
@@ -352,7 +349,6 @@ export default function OnboardTherapist() {
       };
 
       await setDoc(doc(db, 'therapists', uid), payload);
-      await setDoc(doc(collection(db, 'therapists_usernames'), form.username), { uid });
 
       if (application?.id) {
         // Close the application: the applicant is emailed that their account is ready.
@@ -362,7 +358,6 @@ export default function OnboardTherapist() {
       setCredentials({
         name: form.name.trim(),
         email: form.email.trim(),
-        username: form.username.trim(),
         tempPassword,
         role: form.role,
       });
@@ -413,10 +408,6 @@ export default function OnboardTherapist() {
               <strong>{credentials.email}</strong>
             </div>
             <div className="onboard-credential-row">
-              <span>Username</span>
-              <strong>{credentials.username}</strong>
-            </div>
-            <div className="onboard-credential-row">
               <span>Temporary password</span>
               <strong>{credentials.tempPassword}</strong>
             </div>
@@ -431,7 +422,7 @@ export default function OnboardTherapist() {
               className="btn-secondary"
               onClick={() =>
                 copyCredentials(
-                  `Email: ${credentials.email}\nUsername: ${credentials.username}\nTemporary password: ${credentials.tempPassword}`,
+                  `Email: ${credentials.email}\nTemporary password: ${credentials.tempPassword}`,
                 )
               }
             >
@@ -482,18 +473,6 @@ export default function OnboardTherapist() {
                 </select>
               </div>
               
-              <div className="form-group">
-                <label htmlFor="username">Username *</label>
-                <input
-                  id="username"
-                  type="text"
-                  className="form-input"
-                  value={form.username}
-                  onChange={(e) => onChange('username', e.target.value)}
-                  required
-                  placeholder="Choose a username"
-                />
-              </div>
               
               <div className="form-group">
                 <label htmlFor="email">Email *</label>
@@ -628,7 +607,7 @@ export default function OnboardTherapist() {
                 />
               </div>
               
-              <div className="form-group">
+              <div className="form-group form-group-wide">
                 <label>Kinds of clients they see *</label>
                 <div className="checkbox-group">
                   {(catalog?.careFormats || []).map((f) => (
@@ -647,7 +626,7 @@ export default function OnboardTherapist() {
                 <small style={{ color: '#94a3b8' }}>Clients only see therapists who serve the kind of therapy they chose.</small>
               </div>
 
-              <div className="form-group">
+              <div className="form-group form-group-wide">
                 <label>Areas of focus *</label>
                 <div className="checkbox-group">
                   {(catalog?.therapyFocus || []).map((f) => (
@@ -718,7 +697,7 @@ export default function OnboardTherapist() {
                 />
               </div>
               
-              <div className="form-group">
+              <div className="form-group form-group-wide">
                 <label htmlFor="ageGroupsServed">Age Groups Served *</label>
                 <div className="checkbox-group">
                   {['Children', 'Adolescents', 'Adults', 'Elderly'].map(ageGroup => (

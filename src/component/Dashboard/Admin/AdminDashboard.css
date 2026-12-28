@@ -239,7 +239,7 @@
 .admin-table-card > .admin-tabs { margin: 0.9rem 1.25rem; }
 
 /* ── Alerts ── */
-.admin-alert { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 1rem; border-radius: 12px; font-size: 0.86rem; margin-bottom: 0.75rem; line-height: 1.5; }
+.admin-alert { display: block; padding: 0.85rem 1rem; border-radius: 12px; font-size: 0.86rem; margin-bottom: 0.75rem; line-height: 1.5; }
 .admin-alert-warn    { background: #fff8e6; border: 1px solid #f7dc94; color: #7a4f00; }
 .admin-alert-danger  { background: #fff1f2; border: 1px solid #fecdd3; color: #a11d24; }
 .admin-alert-info    { background: #eef5fd; border: 1px solid #c4dbf3; color: #164f8a; }
