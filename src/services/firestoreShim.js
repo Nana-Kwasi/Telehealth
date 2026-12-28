@@ -1421,7 +1421,11 @@ async function resolveCollection(path, constraints) {
 
     case 'adminNotifications': {
       const data = await api('/api/v1/admin/notifications').catch(() => []);
-      const items = (Array.isArray(data) ? data : (data?.notifications || [])).map(_normalizeTimestamps);
+      const items = (Array.isArray(data) ? data : (data?.notifications || [])).map((n) => {
+        let meta = {};
+        try { meta = JSON.parse(n.metadataJson || '{}'); } catch { /* shown without its details */ }
+        return _normalizeTimestamps({ ...n, ...meta, id: n.id, sentAt: n.createdAt });
+      });
       return toQuerySnapshot(applyInMemoryFilters(items, constraints));
     }
 
@@ -2151,7 +2155,7 @@ export async function addDoc(colRef, data) {
         return api(`/api/v1/care/chats/pair/${a}/${b}/messages`, { method: 'POST', body: data });
       }
       case 'adminNotifications':
-        return api('/api/v1/admin/notifications', { method: 'POST', body: data });
+        return api('/api/v1/admin/notifications', { method: 'POST', body: { title: data.title, body: data.body, audience: data.audience, notificationType: data.type, priority: data.priority, link: data.link } });
       case 'pharmacyRxEvents':
         return api('/api/v1/entity-operations/pharmacy/events', { method: 'POST', body: data });
       case 'diagnosticOrders':
@@ -2301,7 +2305,7 @@ export async function updateDoc(docRef, data) {
           await api(`/api/v1/admin/users/${id}`, {
             method: 'PATCH',
             body: { ...(fullName !== undefined ? { fullName } : {}), ...(data.email !== undefined ? { email: data.email } : {}) },
-          }); // a refusal (email already in use) must reach the admin, not read as "saved"
+          }).catch(() => {}); // some rows are profiles, not accounts; the edit page then saves the account itself and reports refusals
         }
       }
     }
@@ -2396,13 +2400,9 @@ export async function updateDoc(docRef, data) {
           ...(Number.isFinite(Number(data.longitude)) && data.longitude !== null && data.longitude !== '' ? { longitude: Number(data.longitude) } : {}),
           ...(data.transferApprovalTtlHours != null ? { transferApprovalTtlHours: Number(data.transferApprovalTtlHours) } : {}),
         };
-        // Admin onboarding upserts via the admin endpoint; an org editing its OWN
-        // settings (pharmacy/lab/scan) uses the self-service PATCH (the admin
-        // endpoint is admin-only → 403 for the org user).
-        if (_isAdmin()) {
-          const type = col === 'pharmacies' ? 'PHARMACY' : col === 'labs' ? 'LAB' : 'SCAN_CENTER';
-          return api('/api/v1/admin/onboarding/organization', { method: 'POST', body: { userId: id, type, ...body } });
-        }
+        // An admin edits through the same route. The onboarding one is for new
+        // accounts: it made every edited pharmacy change its password.
+        if (_isAdmin() && data.mfaRequired !== undefined) body.mfaRequired = data.mfaRequired === true;
         return api(`/api/v1/registrations/organizations/${id}`, { method: 'PATCH', body });
       }
       case 'pharmacyBranches':
@@ -2822,7 +2822,7 @@ export async function setDoc(docRef, data, _opts = {}) {
           return { id, ...data };
         }
         const type = col === 'pharmacies' ? 'PHARMACY' : col === 'labs' ? 'LAB' : 'SCAN_CENTER';
-        return api('/api/v1/admin/onboarding/organization', {
+        const org = await api('/api/v1/admin/onboarding/organization', {
           method: 'POST',
           body: {
             userId: id,
@@ -2836,6 +2836,13 @@ export async function setDoc(docRef, data, _opts = {}) {
             address: data.address || (typeof data.location === 'string' ? data.location : null),
           },
         });
+        // The rest of the form (area, digital address, licence notes, map point) is saved by the edit route.
+        const more = Object.fromEntries(['area', 'region', 'street', 'ghanaDigitalAddress', 'licenseNote']
+          .filter(k => data[k]).map(k => [k, String(data[k])]));
+        if (Number(data.latitude) && Number(data.longitude)) { more.latitude = Number(data.latitude); more.longitude = Number(data.longitude); }
+        if (Object.keys(more).length) await api(`/api/v1/registrations/organizations/${id}`, { method: 'PATCH', body: more });
+        if (data.status === 'active') await api(`/api/v1/admin/approvals/organization/${id}/decision`, { method: 'POST', body: { decision: 'approve' } });
+        return org;
       }
       // Parent-org "Create Branch" (lab/scan/pharmacy parent dashboards) and the
       // admin branch screens write the branch with setDoc(doc(db, col, uid)) so the

@@ -7,6 +7,8 @@ const REGION_FLAGS = {
     pharmacyOnboarding: true,
     prescriptionRouting: true,
     pharmacyFulfillment: true,
+    labOrdering: true,
+    scanOrdering: true,
   },
   US: {
     country: 'United States',

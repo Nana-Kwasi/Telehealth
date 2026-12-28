@@ -283,7 +283,7 @@ export default function AdminReportsCenter() {
                           {r.reporterType || 'user'}
                         </span>
                       </td>
-                      <td style={{ fontSize: '0.72rem', color: '#64748b' }}>{r.sourceCollection || 'userReports'}</td>
+                      <td style={{ fontSize: '0.72rem', color: '#64748b' }}>{{ globalReports: 'Issue report', supportTickets: 'Support request', therapistReports: 'Therapist report' }[r.sourceCollection] || 'User report'}</td>
                       <td style={{ fontSize: '0.75rem', color: '#64748b' }}>{fmtShort(r.createdAt)}</td>
                       <td>
                         <span style={{ display: 'inline-block', padding: '2px 9px', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700, background: sc.bg, color: sc.color }}>
@@ -291,7 +291,7 @@ export default function AdminReportsCenter() {
                         </span>
                       </td>
                       <td style={{ fontSize: '0.8rem', color: '#64748b' }}>
-                        {(r.adminReplies || []).length} reply{(r.adminReplies || []).length !== 1 ? 's' : ''}
+                        {(r.adminReplies || []).length} {(r.adminReplies || []).length !== 1 ? 'replies' : 'reply'}
                       </td>
                       <td>
                         <button className="btn btn-ghost btn-sm" onClick={e => { e.stopPropagation(); setSelected(r); }}>Open →</button>

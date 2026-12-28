@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { api } from '../../../services/apiClient';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
 import { db } from '../../../services/firestoreShim';
@@ -7,11 +8,12 @@ import Paged from '../../Common/Paged';
 
 const AUDIENCE_OPTIONS = [
   { value: 'all',         label: 'All Users',        icon: '👥' },
-  { value: 'patients',    label: 'Patients Only',    icon: '🤒' },
+  { value: 'patients',    label: 'Medical Patients Only', icon: '🤒' },
+  { value: 'clients',     label: 'Therapy Clients Only',  icon: '🧘' },
   { value: 'doctors',     label: 'Doctors Only',     icon: '🩺' },
   { value: 'therapists',  label: 'Therapists Only',  icon: '🧠' },
   { value: 'pharmacies',  label: 'Pharmacies Only',  icon: '💊' },
-  { value: 'labs',        label: 'Lab Centers Only', icon: '🧪' },
+  { value: 'labs',        label: 'Labs & Scan Centres Only', icon: '🧪' },
 ];
 
 const TYPE_OPTIONS = [
@@ -52,6 +54,8 @@ export default function AdminNotifications() {
     }
     setSending(true);
     try {
+      const { people } = await api(`/api/v1/admin/notifications/audience?audience=${form.audience}`);
+      if (!window.confirm(`Send this to ${people} ${people === 1 ? 'person' : 'people'} now? It cannot be taken back.`)) return;
       await addDoc(collection(db, 'adminNotifications'), {
         ...form,
         sentAt: serverTimestamp(),
@@ -229,7 +233,7 @@ export default function AdminNotifications() {
                       <div style={{ flex: 1 }}>
                         <p style={{ margin: 0, fontSize: '0.82rem', fontWeight: 600, color: '#0f172a' }}>{n.title}</p>
                         <p style={{ margin: '2px 0 0', fontSize: '0.72rem', color: '#64748b' }}>
-                          {n.audience} · {n.type} · {n.priority}
+                          {AUDIENCE_OPTIONS.find(a => a.value === n.audience)?.label || n.audience} · {n.type} · {n.priority}{n.people != null ? ` · ${n.people} ${n.people === 1 ? 'person' : 'people'}` : ' · not delivered'}
                         </p>
                       </div>
                       <div style={{ fontSize: '0.68rem', color: '#94a3b8', flexShrink: 0 }}>{fmtDate(n.sentAt)}</div>

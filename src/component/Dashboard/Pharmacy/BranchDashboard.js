@@ -714,8 +714,6 @@ export default function BranchDashboard({ profile }) {
   const [confirmPw, setConfirmPw] = useState('');
   const [pwError, setPwError] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
-  const mfaRequired = profile?.mfaRequired === true;
-  const hasMfaFactor = (auth.currentUser?.multiFactor?.enrolledFactors || []).length > 0;
 
   const handleLogout = async () => { try { await signOut(auth); navigate('/'); } catch (_) {} };
   const isActive = (p) => p === '/dashboard' ? location.pathname === '/dashboard' : location.pathname.startsWith(p);
@@ -772,11 +770,6 @@ export default function BranchDashboard({ profile }) {
       </aside>
 
       <main className="pharmacy-main">
-        {mfaRequired && !hasMfaFactor && (
-          <div style={{ margin: '1rem', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 10, padding: '0.85rem 1rem', color: '#9a3412', fontSize: '0.86rem', fontWeight: 600 }}>
-            Multi-factor authentication is required for this branch account. Please enroll MFA in your account settings flow before production rollout.
-          </div>
-        )}
         {mustChange && (
           <div className="force-pw-overlay">
             <div className="force-pw-card">

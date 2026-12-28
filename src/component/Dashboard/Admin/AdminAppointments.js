@@ -56,6 +56,8 @@ export default function AdminAppointments() {
         const data = d.data();
         return {
           id: d.id, ...data, _source: 'doctor',
+          time: data.time || (data.scheduledAt?.seconds
+            ? new Date(data.scheduledAt.seconds * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : undefined),
           _patientDisplay: resolveName(data.clientName || data.patientName, data.clientId || data.patientId),
           _doctorDisplay:  data.doctorName || '—',
         };
@@ -148,7 +150,7 @@ export default function AdminAppointments() {
     : (typeof ts === 'string' ? ts : '—');
   const fmtFull = ts => ts?.seconds
     ? new Date(ts.seconds * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : (typeof ts === 'string' ? ts : '—');
+    : (typeof ts === 'string' && !Number.isNaN(Date.parse(ts)) ? new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 
   const statusBadge = (s) => {
     const cls =

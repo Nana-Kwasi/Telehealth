@@ -21,13 +21,6 @@ function getSecondaryAuth() {
   return getAuth(app);
 }
 
-function generateUsername(name, type) {
-  const prefix = type === 'lab' ? 'lab_' : 'scan_';
-  const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10);
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}${slug}${rand}`;
-}
-
 function generatePassword() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$';
   let pw = '';
@@ -62,7 +55,6 @@ export default function AdminCreateLabScan() {
     setError('');
     setSaving(true);
 
-    const username = generateUsername(form.centerName, form.type);
     const tempPassword = generatePassword();
     const collection = form.type === 'lab' ? 'labs' : 'scanCenters';
     const nameField = form.type === 'lab' ? 'labName' : 'centerName';
@@ -98,7 +90,6 @@ export default function AdminCreateLabScan() {
           latitude: Number.isFinite(Number(form.latitude)) ? Number(form.latitude) : null,
           longitude: Number.isFinite(Number(form.longitude)) ? Number(form.longitude) : null,
         },
-        username,
         status: 'active',
         mustChangePassword: true,
         role: form.type,
@@ -106,14 +97,14 @@ export default function AdminCreateLabScan() {
         createdBy: auth.currentUser?.uid || 'admin',
       });
 
-      setCredentials({ username, tempPassword, email: form.email.trim(), centerName: form.centerName.trim(), type: form.type });
+      setCredentials({ tempPassword, email: form.email.trim(), centerName: form.centerName.trim(), type: form.type });
       setForm({ ...EMPTY });
     } catch (err) {
       console.error('Create diagnostic center error:', err);
       if (err.code === 'auth/email-already-in-use') {
         setError('An account with this email already exists.');
       } else {
-        setError('Failed to create account. Please try again.');
+        setError(err?.message || 'Failed to create account. Please try again.');
       }
     } finally {
       setSaving(false);
@@ -151,17 +142,13 @@ export default function AdminCreateLabScan() {
               <span className="credential-value">{credentials.email}</span>
             </div>
             <div className="credential-row">
-              <span className="credential-label">Username</span>
-              <span className="credential-value">{credentials.username}</span>
-            </div>
-            <div className="credential-row">
               <span className="credential-label">Temp Password</span>
               <span className="credential-value">{credentials.tempPassword}</span>
             </div>
           </div>
           <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem' }}>
             <button className="btn btn-ghost" onClick={() => copyToClipboard(
-              `Username: ${credentials.username}\nPassword: ${credentials.tempPassword}\nEmail: ${credentials.email}`
+              `Email: ${credentials.email}\nPassword: ${credentials.tempPassword}`
             )}>Copy All</button>
             <button className="btn btn-primary" onClick={() => setCredentials(null)}>+ Create Another</button>
           </div>
@@ -264,11 +251,11 @@ export default function AdminCreateLabScan() {
           </div>
 
           <div className="admin-alert admin-alert-info" style={{ marginBottom: '1.25rem' }}>
-            ℹ️ A username and temporary password will be auto-generated and displayed after submission. The center must change their password on first login.
+            ℹ️ A temporary password will be auto-generated and displayed after submission. The center must change their password on first login.
           </div>
           {!isEnabled(form.country, form.type === 'lab' ? 'labOrdering' : 'scanOrdering') && (
             <div className="admin-alert admin-alert-warning" style={{ marginBottom: '1.25rem' }}>
-              {form.type === 'lab' ? 'Lab' : 'Scan'} onboarding is disabled for {form.country}. Enable it in System Config → Country Feature Flags.
+              {form.type === 'lab' ? 'Lab' : 'Scan'} onboarding is disabled for {form.country}. It is only open in Ghana for now.
             </div>
           )}
 

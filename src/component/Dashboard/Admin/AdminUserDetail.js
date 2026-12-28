@@ -418,7 +418,7 @@ export default function AdminUserDetail() {
   const toggleMfaRequired = async () => {
     if (col !== 'pharmacies') return;
     const next = user?.mfaRequired !== true;
-    const ok = window.confirm(`${next ? 'Enable' : 'Disable'} MFA requirement for this pharmacy account?`);
+    const ok = window.confirm(`${next ? 'Enable' : 'Disable'} two-step sign-in for this pharmacy account?`);
     if (!ok) return;
     setSaving(true);
     try {
@@ -434,9 +434,9 @@ export default function AdminUserDetail() {
       }, 'admin');
       setUser(prev => ({ ...prev, mfaRequired: next }));
       setEditForm(prev => ({ ...prev, mfaRequired: next }));
-      showFeedback('success', `MFA requirement ${next ? 'enabled' : 'disabled'}.`);
+      showFeedback('success', `Two-step sign-in ${next ? 'on' : 'off'}.`);
     } catch (e) {
-      showFeedback('error', 'Failed to update MFA requirement: ' + e.message);
+      showFeedback('error', 'Failed to update two-step sign-in: ' + e.message);
     } finally {
       setSaving(false);
     }
@@ -614,7 +614,7 @@ export default function AdminUserDetail() {
     : (user.status || 'active');
   const accountLive = col === 'homeCareNurses'
     ? ['approved', 'active'].includes(String(status).toLowerCase())
-    : status === 'active';
+    : ['active', 'approved'].includes(String(status).toLowerCase());
   const statusBadge = status === 'active' || status === 'approved' ? { bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0' }
     : status === 'suspended' ? { bg: '#fff1f2', color: '#dc2626', border: '#fecdd3' }
     : { bg: '#fff7ed', color: '#d97706', border: '#fed7aa' };
@@ -733,10 +733,10 @@ export default function AdminUserDetail() {
                 cursor: 'pointer',
               }}
             >
-              {user?.mfaRequired ? '🛡️ MFA Required: ON' : '🛡️ MFA Required: OFF'}
+              {user?.mfaRequired ? '🛡️ Two-step sign-in: ON' : '🛡️ Two-step sign-in: OFF'}
             </button>
           )}
-          {!accountLive && status !== 'inactive' && status !== 'rejected' && (
+          {!accountLive && (
             <button disabled={saving} onClick={() => changeStatus('active')}
               style={{ padding: '0.45rem 1rem', borderRadius: 8, border: '1px solid #4ade8040', background: '#4ade8015', color: '#4ade80', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
               Activate
@@ -748,9 +748,9 @@ export default function AdminUserDetail() {
               Suspend
             </button>
           )}
-          {status !== 'inactive' && (
+          {accountLive && (
             <button disabled={saving} onClick={() => changeStatus('inactive')}
-              style={{ padding: '0.45rem 1rem', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+              style={{ padding: '0.45rem 1rem', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.05)', color: 'rgba(255,255,255,0.8)', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
               Deactivate
             </button>
           )}
