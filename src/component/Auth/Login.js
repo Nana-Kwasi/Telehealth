@@ -6,8 +6,11 @@ import { ensureHomeCareIntent, homeCarePatientLandingPath } from '../../utils/ho
 import { getStoredUserIntent, setUserIntent } from '../../utils/patientSessionIntent';
 import { resolveCoupleLandingPath } from '../../services/coupleTherapyService';
 import './Login.css';
-// NOTE: the assets folder is named "Images " — with a trailing space.
-import loginBackground from '../../Images /login.jpg';
+import './LoginGlass.css';
+import { Mail, Lock, Eye, EyeOff, Heart } from 'lucide-react';
+import HeartLogo from '../Common/HeartLogo';
+import clinic from '../../assets/login-hero-bg.jpg';
+import doctor from '../../assets/login-doctor.webp';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -18,6 +21,7 @@ export default function Login() {
   const [challenge, setChallenge] = useState(null); // { challengeId, email } while a two-step code is awaited
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   // Where to go once signed in — shared by the password and two-step paths.
   const afterSignIn = async ({ role, profile }) => {
@@ -98,68 +102,31 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page">
+    <div className="lg-page">
 
-      {/* ── Brand panel (visible ≥ 900px) ── */}
-      <div
-        className="login-brand-panel"
-        style={{
-          // Scrim layered over the photo in the same background stack: the panel's
-          // ::before/::after already draw the decorative glows, so an overlay
-          // pseudo-element would collide. Keeps the white copy readable.
-          backgroundImage:
-            `linear-gradient(165deg, rgba(15,23,42,0.88) 0%, rgba(15,23,42,0.74) 55%, rgba(15,45,74,0.80) 100%), url(${loginBackground})`,
-        }}
-      >
-        <div className="login-brand-content">
-          <div className="login-brand-logo">
-            <div className="login-brand-logo-mark">N</div>
-            <span className="login-brand-logo-name">NessaHub</span>
-          </div>
-          <h2 className="login-brand-headline">
-            Your health,<br />on your terms.
-          </h2>
-          <p className="login-brand-sub">
-            Connect with licensed therapists and medical doctors online.
-            Private, secure, and available whenever you need it.
-          </p>
-          <div className="login-brand-pills">
-            <span className="login-brand-pill therapy">
-              <span className="login-brand-pill-dot" />
-              Mental Health Therapy
-            </span>
-            <span className="login-brand-pill medical">
-              <span className="login-brand-pill-dot" />
-              Medical Consultations
-            </span>
-          </div>
+      {/* The clinic and the doctor: beside the form on a computer, above it on a phone. */}
+      <div className="lg-hero" style={{ backgroundImage: `url(${clinic})` }}>
+        <div className="lg-hero-text">
+          <HeartLogo width={250} />
+          <h1>Welcome Back!</h1>
+          <p>Sign in to access your health services <Heart size={17} aria-hidden="true" /></p>
         </div>
+        <img src={doctor} alt="" className="lg-doctor" />
       </div>
 
-      {/* ── Form panel ── */}
-      <div className="login-form-panel">
-        <div className="login-container">
-          <div className="login-card">
-
-            <div className="login-card-logo">
-              <div className="login-card-logo-mark">N</div>
-              <span className="login-card-logo-name">NessaHub</span>
-            </div>
-
-            <h1 className="login-title">Welcome back</h1>
-            <p className="login-subtitle">Sign in to your account to continue.</p>
-
+      <div className="lg-form">
+          <div className="lg-card">
             {challenge ? (
               <form onSubmit={submitCode}>
-                <p style={{ margin: '0 0 1rem', color: '#475569', lineHeight: 1.5 }}>
+                <p style={{ margin: '0 0 1rem', color: '#36454f', lineHeight: 1.5 }}>
                   Two-step sign-in is on. We sent a 6-digit code to <strong>{challenge.email}</strong>.
                   Enter it below — it expires in a few minutes.
                 </p>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="login-code">Verification code</label>
+                <div className="lg-group">
+                  <label className="lg-label" htmlFor="login-code">Verification code</label>
                   <input
                     id="login-code"
-                    className="form-input"
+                    className="lg-input"
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     placeholder="123456"
@@ -171,21 +138,21 @@ export default function Login() {
                   />
                 </div>
                 {error && <div className="error-message">{error}</div>}
-                <button className="login-button" type="submit" disabled={loading || code.length < 4}>
+                <button className="lg-submit" type="submit" disabled={loading || code.length < 4}>
                   {loading ? 'Verifying…' : 'Verify and sign in'}
                 </button>
-                <button type="button" className="login-link" style={{ display: 'block', margin: '0.75rem auto 0', background: 'none', border: 'none', cursor: 'pointer' }}
+                <button type="button" className="lg-link lg-center"
                   onClick={() => { setChallenge(null); setCode(''); setError(''); }}>
                   Use a different account
                 </button>
               </form>
             ) : (
             <form onSubmit={submit}>
-              <div className="form-group">
-                <label className="form-label" htmlFor="login-id">Email or Username</label>
+              <div className="lg-group">
+                <label className="lg-label" htmlFor="login-id"><i><Mail size={16} /></i>Email or Username</label>
                 <input
                   id="login-id"
-                  className="form-input"
+                  className="lg-input"
                   placeholder="you@example.com"
                   value={id}
                   onChange={e => setId(e.target.value)}
@@ -193,36 +160,36 @@ export default function Login() {
                   required
                 />
               </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="login-password">Password</label>
+              <div className="lg-group">
+                <div className="lg-label-row">
+                  <label className="lg-label" htmlFor="login-password"><i><Lock size={16} /></i>Password</label>
+                  <Link to="/reset-password" className="lg-link">Forgot password?</Link>
+                </div>
+                <div className="lg-password">
                 <input
                   id="login-password"
-                  className="form-input"
-                  type="password"
+                  className="lg-input"
+                  type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   autoComplete="current-password"
                   required
                 />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+                </div>
               </div>
 
               {error && <div className="error-message">{error}</div>}
 
-              <button className="login-button" type="submit" disabled={loading}>
+              <button className="lg-submit" type="submit" disabled={loading}>
                 {loading ? 'Signing in…' : 'Sign in'}
               </button>
-              <Link to="/reset-password" className="login-link" style={{ display: 'block', textAlign: 'center', marginTop: '0.75rem' }}>
-                Forgot password?
-              </Link>
             </form>
             )}
-
-            <div className="login-links">
-              <Link to="/" className="login-link">New user? Start the questionnaire</Link>
-            </div>
           </div>
-        </div>
       </div>
     </div>
   );

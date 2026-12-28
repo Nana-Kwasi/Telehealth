@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { localYmd } from '../../../utils/localDate';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../../services/firestoreShim';
 import { api } from '../../../services/apiClient';
@@ -585,7 +586,7 @@ const ClientVideoCall = ({ profile }) => {
         const data = doc.data();
         const scheduledTime = data.scheduledTime?.toDate?.() || data.scheduledTime;
         if (scheduledTime) {
-          const dateString = scheduledTime.toISOString().split('T')[0];
+          const dateString = localYmd(scheduledTime);
           busyDates.add(dateString);
         }
       });
@@ -642,7 +643,7 @@ const ClientVideoCall = ({ profile }) => {
     
     const sessionTime = session.scheduledTime?.toDate ? session.scheduledTime.toDate() : new Date(session.scheduledTime);
     setEditScheduleForm({
-      date: sessionTime.toISOString().split('T')[0],
+      date: localYmd(sessionTime),
       time: sessionTime.toTimeString().slice(0, 5),
       duration: session.duration.toString(),
       notes: session.notes || ''
@@ -901,7 +902,7 @@ const ClientVideoCall = ({ profile }) => {
               <h3 
                 className="therapist-name-clickable"
                 onClick={handleTherapistClick}
-                style={{ cursor: 'pointer', color: '#3b82f6' }}
+                style={{ cursor: 'pointer', color: '#2f7d43' }}
               >
                 {therapistData.name}
               </h3>
@@ -1121,7 +1122,7 @@ const ClientVideoCall = ({ profile }) => {
                     type="date"
                     value={scheduleForm.date}
                     onChange={(e) => setScheduleForm({...scheduleForm, date: e.target.value})}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={localYmd(new Date())}
                     required
                   />
                   <button
@@ -1491,7 +1492,7 @@ const ClientVideoCall = ({ profile }) => {
                   type="date"
                   value={editScheduleForm.date}
                   onChange={(e) => setEditScheduleForm({...editScheduleForm, date: e.target.value})}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={localYmd(new Date())}
                   required
                 />
               </div>
@@ -1693,7 +1694,7 @@ const ClientVideoCall = ({ profile }) => {
                     {Array.from({ length: 30 }, (_, i) => {
                       const date = new Date();
                       date.setDate(date.getDate() + i);
-                      const dateString = date.toISOString().split('T')[0];
+                      const dateString = localYmd(date);
                       const isBusy = therapistBusyDates.includes(dateString);
                       const isPast = date < new Date();
                       

@@ -1,0 +1,56 @@
+/* Sign-in page: clinic photo and doctor, smoke-white ground, glass card. */
+.lg-page { min-height: calc(100vh - 70px); display: flex; background: #f5f5f5; font-family: 'Outfit', 'Poppins', -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.lg-hero { position: relative; flex: 0 0 56%; overflow: hidden; background-color: #e8f3ea; background-size: cover; background-position: center top; }
+.lg-hero::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 34%; background: linear-gradient(90deg, rgba(245, 245, 245, 0), #f5f5f5); }
+.lg-hero-text { position: absolute; z-index: 2; left: 5%; top: 7%; }
+.lg-hero-text h1 { margin: 1.6rem 0 0.35rem; font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 800; letter-spacing: -0.02em; color: #1d4a2c; }
+.lg-hero-text p { margin: 0; max-width: 15rem; font-size: 1.1rem; line-height: 1.45; font-weight: 500; color: #36454f; }
+.lg-hero-text p svg { color: #2f7d43; vertical-align: -3px; }
+.lg-doctor { position: absolute; z-index: 1; right: 4%; bottom: 0; height: 84%; max-width: 74%; object-fit: contain; object-position: right bottom; }
+
+.lg-form { position: relative; z-index: 3; flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 2.5rem 2rem 0; }
+.lg-card {
+  width: 100%; max-width: 440px; margin-left: -5rem; box-sizing: border-box; padding: 2.1rem 1.9rem; border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(245, 245, 245, 0.56) 40%, rgba(214, 240, 222, 0.6) 74%, rgba(245, 245, 245, 0.66));
+  -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 14px 38px rgba(23, 64, 42, 0.17);
+}
+.lg-group { margin-bottom: 1.25rem; }
+.lg-label { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 700; color: #1d4a2c; }
+.lg-label i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #fff; background: #d8efdd; color: #2f7d43; }
+.lg-label-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.lg-input {
+  width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 1.15rem; border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.55); font: inherit; font-size: 1rem; color: #1f2937; outline: none;
+  box-shadow: inset 0 1px 3px rgba(23, 64, 42, 0.14), 0 1px 2px rgba(23, 64, 42, 0.1);
+}
+.lg-input::placeholder { color: #5b6470; }
+.lg-input:focus { border-color: #2f7d43; box-shadow: 0 0 0 3px rgba(47, 125, 67, 0.2); }
+.lg-password { position: relative; }
+.lg-password .lg-input { padding-right: 3.3rem; }
+.lg-password button { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border: none; border-radius: 50%; background: none; color: #44564c; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lg-link { border: none; background: none; padding: 0.35rem 0; font: inherit; font-size: 0.9rem; font-weight: 700; color: #2f7d43; text-decoration: none; cursor: pointer; }
+.lg-link:hover { text-decoration: underline; }
+.lg-center { display: block; margin: 0.75rem auto 0; }
+.lg-submit {
+  width: 100%; min-height: 56px; margin-top: 0.35rem; border-radius: 28px; border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(180deg, rgba(47, 125, 67, 0.94), rgba(29, 90, 48, 0.96)); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(23, 64, 42, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.lg-submit:hover:not(:disabled) { filter: brightness(1.06); }
+.lg-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.lg-submit:focus-visible, .lg-link:focus-visible, .lg-password button:focus-visible { outline: 3px solid rgba(47, 125, 67, 0.45); outline-offset: 2px; }
+
+@media (max-width: 899px) {
+  .lg-page { flex-direction: column; }
+  .lg-hero { flex: none; height: 400px; margin-bottom: -90px; }
+  .lg-hero::after { inset: auto 0 0 0; width: auto; height: 130px; background: linear-gradient(180deg, rgba(245, 245, 245, 0), #f5f5f5); }
+  .lg-hero-text { left: 20px; top: 24px; }
+  .lg-hero-text > span { transform: scale(0.8); transform-origin: left top; margin-bottom: -14px; }
+  .lg-hero-text h1 { margin-top: 1.1rem; font-size: 1.7rem; }
+  .lg-hero-text p { max-width: 11.5rem; font-size: 0.98rem; }
+  .lg-doctor { right: -7%; height: 88%; max-width: 68%; }
+  .lg-form { padding: 0 12px 6rem; }
+  .lg-card { margin: 0; padding: 1.4rem 1.25rem; }
+}

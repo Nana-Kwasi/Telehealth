@@ -1905,10 +1905,10 @@ button.mp-cal-day { border: 1px solid transparent; background: none; font: inher
 
 
 /* Therapy clients use the patient settings screen with the therapy violet. */
-.mp-settings-therapy { --nh-accent: #5046bd; }
-.mp-settings-therapy .mp-btn-primary { background: #5046bd; border-color: #5046bd; }
-.mp-settings-therapy .mp-btn-primary:hover { background: #3f3796; border-color: #3f3796; }
-.mp-settings-therapy .mp-btn-outline { color: #5046bd; border-color: #c7c3f0; }
+.mp-settings-therapy { --nh-accent: #2f7d43; }
+.mp-settings-therapy .mp-btn-primary { background: #2f7d43; border-color: #2f7d43; }
+.mp-settings-therapy .mp-btn-primary:hover { background: #1d4a2c; border-color: #1d4a2c; }
+.mp-settings-therapy .mp-btn-outline { color: #2f7d43; border-color: #a8d5b4; }
 
 /* ── Phones: patient home cards ── */
 @media (max-width: 600px) {

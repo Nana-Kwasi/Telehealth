@@ -3375,7 +3375,7 @@ function Toggle({ on, onChange, color = '#2563eb' }) {
 export function MedPatSettings({ profile, variant = 'medical' }) {
   const therapy = variant === 'therapy';
   // Therapy clients get the therapy violet, not the medical blue.
-  const ACCENT = therapy ? '#5046bd' : '#2563eb';
+  const ACCENT = therapy ? '#2f7d43' : '#2563eb';
   const ACCENT_LIGHT = therapy ? '#eeecfb' : '#eff6ff';
   const who = therapy ? 'therapist' : 'doctor';
   const [tab, setTab] = useState('profile');

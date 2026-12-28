@@ -155,12 +155,12 @@ export default function ClientDashboard({ profile }) {
 
   return (
     <CoupleClientGate profile={profile}>
-    <div className="zc zc-therapy zc-app-ground">
+    <div className="zc zc-therapy zc-app-ground zc-client">
     <div className="client-dashboard">
       {/* Sidebar */}
       <aside className="client-sidebar">
         <div className="sidebar-header">
-          <BrandLogo tone="dark" badge="Therapy" />
+          <BrandLogo tone="light" badge="Therapy" />
           <ServiceSwitcher profile={profile} current="therapy" />
           <ServiceChooser profile={profile} current="therapy" />
           <div className="user-info">
@@ -244,7 +244,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/care-plan" element={<MyCarePlan />} />
           <Route path="/my-records" element={<RecordExplorer title="My records" side="therapy" />} />
           <Route path="/billing" element={<><BillingAssistantPanel /><ClientBilling /></>} />
-          <Route path="/insurance" element={<div className="mp-page"><InsuranceCards accent="#5046bd" /></div>} />
+          <Route path="/insurance" element={<div className="mp-page"><InsuranceCards accent="#2f7d43" /></div>} />
           <Route path="/notifications" element={<NotificationCentre />} />
           <Route path="/ai-assistant" element={<AiHealthAssistant careService="therapy" />} />
           <Route path="/my-care" element={<CareCentre variant="therapy" userId={profile?.id || profile?.uid} />} />

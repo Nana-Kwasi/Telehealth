@@ -61,6 +61,9 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
     }
   };
 
+  // Therapy client: a search shows only its own results, not the whole record around them.
+  const searching = side === 'therapy' && (busy || !!result);
+
   // Counts per kind, for the header and the filter chips.
   const counts = useMemo(() => {
     const c = { all: 0 };
@@ -77,7 +80,7 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
 
   return (
     <div className="rx-page">
-      <header className="rx-hero">
+      {searching ? null : <header className="rx-hero">
         <div className="rx-hero-top">
           <span className="rx-hero-icon"><Clock size={22} /></span>
           <div>
@@ -102,7 +105,7 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
             })}
           </div>
         ) : null}
-      </header>
+      </header>}
 
       <form className="rx-search" onSubmit={search}>
         <Search size={18} className="rx-search-icon" />
@@ -116,7 +119,7 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
           {busy ? 'Searching…' : 'Search'}
         </button>
       </form>
-      {!result ? (
+      {!result && !searching ? (
         <div className="rx-suggest">
           <span>Try:</span>
           {SUGGESTED.map((t) => (
@@ -134,23 +137,25 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
               {result.matched ? `${result.matched} entr${result.matched === 1 ? 'y' : 'ies'} for “${result.query}”` : `Nothing for “${result.query}”`}
             </h2>
             <button type="button" className="rx-clear" onClick={() => { setResult(null); setQuery(''); }}>
-              Back to the full timeline
+              {side === 'therapy' ? 'Back to all records' : 'Back to the full timeline'}
             </button>
           </div>
           {result.summary ? <p className="rx-summary">{result.summary}<br /><small>AI summary of the entries below. Check it against them.</small></p> : null}
           <div className="rx-entries">
-            {(result.entries || []).map((e, i) => <Row key={i} entry={e} />)}
+            {(result.entries || []).map((e, i) => <Row key={i} entry={side === 'therapy' && e.at ? { ...e, title: `${e.title} · ${fmtDay(e.at)}` } : e} />)}
           </div>
         </section>
       ) : null}
 
-      {!result && timeline === undefined ? (
+      {searching && busy ? <section className="rx-card" aria-label="Searching"><div className="rx-skeleton" /><div className="rx-skeleton" /></section> : null}
+
+      {!result && !searching && timeline === undefined ? (
         <section className="rx-card">
           {[0, 1, 2].map((i) => <div key={i} className="rx-skeleton" />)}
         </section>
       ) : null}
 
-      {!result && timeline === null ? (
+      {!result && !searching && timeline === null ? (
         <section className="rx-card rx-empty">
           <span><FileText size={26} /></span>
           <strong>Your record could not be loaded</strong>
@@ -158,7 +163,7 @@ export default function RecordExplorer({ subjectId = null, title = 'Records', si
         </section>
       ) : null}
 
-      {!result && timeline ? (
+      {!result && !searching && timeline ? (
         timeline.total === 0 ? (
           <section className="rx-card rx-empty">
             <span><FileText size={26} /></span>

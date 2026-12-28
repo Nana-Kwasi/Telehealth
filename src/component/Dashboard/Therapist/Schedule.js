@@ -182,6 +182,7 @@ export default function TherapistSchedule() {
     } else if (viewMode === 'week') {
       newDate.setDate(newDate.getDate() + (direction * 7));
     } else if (viewMode === 'month') {
+      newDate.setDate(1); // stepping from the 31st would skip a month
       newDate.setMonth(newDate.getMonth() + direction);
     }
     setSelectedDate(newDate);

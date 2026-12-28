@@ -32,7 +32,7 @@ export default function ClaimConfirmations() {
   return (
     <div style={{ display: 'grid', gap: '0.6rem', margin: '0 0 1rem' }}>
       <Paged items={items}>{(items) => items.map(c => (
-        <div key={c.id} role="status" style={{ background: '#eff6ff', border: '1.5px solid #bfdbfe', borderRadius: 12, padding: '0.8rem 1rem', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div key={c.id} role="status" style={{ background: 'var(--tc-wash, #eff6ff)', border: '1.5px solid #bfdbfe', borderRadius: 12, padding: '0.8rem 1rem', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '1.4rem' }}>💊</span>
           <div style={{ flex: 1, minWidth: 220 }}>
             <strong style={{ color: '#1e3a8a', fontSize: '0.9rem' }}>Did you receive your medicine?</strong>

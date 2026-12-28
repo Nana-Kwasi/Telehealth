@@ -14,7 +14,7 @@ import {
   getDoc
 } from '../../../services/firestoreShim';
 import {
-  CreditCard, DollarSign, Download, Eye, AlertCircle, CheckCircle, Clock, CreditCard as CardIcon, TrendingDown, Filter, Search,
+  CreditCard, DollarSign, Download, AlertCircle, CheckCircle, Clock, CreditCard as CardIcon, TrendingDown, Filter, Search,
 } from 'lucide-react';
 import Paged from '../../Common/Paged';
 import PaymentsAndRefunds from '../../Common/PaymentsAndRefunds';
@@ -279,16 +279,6 @@ export default function ClientBilling() {
                 <span>{subscription.status}</span>
               </div>
             </div>
-            <div className="subscription-actions">
-              <button className="btn-secondary">
-                <Eye size={16} />
-                View Details
-              </button>
-              <button className="btn-primary">
-                <CreditCard size={16} />
-                Update Payment
-              </button>
-            </div>
           </div>
         </div>
       )}
@@ -299,12 +289,8 @@ export default function ClientBilling() {
         {paymentMethods.length === 0 ? (
           <div className="no-payment-methods">
             <CardIcon size={48} />
-            <h3>No payment methods</h3>
-            <p>Add a payment method to manage your subscription</p>
-            <button className="btn-primary">
-              <CreditCard size={16} />
-              Add Payment Method
-            </button>
+            <h3>No saved payment methods</h3>
+            <p>You pay with Paystack each time you book, so there is nothing to set up here.</p>
           </div>
         ) : (
           <div className="payment-methods-grid">
@@ -319,10 +305,6 @@ export default function ClientBilling() {
                   {method.isDefault && (
                     <span className="default-badge">Default</span>
                   )}
-                </div>
-                <div className="method-actions">
-                  <button className="btn-secondary">Edit</button>
-                  <button className="btn-danger">Remove</button>
                 </div>
               </div>
             ))}
@@ -427,12 +409,6 @@ export default function ClientBilling() {
                         title="Download Invoice"
                       >
                         <Download size={16} />
-                      </button>
-                      <button 
-                        className="action-btn"
-                        title="View Details"
-                      >
-                        <Eye size={16} />
                       </button>
                     </div>
                   </div>

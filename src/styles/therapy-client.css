@@ -1,0 +1,229 @@
+/* The therapy CLIENT's pages, matching the mobile app. `.zc-client` is on the
+   wrapper in ClientDashboard.js, so no other dashboard is affected. Colour-only
+   replacements are generated into therapy-client-colours.css. */
+.zc-therapy.zc-client {
+  --tc-accent: #2f7d43; --tc-deep: #1d4a2c; --tc-wash: #d8efdd; --tc-soft: #eef8f0; --tc-line: #dde8e0;
+  --tc-ink: #17302a; --tc-ink-2: #4d5f56; --tc-fab-shadow: rgba(23, 64, 42, 0.34); --tc-shadow: 0 4px 14px rgba(23, 64, 42, 0.07);
+  --zc-bg: #f5f5f5; --zc-accent: #2f7d43; --zc-accent-deep: #1d4a2c; --zc-accent-light: #4fa565; --zc-accent-wash: rgba(47, 125, 67, 0.1);
+}
+.zc-therapy.zc-client, .zc-therapy.zc-client .client-dashboard { background: #f5f5f5 !important; }
+
+/* ── Side menu ── */
+.zc-therapy.zc-client .client-sidebar { background: #fff; }
+.zc-client .client-sidebar::before { display: none; }
+.zc-client .client-sidebar .user-info { background: #fff url('../assets/therapy-drawer.jpg') right center / cover no-repeat !important; }
+.zc-client .client-sidebar .nav-item { font-weight: 500; }
+.zc-client .client-sidebar .nav-item svg { color: var(--tc-accent); }
+.zc-client .client-sidebar .nav-item.active { background: var(--tc-wash); color: var(--tc-deep); border-left-color: var(--tc-accent); font-weight: 600; }
+
+/* ── Home ── */
+.tc-hero { min-height: 230px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; margin-bottom: 1rem; padding: 1.8rem 2.2rem; border-radius: 24px; background-color: #dff1e3; background-size: cover; background-position: right center; box-shadow: var(--tc-shadow); }
+.tc-hero h1 { margin: 0 0 0.6rem; font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 800; color: var(--tc-deep); }
+.tc-hero p { margin: 0; color: #2b4a37; }
+.tc-hero p svg { color: var(--tc-accent); vertical-align: -3px; }
+.tc-hero-date { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 1.05rem; }
+.tc-hero-line { width: 220px; height: 2px; margin: 0.9rem 0; background: linear-gradient(90deg, #3a9a50 42%, rgba(58, 154, 80, 0)); }
+.tc-hero-note { max-width: 21rem; line-height: 1.5; }
+
+.tc-blue { --tc-i: #2f6df0; --tc-w: rgba(47, 109, 240, 0.07); } .tc-violet { --tc-i: #7a3fd0; --tc-w: rgba(122, 63, 208, 0.07); }
+.tc-orange { --tc-i: #e06a0c; --tc-w: rgba(238, 122, 26, 0.08); } .tc-gold { --tc-i: #b7791f; --tc-w: rgba(183, 121, 31, 0.08); }
+.tc-green { --tc-i: #2f8a49; --tc-w: rgba(47, 138, 73, 0.08); } .tc-rose { --tc-i: #d6336c; --tc-w: rgba(214, 51, 108, 0.06); }
+.zc-client .tc-stats, .zc-client .tc-quick { display: grid; gap: 0.9rem; margin-bottom: 1rem; }
+.zc-client .tc-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.zc-client .tc-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.zc-client .tc-stats button, .zc-client .tc-quick button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 124px; padding: 0.9rem 0.4rem; border: none; border-radius: 20px;
+  background: linear-gradient(180deg, #fff 30%, var(--tc-w)), #fff; box-shadow: var(--tc-shadow); font: inherit; color: var(--tc-ink); cursor: pointer; transition: transform 0.15s ease;
+}
+.zc-client .tc-quick button { min-height: 104px; gap: 0.55rem; font-weight: 600; font-size: 0.95rem; }
+.zc-client .tc-stats button:hover, .zc-client .tc-quick button:hover { transform: translateY(-2px); }
+.zc-client .tc-stats svg, .zc-client .tc-quick svg { color: var(--tc-i); }
+.zc-client .tc-stats strong { font-size: 1.6rem; line-height: 1.15; font-weight: 800; }
+.zc-client .tc-stats span { font-size: 0.86rem; font-weight: 600; color: var(--tc-ink-2); }
+.tc-heading { margin: 1.4rem 0 0.8rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--tc-deep); }
+
+.tc-care { display: flex; align-items: stretch; margin-bottom: 1rem; padding: 0.7rem; border-radius: 20px; background: #fff; box-shadow: var(--tc-shadow); }
+.tc-care > * { flex: 1 1 0; min-width: 0; display: flex; align-items: center; padding: 0.3rem 0.9rem; }
+.tc-care > * + * { border-left: 1px solid #e6eee8; }
+.tc-care-cell > * { width: 100%; }
+.tc-therapist { gap: 0.8rem; flex-grow: 1.25 !important; }
+.tc-care-actions { flex: 0 0 auto !important; gap: 0.3rem; }
+.zc-client .tc-care-actions button { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.5rem 0.8rem; border: none; border-radius: 16px; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--tc-ink); cursor: pointer; white-space: nowrap; }
+.zc-client .tc-care-actions button:hover { background: var(--tc-soft); }
+.tc-care-actions svg { color: var(--tc-accent); }
+.tc-care-actions .tc-help svg { color: #dc2626; }
+.zc-client .ch-therapist-avatar { background: var(--tc-wash); color: var(--tc-deep); box-shadow: none; }
+.zc-client .ch-therapist-who em { color: var(--tc-ink-2); text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 500; }
+.zc-client .ch-therapist-who strong { color: var(--tc-ink); white-space: normal; }
+
+.tc-next { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1rem; padding: 1.1rem 1.4rem; border-radius: 20px; background: linear-gradient(100deg, #dff3e3, #c3e8ca); box-shadow: var(--tc-shadow); }
+.tc-next > svg { color: var(--tc-accent); flex-shrink: 0; }
+.tc-next div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.tc-next strong { font-size: 1.12rem; color: var(--tc-ink); }
+.tc-next span { color: #2b4a37; }
+.zc-client .tc-next button { min-height: 46px; padding: 0 1.6rem; border: none; background: var(--tc-accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+.zc-client .dashboard-home .progress-activities-row > *, .zc-client .dashboard-home .charts-grid > .chart-card { border-color: transparent; box-shadow: var(--tc-shadow) !important; }
+.zc-client .calendar-days .calendar-day.has-session { position: relative; background: var(--tc-accent); color: #fff; font-weight: 700; }
+.zc-client .calendar-days .calendar-day.has-session::after { content: '✓'; position: absolute; right: 12%; bottom: 2%; font-size: 0.6rem; color: #fff; }
+.zc-client .calendar-days .calendar-day.today:not(.has-session) { background: var(--tc-wash); color: var(--tc-deep); font-weight: 700; }
+.zc-client .weekday { white-space: nowrap; }
+.zc-client .calendar-widget .calendar-title { font-size: 1.15rem; white-space: nowrap; }
+.zc-client .dashboard-home .progress-card, .zc-client .dashboard-home .activities-card { background: #fff !important; }
+.zc-client .dashboard-home .progress-card::before { display: none; }
+.zc-client .progress-item .progress-label, .zc-client .progress-item .progress-detail { color: var(--tc-ink-2); }
+.zc-client .progress-item .progress-percentage { color: var(--tc-accent); }
+
+/* ── Resources ── */
+.zc-client .client-resources { padding: 1.75rem 2rem 6rem; }
+.zc-client .resources-header { margin: 0 0 1.1rem; padding: 0 3.5rem 0 0; border: none; border-radius: 0; background: none; box-shadow: none; align-items: center; }
+.zc-client .resources-header::before, .zc-client .resources-header::after, .zc-client .resources-controls::before { display: none; }
+.zc-client .resources-header .header-content { display: block; text-align: left; }
+.zc-client .resources-header .header-content .page-title { font-size: 1.9rem; color: var(--tc-ink) !important; -webkit-text-fill-color: currentColor; background: none; text-shadow: none; }
+.zc-client .resources-header .header-content .subtitle { margin: 0.2rem 0 0; font-size: 1rem; color: var(--tc-ink-2) !important; }
+.zc-client .resources-header .view-toggle { padding: 4px; border: none; border-radius: 999px; background: #fff; box-shadow: var(--tc-shadow); }
+.zc-client .resources-header .view-btn { padding: 0.55rem; border: none; border-radius: 50%; background: none; box-shadow: none; color: var(--tc-ink-2); transform: none; }
+.zc-client .resources-header .view-btn::before { display: none; }
+.zc-client .resources-header .view-btn.active { background: var(--tc-accent); color: #fff; }
+.zc-client .resources-header .view-btn.active svg { color: #fff; }
+.zc-client .resources-controls { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.9rem; margin: 0 0 1.25rem; padding: 0; border: none; background: none; box-shadow: none; }
+.zc-client .resources-controls .search-bar { position: relative; flex: 1 1 260px; max-width: none; margin: 0; padding: 0; border: none; background: none; box-shadow: none; }
+.zc-client .resources-controls .search-bar svg { left: 1.1rem; color: var(--tc-ink-2); }
+.zc-client .resources-controls .search-bar input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 1.1rem 0 3rem; border: 1px solid var(--tc-line); border-radius: 24px; background: #fff; font-size: 1rem; box-shadow: none; }
+.zc-client .category-filters { flex: 1 1 400px; display: flex; flex-wrap: nowrap; gap: 0; margin: 0; padding: 4px; border-radius: 26px; background: #fff; box-shadow: var(--tc-shadow); }
+.zc-client .category-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 40px; padding: 0 0.6rem; border: none; border-radius: 20px; background: none; box-shadow: none; font-size: 0.95rem; font-weight: 600; color: var(--tc-ink-2); transform: none; white-space: nowrap; }
+.zc-client .category-btn::before { display: none; }
+.zc-client .category-btn:hover:not(.active) { background: var(--tc-soft); color: var(--tc-deep); transform: none; box-shadow: none; }
+.zc-client .category-btn.active, .zc-client .category-btn.active svg { background: var(--tc-accent); color: #fff; }
+.zc-client .category-btn.active svg { background: none; }
+.category-count { min-width: 22px; padding: 1px 6px; box-sizing: border-box; border-radius: 11px; background: #e9f5ec; color: var(--tc-accent); font-style: normal; font-size: 0.76rem; font-weight: 700; text-align: center; }
+.category-btn.active .category-count { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.zc-client .resource-card { padding: 1.25rem; border: none; border-radius: 20px; background: #fff; box-shadow: var(--tc-shadow); }
+.zc-client .resource-card::before { display: none; }
+.zc-client .resource-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--tc-wash); color: var(--tc-accent); box-shadow: none; }
+.zc-client .resource-icon svg { color: var(--tc-accent); }
+.zc-client .resource-card .type-badge { padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--tc-soft); color: var(--tc-accent); font-size: 0.78rem; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.zc-client .resource-title { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--tc-ink); }
+.zc-client .resource-description { font-size: 0.95rem; line-height: 1.5; color: var(--tc-ink-2); }
+.zc-client .resource-footer { border-top-color: #edf2ee; }
+.zc-client .resource-buttons > *, .zc-client .resource-buttons .btn-primary, .zc-client .resource-buttons .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; width: auto; height: auto; min-height: 42px; padding: 0 1.1rem; border-radius: 21px; font-size: 0.9rem; font-weight: 600; text-decoration: none; box-shadow: none; }
+.zc-client .resource-buttons .btn-primary { border: none; background: var(--tc-accent); color: #fff; }
+.zc-client .resource-buttons .btn-secondary { border: 1px solid #cfe3d5; background: #f6fbf7; color: var(--tc-accent); }
+.zc-client .resource-buttons span { display: inline; }
+.zc-client .resource-buttons [data-tooltip]:hover::before, .zc-client .resource-buttons [data-tooltip]:hover::after { display: none; }
+.zc-client .no-resources { padding: 3rem 1.5rem; border: none; border-radius: 20px; background: #fff; box-shadow: var(--tc-shadow); }
+.zc-client .no-resources h3 { margin: 0 0 0.35rem; font-size: 1.2rem; color: var(--tc-ink); }
+.zc-client .no-resources p { margin: 0; color: var(--tc-ink-2); }
+
+/* ── Journal ── */
+.zc-client .jr-wrap { max-width: 980px; }
+.zc-client .jr-wrap .ms-card { border: none; border-radius: 20px; padding: 1.35rem 1.5rem; box-shadow: var(--tc-shadow); }
+.zc-client .jr-head { padding: 1.35rem 1.5rem; border-radius: 20px; background: #fff; box-shadow: var(--tc-shadow); }
+.zc-client .jr-head h2 { font-size: 1.45rem; letter-spacing: -0.02em; color: var(--tc-ink); }
+.zc-client .jr-head > div:first-child { flex: 1 1 380px; }
+.zc-client .jr-head a { color: var(--tc-accent); font-weight: 600; }
+.zc-client .jr-head-actions { align-self: center; gap: 0.6rem; flex-wrap: wrap; }
+.zc-client .ms-title { font-size: 1.12rem; letter-spacing: -0.01em; color: var(--tc-ink); }
+.zc-client .ms-muted { font-size: 0.94rem; line-height: 1.5; color: var(--tc-ink-2); }
+.zc-client .ms-btn { min-height: 42px; padding: 0 1.3rem; border-radius: 21px; background: var(--tc-accent); font-size: 0.95rem; }
+.zc-client .ms-link { min-height: 36px; padding: 0 0.95rem; border-radius: 18px; background: #e9f5ec; color: var(--tc-accent); font-size: 0.9rem; }
+.zc-client .jr-head-actions .ms-link { min-height: 42px; padding: 0 1.2rem; border: 1px solid #cfe3d5; background: #f6fbf7; font-size: 0.95rem; }
+.zc-client .jr-entry header > span:last-child { display: inline-flex; gap: 0.4rem; flex-wrap: wrap; }
+.zc-client .jr-entry h4 { font-size: 1.05rem; font-weight: 600; color: var(--tc-ink); }
+.zc-client .jr-text { font-size: 1rem; line-height: 1.55; color: #33463e; }
+.zc-client .jr-seg { border: none; border-radius: 22px; padding: 4px; background: var(--tc-soft); }
+.zc-client .jr-seg button { padding: 0.4rem 1rem; background: none; font-weight: 600; color: var(--tc-ink-2); }
+.zc-client .jr-seg button.on { background: var(--tc-accent); color: #fff; }
+.zc-client .jr-toolbar input, .zc-client .jr-toolbar select { min-height: 44px; padding: 0 1rem; border: 1px solid var(--tc-line); border-radius: 22px; background: #fafcfa; font: inherit; font-size: 0.95rem; }
+.zc-client .jr-wrap .ms-pending { display: grid; gap: 0.7rem; }
+.zc-client .jr-wrap .ms-pending li { padding: 0.95rem 1.1rem; border: none; border-radius: 16px; background: #f6faf7; }
+.zc-client .jr-programme strong { display: block; margin-bottom: 0.1rem; font-size: 1.05rem; font-weight: 600; color: var(--tc-ink); }
+.zc-client .jr-programme .jr-sep { display: none; }
+
+/* ── Readable text and icons ── */
+:where(.zc-client) a:where(:not([class])) { color: var(--tc-accent); }
+.zc-client .therapist-card .therapist-actions .btn-secondary { border: 1px solid #cfe3d5; background: #f6fbf7; color: var(--tc-accent); }
+.zc-client .therapist-card .therapist-actions .btn-secondary svg { color: var(--tc-accent); }
+.zc-client .therapist-specialties, .zc-client .empty-chat, .zc-client .admin-table-card, .zc-client .es-line-text { color: var(--tc-ink-2) !important; }
+.zc-client .therapist-card .therapist-avatar svg { color: var(--tc-accent); }
+.zc-client .attachment-button, .zc-client .emoji-button, .zc-client .record-button { color: var(--tc-ink-2); }
+.zc-client .calendar-day.prev-month, .zc-client .calendar-day.next-month { color: #7c8b83; opacity: 1; }
+.zc-client .progress-center-text .progress-percentage { color: var(--tc-ink); }
+.zc-client .client-schedule-header { padding-right: 4rem; }
+
+/* ── My Records, My Care, notices ── */
+.zc-client .rx-page { --rx-accent: #2f7d43; --rx-accent-2: #1d5a30; --rx-soft: #eef8f0; }
+.zc-client .rx-search { margin-bottom: 1rem; }
+.zc-client .rx-card, .zc-client .rx-search { border-color: transparent; box-shadow: var(--tc-shadow); }
+
+@media (max-width: 1180px) {
+  .zc-client .tc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zc-client .tc-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tc-care { flex-wrap: wrap; }
+  .tc-care > * { flex: 1 1 45%; }
+}
+@media (max-width: 700px) {
+  .tc-hero { min-height: 190px; padding: 1.2rem 1.1rem; background-position: 82% center; }
+  .tc-hero-note { max-width: 13rem; font-size: 0.92rem; }
+  .tc-hero-line { width: 130px; margin: 0.6rem 0; }
+  .tc-hero-date { max-width: 60%; font-size: 0.92rem; }
+  .tc-hero-date svg { flex-shrink: 0; }
+  .zc-client .tc-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .zc-client .tc-stats button { grid-column: span 2; }
+  .zc-client .tc-stats button:nth-child(n + 4) { grid-column: span 3; }
+  .zc-client .tc-stats, .zc-client .tc-quick { gap: 0.6rem; }
+  .zc-client .tc-stats button { min-height: 108px; }
+  .zc-client .tc-stats span { font-size: 0.78rem; }
+  .tc-care > * { flex: 1 1 100%; border-left: none !important; padding: 0.5rem 0.4rem; }
+  .tc-care-actions { justify-content: space-around; flex: 1 1 100% !important; }
+  .tc-next { flex-wrap: wrap; padding: 1rem; }
+  .zc-client .tc-next button { width: 100%; }
+  .zc-client .client-resources { padding: 1rem 1rem 6rem; }
+  .zc-client .resources-header { padding-right: 0; }
+  .zc-client .category-filters, .zc-client .resources-controls .search-bar { flex: 1 1 100%; }
+  .zc-client .category-btn > svg { display: none; }
+  .zc-client .jr-head-actions { width: 100%; }
+  .zc-client .jr-head-actions .ms-btn, .zc-client .jr-head-actions .ms-link { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .zc-client .tc-stats button, .zc-client .tc-quick button { transition: none; } }
+
+/* ── Rows that older shared rules knocked out of line ── */
+.zc-client .resource-card .resource-buttons,
+.zc-client .therapist-card .therapist-actions { display: flex; flex-flow: row wrap; align-items: center; gap: 0.6rem; }
+.zc-client .therapist-card .therapist-actions { margin: 0; padding: 0; border: 0; background: none; }
+.zc-client .resource-card .resource-buttons > *,
+.zc-client .therapist-card .therapist-actions > * { flex: 0 0 auto; width: auto; margin: 0; white-space: nowrap; }
+.zc-client .resource-card .resource-buttons svg { flex-shrink: 0; }
+.zc-client .resource-card .resource-header { align-items: center; flex-direction: row; gap: 0.75rem; }
+.zc-client .resource-card .resource-header .resource-meta { flex: 1; min-width: 0; }
+.zc-client .resource-card .resource-header .resource-actions { margin: 0; padding: 0; border: 0; }
+.zc-client .resource-card .resource-type { padding: 0; background: none; }
+.zc-client .empty-chat p, .zc-client .empty-chat span { color: var(--tc-ink-2) !important; }
+.zc-client .notification-popup-footer .view-btn { border-color: var(--tc-accent); background: var(--tc-accent); color: #fff; }
+
+/* Equal columns, so each day sits under its own name. */
+.zc-client .client-schedule-weekday-headers,
+.zc-client .client-schedule-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+@media (max-width: 700px) {
+  .zc-client .client-schedule-weekday-header { padding-inline: 0; font-size: 0.68rem; letter-spacing: 0; text-align: center; }
+  .zc-client .client-schedule-days > * { min-width: 0; overflow: hidden; }
+  .zc-client .jr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .zc-client .jr-stats .jr-stat { margin: 0; padding: 0.75rem; }
+  .zc-client .resources-header { padding-block: 0.5rem; }
+  .zc-client .resource-card .resource-buttons { justify-content: flex-start; }
+  .zc-client .resource-card .resource-buttons > * { padding-inline: 0.8rem; }
+}
+@media (max-width: 700px) {
+  .zc-client .category-filters { flex-direction: row; }
+  .zc-client .category-btn { width: auto; min-width: 0; font-size: 0.86rem; }
+  /* A phone column fits the time; tapping the day shows the rest. */
+  .zc-client .client-schedule-appointment-title, .zc-client .client-schedule-appointment-icon { display: none; }
+  .zc-client .client-schedule-appointment-card { padding: 3px 2px 3px 4px; }
+  .zc-client .client-schedule-appointment-time { font-size: 0.62rem; letter-spacing: 0; white-space: normal; }
+}
+.zc-client .category-badge:empty { display: none; }
+/* Keep the last tile clear of the notification bell. */
+@media (min-width: 901px) { .zc-client .cc-hero { padding-right: 4.5rem; } }
+.zc-client .admin-table-card > p, .zc-client .admin-table-card > div:not([class]), .zc-client .notification-popup-content .notification-date { color: var(--tc-ink-2) !important; }
+.zc-client .crisis-hotline-card { color: inherit; }

@@ -21,6 +21,8 @@ export const TONES = {
 
 const toneStyle = (tone) => {
   const [ink, bg] = TONES[tone] || TONES.indigo;
+  // The therapy client's pages define --tc-*, turning violet and blue bubbles green.
+  if (['indigo', 'violet', 'blue'].includes(tone)) return { '--es-ink': `var(--tc-accent, ${ink})`, '--es-bg': `var(--tc-wash, ${bg})` };
   return { '--es-ink': ink, '--es-bg': bg };
 };
 

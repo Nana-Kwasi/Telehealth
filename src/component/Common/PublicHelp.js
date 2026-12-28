@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { MessageCircle, X, Sparkles, HelpCircle, ArrowUp } from 'lucide-react';
 import { api } from '../../services/apiClient';
 import FaqSection from './FaqSection';
@@ -17,7 +18,59 @@ const SUGGESTIONS = [
   'Can teenagers use NessaHub?',
 ];
 
+const SPOT_KEY = 'nessa.loginHelpSpot';
+
+/** On the login page the help button can be dragged clear of the form; it stays where it is left. */
+function useDraggable(enabled) {
+  const ref = useRef(null);
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const [spot, setSpot] = useState(() => { try { return JSON.parse(localStorage.getItem(SPOT_KEY)); } catch { return null; } });
+  const [, resized] = useState(0);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const on = () => resized((n) => n + 1);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [enabled]);
+  if (!enabled) return { ref, moved, props: {} };
+  const inside = ({ x, y }) => ({
+    x: Math.min(window.innerWidth - (ref.current?.offsetWidth || 160) - 8, Math.max(8, x)),
+    y: Math.min(window.innerHeight - (ref.current?.offsetHeight || 58) - 8, Math.max(8, y)),
+  });
+  const placed = Number.isFinite(spot?.x) && Number.isFinite(spot?.y) ? inside(spot) : null;
+  const end = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    if (moved.current && spot) { try { localStorage.setItem(SPOT_KEY, JSON.stringify(inside(spot))); } catch { /* private mode */ } }
+  };
+  return {
+    ref,
+    moved,
+    props: {
+      style: { touchAction: 'none', ...(placed ? { left: placed.x, top: placed.y, bottom: 'auto' } : null) },
+      onPointerDown: (e) => {
+        const r = ref.current.getBoundingClientRect();
+        drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, x: e.clientX, y: e.clientY };
+        moved.current = false;
+        ref.current.setPointerCapture?.(e.pointerId);
+      },
+      onPointerMove: (e) => {
+        const d = drag.current;
+        // Only a real movement is a drag, so a click still opens the help.
+        if (!d || (!moved.current && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6)) return;
+        moved.current = true;
+        setSpot(inside({ x: e.clientX - d.dx, y: e.clientY - d.dy }));
+      },
+      onPointerUp: end,
+      onPointerCancel: end,
+    },
+  };
+}
+
 export default function PublicHelp() {
+  const { pathname } = useLocation();
+  const spot = useDraggable(pathname === '/login');
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('ask');
   const [q, setQ] = useState('');
@@ -51,7 +104,8 @@ export default function PublicHelp() {
   return (
     <>
       {!open ? (
-        <button type="button" className="ph-fab" onClick={() => setOpen(true)} aria-label="Help: ask Ness or read the FAQ">
+        <button type="button" className="ph-fab" ref={spot.ref} {...spot.props}
+          onClick={() => { if (spot.moved.current) { spot.moved.current = false; return; } setOpen(true); }} aria-label="Help: ask Ness or read the FAQ">
           <MessageCircle size={26} />
           <span className="ph-fab-dot" aria-hidden="true">?</span>
           <span className="ph-fab-label">Need help?</span>

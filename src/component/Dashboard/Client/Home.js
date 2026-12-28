@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { localYmd, stepMonth } from '../../../utils/localDate';
 import { usePlatformFeatures, featureOn } from '../../Common/platformFeatures';
 import * as HI from '@healthicons/react';
 import { IconBubble, EmptyLine } from '../../Common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 import {
-  MessageSquare, Calendar, User, BookOpen, TrendingUp, Activity, ChevronLeft, ChevronRight, AlertTriangle, Phone, X, Video, Heart, CreditCard, Plus, Pill,
+  MessageSquare, Calendar, User, BookOpen, TrendingUp, Activity, ChevronLeft, ChevronRight, AlertTriangle, Phone, X, Video, Heart, CreditCard, Pill, CalendarPlus, Clock, LifeBuoy, Smile, Target,
 } from 'lucide-react';
 import './Home.css';
 import { fetchAssignedTherapist } from '../../../utils/clientTherapistAssignment';
@@ -43,7 +44,7 @@ import ClinicianStatus from '../../Common/ClinicianStatus';
 import WeatherCard from '../../Common/WeatherCard';
 import TodaysMedsCard from '../../Common/TodaysMedsCard';
 import { api, getStoredUserId } from '../../../services/apiClient';
-import patientHero from '../../../assets/patient-hero.jpg';
+import homeBanner from '../../../assets/therapy-home-banner.jpg';
 import { subscribeLocationUpdate, applyLocationPatch } from '../../../utils/locationBus';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
@@ -119,7 +120,7 @@ export default function ClientHome({ profile }) {
     mood: '',
     moodValue: 5,
     journalEntry: '',
-    date: new Date().toISOString().split('T')[0]
+    date: localYmd(new Date())
   });
   const [moodHistory, setMoodHistory] = useState([]);
   const [isSubmittingMood, setIsSubmittingMood] = useState(false);
@@ -162,7 +163,7 @@ export default function ClientHome({ profile }) {
 
   const getLastDaysOfPrevMonth = (date) => {
     const firstDay = getFirstDayOfMonth(date);
-    const lastMonth = new Date(date.getFullYear(), date.getMonth() - 1, 0);
+    const lastMonth = new Date(date.getFullYear(), date.getMonth(), 0);
     const days = [];
     for (let i = firstDay - 1; i >= 0; i--) {
       days.push(lastMonth.getDate() - i);
@@ -183,11 +184,7 @@ export default function ClientHome({ profile }) {
   };
 
   const navigateMonth = (direction) => {
-    setCurrentDate(prev => {
-      const newDate = new Date(prev);
-      newDate.setMonth(prev.getMonth() + direction);
-      return newDate;
-    });
+    setCurrentDate((prev) => stepMonth(prev, direction));
   };
 
   const isToday = (date) => {
@@ -205,6 +202,11 @@ export default function ClientHome({ profile }) {
     navigate('/dashboard/schedule', { state: { focusDate: ymd } });
   };
 
+  // Days with a session, so the calendar can mark them.
+  const sessionDays = new Set(allSessions
+    .filter((c) => !['cancelled', 'canceled'].includes(String(c.status || '').toLowerCase()))
+    .map((c) => localYmd(c.scheduledTime)));
+
   const isSelected = (date) => {
     return selectedDate.getDate() === date.getDate() && 
            selectedDate.getMonth() === date.getMonth() && 
@@ -219,12 +221,12 @@ export default function ClientHome({ profile }) {
         {
           label: 'Progress %',
           data: progressData.map(item => item.progress),
-          borderColor: '#3B82F6',
+          borderColor: '#2f7d43',
           backgroundColor: 'rgba(59, 130, 246, 0.1)',
           borderWidth: 3,
           fill: true,
           tension: 0.4,
-          pointBackgroundColor: '#3B82F6',
+          pointBackgroundColor: '#2f7d43',
           pointBorderColor: '#ffffff',
           pointBorderWidth: 2,
           pointRadius: 6,
@@ -248,8 +250,8 @@ export default function ClientHome({ profile }) {
         {
           label: 'Sessions',
           data: activityData.map(item => item.sessions),
-          backgroundColor: '#3B82F6',
-          borderColor: '#3B82F6',
+          backgroundColor: '#2f7d43',
+          borderColor: '#2f7d43',
           borderWidth: 1,
         },
         {
@@ -1418,7 +1420,7 @@ export default function ClientHome({ profile }) {
         mood: '',
         moodValue: 5,
         journalEntry: '',
-        date: new Date().toISOString().split('T')[0]
+        date: localYmd(new Date())
       });
       
       alert('Mood check-in submitted successfully!');
@@ -1545,7 +1547,7 @@ export default function ClientHome({ profile }) {
         journalEntry: moodAnswers.journal || '',
         gratitude: moodAnswers.gratitude || '',
         challenges: moodAnswers.challenges || '',
-        date: new Date().toISOString().split('T')[0],
+        date: localYmd(new Date()),
         timestamp: serverTimestamp(),
         createdAt: serverTimestamp()
       };
@@ -1911,8 +1913,21 @@ export default function ClientHome({ profile }) {
     );
   }
 
+  const nextRaw = nextSession?.scheduledTime?.toDate ? nextSession.scheduledTime.toDate() : new Date(nextSession?.scheduledTime || NaN);
+  const nextAt = Number.isNaN(nextRaw.getTime()) ? null : nextRaw;
+
   return (
     <div className="dashboard-home">
+      <section className="tc-hero" style={{ backgroundImage: `url(${homeBanner})` }}>
+        <h1>Hello{profile?.name ? `, ${profile.name.split(' ')[0]}` : ''}! <span aria-hidden="true">👋</span></h1>
+        <p className="tc-hero-date">
+          <Calendar size={18} aria-hidden="true" />
+          {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+        </p>
+        <i className="tc-hero-line" aria-hidden="true" />
+        <p className="tc-hero-note">You’re doing great. Keep prioritizing your mental health. <Heart size={15} aria-hidden="true" /></p>
+      </section>
+
       {/* A transfer to another therapist waiting for this client's consent. */}
       <TransferConsentCard kind="THERAPY" />
       {featureOn(platformFeatures, 'intakeForms') && <MyIntakeForms />}
@@ -1948,11 +1963,11 @@ export default function ClientHome({ profile }) {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           gap: '1rem', flexWrap: 'wrap',
           margin: '0 0 1rem', padding: '1rem 1.25rem', borderRadius: 12,
-          background: 'linear-gradient(135deg,#eef2ff,#e0e7ff)', border: '1px solid #a5b4fc',
+          background: 'linear-gradient(135deg,#eef8f0,#d8efdd)', border: '1px solid #a8d5b4',
         }}>
           <div>
-            <strong style={{ color: '#3730a3' }}>You haven't chosen a therapist yet</strong>
-            <p style={{ margin: '0.35rem 0 0', color: '#4338ca', fontSize: '0.9rem' }}>
+            <strong style={{ color: '#1d4a2c' }}>You haven't chosen a therapist yet</strong>
+            <p style={{ margin: '0.35rem 0 0', color: '#2f5a3c', fontSize: '0.9rem' }}>
               Browse therapists, see their session rates, and book the one that fits you.
             </p>
           </div>
@@ -1961,7 +1976,7 @@ export default function ClientHome({ profile }) {
             onClick={() => navigate('/match-therapist')}
             style={{
               padding: '0.6rem 1.1rem', borderRadius: 10, border: 'none', cursor: 'pointer',
-              background: '#4f46e5', color: '#fff', fontWeight: 700, fontSize: '0.875rem',
+              background: '#2f7d43', color: '#fff', fontWeight: 700, fontSize: '0.875rem',
               whiteSpace: 'nowrap',
             }}
           >
@@ -1970,58 +1985,32 @@ export default function ClientHome({ profile }) {
         </div>
       )}
 
-      {/* ── Welcome hero ──────────────────────────────────────────────────
-          Was a full-width location card followed by a thin greeting strip with
-          two unlabelled icon buttons. Now one card carrying the greeting, where
-          you are, what it is like there, who your therapist is, and the two
-          things a client actually does from here. ── */}
-      <section className="ch-hero">
-        <div className="ch-hero-main">
-          <div className="ch-hero-id">
-            <div className="ch-hero-avatar">
-              {profile?.photoURL
-                ? <img src={resolveFileUrl(profile.photoURL)} alt="" />
-                : (profile?.name?.charAt(0).toUpperCase() || 'C')}
-            </div>
-            <div className="ch-hero-who">
-              <p className="ch-hero-date">
-                {currentTime.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-              </p>
-              <h1 className="ch-hero-greet">
-                Good {currentTime.getHours() < 12 ? 'morning' : currentTime.getHours() < 17 ? 'afternoon' : 'evening'},{' '}
-                <span className="ch-hero-name">{profile?.name?.split(' ')[0] || 'there'}</span>
-              </h1>
-            </div>
-          </div>
 
-        </div>
+      <div className="tc-stats">
+        {[
+          { label: 'Sessions completed', value: sessionsCompleted, icon: Calendar, tone: 'blue', to: '/dashboard/video' },
+          { label: 'Progress', value: typeof progressScore === 'number' ? `${progressScore}%` : '—', icon: TrendingUp, tone: 'violet', to: '#progress' },
+          { label: 'Goals achieved', value: goalsTotal > 0 ? `${goalsAchieved}/${goalsTotal}` : '0', icon: Target, tone: 'gold', to: '#progress' },
+          { label: 'Days active', value: daysActive, icon: Activity, tone: 'green', to: '#progress' },
+          { label: 'Next session', value: nextAt ? nextAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'None', icon: Clock, tone: 'orange', to: '/dashboard/schedule' },
+        ].map(({ label, value, icon: Icon, tone, to }) => (
+          <button key={label} type="button" className={`tc-stat tc-${tone}`} aria-label={`${label}: ${value}`}
+            onClick={() => (to === '#progress' ? document.getElementById('tc-progress')?.scrollIntoView({ behavior: 'smooth' }) : navigate(to))}>
+            <Icon size={26} aria-hidden="true" />
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
 
-        {/* Decorative, last in the DOM and hidden from assistive tech. */}
-        <img className="ch-hero-art" src={patientHero} alt="" aria-hidden="true" />
-      </section>
-
-      {/* ── Where you are, and the one thing we ask of you ──────────────
-          Location and weather were inside the greeting card, which left no
-          room for either. The check-in button was there too, competing with
-          the greeting for the same line. All three get their own row. ── */}
-      <div className="ch-meta-row">
-        <div className="ch-meta-card">
-          <LocationSummaryCard
-            compact
-            profile={locationProfile || mergeLocationProfile(profile, clientData)}
-            onEdit={() => navigate('/dashboard/settings')}
-          />
-        </div>
-        <div className="ch-meta-card">
-          <WeatherCard profile={locationProfile || mergeLocationProfile(profile, clientData)} compact />
-        </div>
-        {/* The therapist lives in this row now, not over the hero image. */}
+      {/* The therapist, then place, weather, mood and crisis help. */}
+      <div className="tc-care">
         {therapistData ? (
-          <div className="ch-meta-card ch-therapist-card">
+          <div className="tc-therapist">
             <span className="ch-therapist-avatar">
               {therapistData.photoURL
                 ? <img src={resolveFileUrl(therapistData.photoURL)} alt="" />
-                : (therapistData.name || 'T').charAt(0).toUpperCase()}
+                : (therapistData.name || 'T').replace(/^dr\.?\s+/i, '').charAt(0).toUpperCase()}
             </span>
             <span className="ch-therapist-who">
               <em>Your therapist</em>
@@ -2029,28 +2018,31 @@ export default function ClientHome({ profile }) {
               {/* Their own declared availability; nothing when never set. */}
               <ClinicianStatus status={therapistData} />
             </span>
-            <button type="button" className="ch-therapist-msg" onClick={() => navigate('/dashboard/messages')}>
-              Message
-            </button>
+            <button type="button" className="ch-therapist-msg" onClick={() => navigate('/dashboard/messages')}>Message</button>
           </div>
         ) : null}
-        {/* Check-in: a small round button (white, red cross) instead of a big banner. */}
-        <div className="ch-checkin-wrap">
-          <button
-            type="button"
-            className="ch-checkin-round"
-            onClick={() => setShowMoodModal(true)}
-            aria-label="Log how you feel — a quick check-in your therapist can see"
-            title="Log how you feel"
-          >
-            <Plus size={30} strokeWidth={3} aria-hidden="true" />
+        <div className="tc-care-cell">
+          <LocationSummaryCard
+            compact
+            profile={locationProfile || mergeLocationProfile(profile, clientData)}
+            onEdit={() => navigate('/dashboard/settings')}
+          />
+        </div>
+        <div className="tc-care-cell">
+          <WeatherCard profile={locationProfile || mergeLocationProfile(profile, clientData)} compact />
+        </div>
+        <div className="tc-care-actions">
+          <button type="button" onClick={() => setShowMoodModal(true)} title="A quick check-in your therapist can see">
+            <Smile size={28} aria-hidden="true" /> Log mood
           </button>
-          <span className="ch-checkin-caption">Log mood</span>
+          <button type="button" className="tc-help" onClick={() => setShowEmergencyModal(true)} title="Ghana crisis lines, available 24/7">
+            <LifeBuoy size={28} aria-hidden="true" /> Get help
+          </button>
         </div>
       </div>
 
       {/* Medication reminders set in My Care, with today's doses. */}
-      <TodaysMedsCard accent="#5046bd" />
+      <TodaysMedsCard accent="#2f7d43" />
 
       {/* Psychiatry: copied from the medical patient home (Recent Prescriptions + shortcuts). */}
       {isPsychiatry && (
@@ -2083,85 +2075,6 @@ export default function ClientHome({ profile }) {
           </div>
         </div>
       )}
-
-      {/* ── Today band ───────────────────────────────────────────────────────
-          Replaces the full-width red alarm bar. That banner shouted at every
-          client on every visit regardless of state, and pushed the actually
-          useful information below the fold. This band leads with what today
-          holds, keeps the daily check-in one click away, and still puts crisis
-          support in reach — calm, not alarming. */}
-      <div className="today-band">
-        {/* Next session */}
-        <div className="today-card today-next">
-          <div className="today-card-head">
-            <span className="today-eyebrow">Next session</span>
-            <Calendar size={16} />
-          </div>
-          {nextSession ? (() => {
-            const d = nextSession.scheduledTime?.toDate
-              ? nextSession.scheduledTime.toDate()
-              : new Date(nextSession.scheduledTime);
-            const valid = d instanceof Date && !Number.isNaN(d.getTime());
-            return (
-              <>
-                <p className="today-headline">
-                  {valid ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'Scheduled'}
-                </p>
-                <p className="today-sub">
-                  {valid ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                  {therapistData?.name ? ` · ${therapistData.name}` : ''}
-                </p>
-                <button className="today-cta today-cta-primary" onClick={() => navigate('/dashboard/video')}>
-                  <Video size={15} /> Join session
-                </button>
-              </>
-            );
-          })() : (
-            <>
-              <p className="today-headline">Nothing booked</p>
-              <p className="today-sub">Pick a time that suits you</p>
-              <button className="today-cta today-cta-primary" onClick={() => navigate('/dashboard/schedule')}>
-                <Calendar size={15} /> Book a session
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Daily check-in */}
-        <div className="today-card today-checkin">
-          <div className="today-card-head">
-            <span className="today-eyebrow">Daily check-in</span>
-            <Activity size={16} />
-          </div>
-          <p className="today-headline">How are you today?</p>
-          <p className="today-sub">
-            {moodHistory?.length
-              ? `${moodHistory.length} check-in${moodHistory.length > 1 ? 's' : ''} logged so far`
-              : 'Takes about a minute'}
-          </p>
-          <button className="today-cta today-cta-mood" onClick={() => setShowMoodModal(true)}>
-            <TrendingUp size={15} /> Log how you feel
-          </button>
-        </div>
-
-        {/* Support */}
-        <div className="today-card today-support">
-          <div className="today-card-head">
-            <span className="today-eyebrow">Support</span>
-            <AlertTriangle size={16} />
-          </div>
-          <p className="today-headline">Need help now?</p>
-          <p className="today-sub">Ghana crisis lines, available 24/7</p>
-          <div className="today-support-actions">
-            <button className="today-cta today-cta-danger" onClick={() => setShowEmergencyModal(true)}>
-              <Phone size={15} /> Get help
-            </button>
-            <button className="today-cta today-cta-ghost" onClick={() => navigate('/dashboard/messages')}>
-              <MessageSquare size={15} /> Message
-            </button>
-          </div>
-        </div>
-      </div>
 
       {/* Emergency Modal */}
       {showEmergencyModal && (
@@ -2220,55 +2133,35 @@ export default function ClientHome({ profile }) {
         </div>
       )}
 
-      {/* KPI Stats Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+      <h2 className="tc-heading">Quick Actions</h2>
+      <div className="tc-quick">
         {[
-          { label: 'Sessions Completed', value: sessionsCompleted, icon: '✅', color: '#10b981', bg: '#f0fdf4' },
-          { label: 'Progress Score', value: typeof progressScore === 'number' ? `${progressScore}%` : '—', icon: '📈', color: '#6366f1', bg: '#f0f7ff' },
-          { label: 'Goals Achieved', value: goalsTotal > 0 ? `${goalsAchieved}/${goalsTotal}` : '0', icon: '🎯', color: '#f59e0b', bg: '#fffbeb' },
-          { label: 'Days Active', value: daysActive, icon: '🗓️', color: '#8b5cf6', bg: '#f5f3ff' },
-          { label: 'Next Session', value: nextSession
-              ? (() => { const d = nextSession.scheduledTime?.toDate ? nextSession.scheduledTime.toDate() : new Date(nextSession.scheduledTime); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); })()
-              : 'None', icon: '📅', color: '#0ea5e9', bg: '#f0f9ff' },
-        ].map((kpi, i) => (
-          <div key={i} style={{
-            background: '#fff', borderRadius: '14px', padding: '1.1rem',
-            border: '1px solid #f1f5f9', boxShadow: '0 1px 4px rgba(0,0,0,0.04)',
-            display: 'flex', alignItems: 'center', gap: '0.85rem'
-          }}>
-            <div style={{
-              width: 44, height: 44, borderRadius: '10px',
-              background: kpi.bg, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '1.2rem', flexShrink: 0
-            }}>{kpi.icon}</div>
-            <div>
-              <p style={{ margin: 0, fontSize: '0.72rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{kpi.label}</p>
-              <p style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }}>{kpi.value}</p>
-            </div>
-          </div>
+          { label: 'Messages',     icon: MessageSquare, to: '/dashboard/messages',  tone: 'green' },
+          { label: 'Video call',   icon: Video,         to: '/dashboard/video',     tone: 'blue' },
+          { label: 'Book session', icon: CalendarPlus,  to: '/dashboard/schedule',  tone: 'violet' },
+          { label: 'Resources',    icon: BookOpen,      to: '/dashboard/resources', tone: 'orange' },
+          { label: 'My care',      icon: Heart,         to: '/dashboard/my-care',   tone: 'rose' },
+          { label: 'Billing',      icon: CreditCard,    to: '/dashboard/billing',   tone: 'green' },
+        ].map(({ label, icon: Icon, to, tone }) => (
+          <button key={label} type="button" className={`tc-${tone}`} onClick={() => navigate(to)}>
+            <Icon size={30} aria-hidden="true" />{label}
+          </button>
         ))}
       </div>
 
-      {/* Quick Actions — the dashboard had no direct route to the things a client
-          actually opens every visit; everything went through the left nav. */}
-      {/* Circle buttons, one colour each — the same language as the clinician
-          and patient dashboards. Every icon/circle pair is measured; the
-          lowest here is gold at 5.37:1. */}
-      <div className="ch-quick">
-        {[
-          { label: 'Book a session', icon: Calendar,      to: '/dashboard/schedule',  tone: 'green' },
-          { label: 'Message',        icon: MessageSquare, to: '/dashboard/messages',  tone: 'sky' },
-          { label: 'Video call',     icon: Video,         to: '/dashboard/video',     tone: 'violet' },
-          { label: 'Resources',      icon: BookOpen,      to: '/dashboard/resources', tone: 'gold' },
-          { label: 'My care',        icon: Heart,         to: '/dashboard/my-care',   tone: 'rose' },
-          { label: 'Billing',        icon: CreditCard,    to: '/dashboard/billing',   tone: 'blue' },
-        ].map(({ label, icon: Icon, to, tone }) => (
-          <button key={label} type="button" className="ch-quick-btn"
-                  onClick={() => navigate(to)} title={label}>
-            <span className={`ch-quick-circle ch-circle-${tone}`}><Icon size={19} /></span>
-            <span className="ch-quick-label">{label}</span>
-          </button>
-        ))}
+      <div className="tc-next">
+        <Video size={34} aria-hidden="true" />
+        <div>
+          <strong>{nextAt ? 'Upcoming session' : 'No session booked'}</strong>
+          <span>
+            {nextAt
+              ? `${nextAt.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })} at ${nextAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${therapistData?.name ? ` · ${therapistData.name}` : ''}`
+              : 'Pick a time that suits you'}
+          </span>
+        </div>
+        <button type="button" onClick={() => navigate(nextAt ? '/dashboard/video' : '/dashboard/schedule')}>
+          {nextAt ? 'Join' : 'Book a session'}
+        </button>
       </div>
 
       {/* Progress, activity and charts, always rendered.
@@ -2276,7 +2169,7 @@ export default function ClientHome({ profile }) {
           disclosure, which meant a client had to click before seeing any of
           the work they had put in. */}
       {/* Progress and Activities Cards */}
-      <div className="progress-activities-section">
+      <div className="progress-activities-section" id="tc-progress">
         <div className="progress-activities-row">
           {/* Your Progress Card */}
           <div className="progress-card">
@@ -2355,16 +2248,6 @@ export default function ClientHome({ profile }) {
           </div>
           </div>
           
-          {/* This block has been called the weather widget all along while
-              showing nothing but a clock. It now carries the real conditions
-              at the client's saved location, and follows it when it changes. */}
-          <div className="weather-widget">
-            <div className="weather-info">
-              <div className="weather-time">{formatTime(currentTime)}</div>
-            </div>
-            <WeatherCard profile={locationProfile || mergeLocationProfile(profile, clientData)} compact />
-          </div>
-
           <div className="calendar-grid">
             <div className="calendar-weekdays">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
@@ -2381,12 +2264,13 @@ export default function ClientHome({ profile }) {
               
               {Array.from({ length: getDaysInMonth(currentDate) }, (_, i) => i + 1).map(day => {
                 const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+                const booked = sessionDays.has(localYmd(date));
                 return (
                   <button
                     key={day}
-                    className={`calendar-day ${isToday(date) ? 'today' : ''} ${isSelected(date) ? 'selected' : ''}`}
+                    className={`calendar-day ${isToday(date) ? 'today' : ''} ${isSelected(date) ? 'selected' : ''} ${booked ? 'has-session' : ''}`}
                     onClick={() => openDay(date)}
-                    title="Open this day — book a session or see what's scheduled"
+                    title={booked ? 'You have a session on this day' : 'Open this day to book a session'}
                   >
                     {day}
                   </button>

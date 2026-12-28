@@ -25,9 +25,7 @@ import {
   Grid,
   List,
   Heart,
-  Share2,
   Eye,
-  Play,
   ClipboardList,
   CheckCircle,
   Send,
@@ -36,6 +34,7 @@ import {
 } from 'lucide-react';
 import { downloadNotePdf, downloadResourcePdf } from '../../../utils/brandedPdf';
 import { hydrateBookContent } from '../../../utils/noteSections';
+import { resolveFileUrl } from '../../../utils/fileUrl';
 import ResourceMedia from '../../Common/ResourceMedia';
 import Paged from '../../Common/Paged';
 
@@ -91,67 +90,21 @@ export default function ClientResources() {
 
         const allResources = [];
 
-        // Fetch public resources
-        try {
-        const publicResourcesQuery = query(
-          collection(db, 'resources'),
-            where('isPublic', '==', true)
-        );
-        const publicSnapshot = await getDocs(publicResourcesQuery);
-        const publicResources = publicSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data(),
-          type: 'public'
-        }));
-        allResources.push(...publicResources);
-        } catch (error) {
-          console.log('Public resources query failed:', error);
-          // Skip public resources if query fails
-        }
-
-        // Fetch resources assigned to this client
         const assignedClientId = localStorage.getItem('th.clientId') || currentUser.uid;
         try {
-        const assignedResourcesQuery = query(
-          collection(db, 'therapistResources')
-        );
-        const assignedSnapshot = await getDocs(assignedResourcesQuery);
-        
-        // Filter resources based on target audience
-        const assignedResources = assignedSnapshot.docs
-          .map(doc => ({ id: doc.id, ...doc.data() }))
-          .filter(resource => {
-            // Check if resource is assigned to this specific client
-            if (resource.assignedClients && resource.assignedClients.includes(assignedClientId)) {
-              return true;
-            }
-            
-            // Check target audience filtering
-            if (resource.targetAudience === 'all') {
-              return true;
-            }
-            
-            if (resource.targetAudience === 'specific' && resource.assignedClients?.includes(assignedClientId)) {
-              return true;
-            }
-            
-            // For individual/teen/couples, we need to check client's therapy type
-            // This would require fetching client data - for now, we'll include all
-            if (['individuals', 'teen', 'couples'].includes(resource.targetAudience)) {
-              return true;
-            }
-            
-            return false;
-          })
-          .map(resource => ({
-            ...resource,
-            type: 'resource'
-          }));
-        
-        allResources.push(...assignedResources);
+          // The server returns only what this client may see. One rule on top: a
+          // resource for "Specific clients" stays with them even if it was also
+          // left marked public. (Same rule as the mobile app.)
+          const shelf = await getDocs(query(collection(db, 'therapistResources')));
+          const mine = [assignedClientId, currentUser.uid].map(String);
+          allResources.push(...shelf.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((r) => r.targetAudience !== 'specific' || (r.assignedClients || []).some((c) => mine.includes(String(c))))
+            // `type` becomes the shelf the item sits on; `mediaType` keeps what it is
+            // (image, audio, video…), which is how the viewer knows to display it.
+            .map((r) => ({ ...r, content: r.content || r.body || '', mediaType: r.type, type: 'resource' })));
         } catch (error) {
-          console.log('Assigned resources query failed:', error);
-          // Skip assigned resources if query fails
+          console.log('Resources query failed:', error);
         }
 
         // Remove duplicates and sort by creation date
@@ -536,20 +489,20 @@ export default function ClientResources() {
     <div className="client-resources">
       <div className="resources-header">
         <div className="header-content">
-          <h1 className="page-title">Resources & Self-Help</h1>
-          <p className="subtitle">Tools and materials to support your therapy journey</p>
+          <h1 className="page-title">Resources</h1>
+          <p className="subtitle">What your therapist has shared with you</p>
         </div>
         <div className="header-actions">
           <div className="view-toggle">
             <button 
               className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => setViewMode('grid')}
+              onClick={() => setViewMode('grid')} aria-label="Show as a grid" aria-pressed={viewMode === 'grid'}
             >
               <Grid size={20} />
             </button>
             <button 
               className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-              onClick={() => setViewMode('list')}
+              onClick={() => setViewMode('list')} aria-label="Show as a list" aria-pressed={viewMode === 'list'}
             >
               <List size={20} />
             </button>
@@ -563,21 +516,25 @@ export default function ClientResources() {
           <Search size={20} />
           <input
             type="text"
-            placeholder="Search resources..."
+            placeholder={`Search ${selectedCategory}`}
+            aria-label={`Search ${selectedCategory}`}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         
-        <div className="category-filters">
+        <div className="category-filters" role="tablist">
           {categories.map(category => (
             <button
               key={category.id}
               className={`category-btn ${selectedCategory === category.id ? 'active' : ''}`}
               onClick={() => setSelectedCategory(category.id)}
+              role="tab"
+              aria-selected={selectedCategory === category.id}
             >
               <category.icon size={16} />
               {category.name}
+              {{ resources, notes, worksheets }[category.id].length ? <em className="category-count">{{ resources, notes, worksheets }[category.id].length}</em> : null}
             </button>
           ))}
         </div>
@@ -587,13 +544,8 @@ export default function ClientResources() {
       {filteredResources.length === 0 ? (
         <div className="no-resources">
           <span style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.6rem' }}><IconBubble icon={HI.Book} tone="violet" size={43} /></span>
-          <h3>No resources found</h3>
-          <p>
-            {searchTerm || selectedCategory !== 'all' 
-              ? 'Try adjusting your search or filters'
-              : 'No resources available at the moment'
-            }
-          </p>
+          <h3>{searchTerm ? 'Nothing found' : `No ${selectedCategory} yet`}</h3>
+          <p>{searchTerm ? 'Try another word, or look in the other tabs.' : 'What your therapist shares with you will appear here.'}</p>
         </div>
       ) : (
         <div className={`resources-container ${viewMode}`}>
@@ -631,11 +583,9 @@ export default function ClientResources() {
                     className={`action-btn ${favorites.includes(item.id) ? 'favorited' : ''}`}
                     onClick={() => toggleFavorite(item.id)}
                     title={favorites.includes(item.id) ? 'Remove from favorites' : 'Add to favorites'}
+                    aria-label={favorites.includes(item.id) ? 'Remove from favorites' : 'Add to favorites'}
                   >
                     <Heart size={16} />
-                  </button>
-                  <button className="action-btn" title="Share">
-                    <Share2 size={16} />
                   </button>
                 </div>
               </div>
@@ -649,7 +599,7 @@ export default function ClientResources() {
                 </h3>
                 {item.type !== 'note' && (
                   <p className="resource-description">
-                    {item.description?.substring(0, 100) + '...'}
+                    {(item.description || '').length > 100 ? `${item.description.slice(0, 100).trimEnd()}…` : item.description}
                   </p>
                 )}
                 
@@ -794,7 +744,7 @@ export default function ClientResources() {
                         <span>Download PDF</span>
                       </button>
                     </>
-                  ) : item.type === 'resource' || item.type === 'assigned' || item.type === 'public' ? (
+                  ) : (
                     <>
                       {/* Download-only meant an image, audio clip or video could
                           never actually be opened. View shows the attachment. */}
@@ -817,35 +767,13 @@ export default function ClientResources() {
                         <span>Download PDF</span>
                       </button>
                     </>
-                  ) : item.category === 'videos' ? (
-                    <button 
-                      className="btn-primary"
-                      data-tooltip="Watch Video"
-                      title="Watch Video"
-                    >
-                      <Play size={16} />
-                      <span>Watch</span>
-                    </button>
-                  ) : (
-                    <button 
-                      className="btn-primary"
-                      data-tooltip="View"
-                      title="View"
-                    >
-                      <Eye size={16} />
-                      <span>View</span>
-                    </button>
                   )}
                   
                   {item.fileUrl && (
-                    <button 
-                      className="btn-secondary"
-                      data-tooltip="Download File"
-                      title="Download File"
-                    >
+                    <a className="btn-secondary" href={resolveFileUrl(item.fileUrl)} target="_blank" rel="noreferrer" title="Open the attached file">
                       <Download size={16} />
-                      <span>Download File</span>
-                    </button>
+                      <span>Open file</span>
+                    </a>
                   )}
                 </div>
               </div>
@@ -868,7 +796,7 @@ export default function ClientResources() {
               .map((resource) => (
                 <div key={resource.id} className="favorite-card">
                   <div className="favorite-icon">
-                    {getResourceIcon(resource.category)}
+                    {getResourceIcon(resource)}
                   </div>
                   <div className="favorite-content">
                     <h4>{resource.title}</h4>
@@ -1273,7 +1201,7 @@ export default function ClientResources() {
                 <p className="resource-description">{selectedResource.description}</p>
               )}
 
-              <ResourceMedia resource={selectedResource} />
+              <ResourceMedia resource={{ ...selectedResource, type: selectedResource.mediaType }} />
 
               {selectedResource.content && (
                 <p className="resource-content-text">{selectedResource.content}</p>

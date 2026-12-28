@@ -62,11 +62,12 @@ export default function AiAssistantFab({ clinician = false, careService = null }
     };
   }, [open, close]);
 
-  if (!available) return null;
+  // The therapy client's full assistant page needs no button to the same assistant.
+  if (!available || (careService === 'therapy' && pathname.endsWith('/ai-assistant'))) return null;
 
   const title = clinician ? 'NessaHub Clinical Assistant' : 'NessaHub Assistant';
   const stepAside = CORNER_BUSY.test(pathname);
-  const label = clinician ? 'AI Assistant' : 'Ask AI';
+  const label = clinician ? 'AI Assistant' : careService === 'therapy' ? 'Ask Nessa' : 'Ask AI';
 
   return (
     <>
@@ -139,12 +140,12 @@ const S = {
     border: 'none',
     borderRadius: 999,
     cursor: 'pointer',
-    background: 'linear-gradient(135deg, #2b5ce6, #1d3fb8)',
+    background: 'linear-gradient(135deg, var(--tc-accent, #2b5ce6), var(--tc-deep, #1d3fb8))',
     color: '#ffffff',
     fontSize: '0.86rem',
     fontWeight: 700,
     fontFamily: 'inherit',
-    boxShadow: '0 10px 28px rgba(29, 63, 184, 0.42)',
+    boxShadow: '0 10px 28px var(--tc-fab-shadow, rgba(29, 63, 184, 0.42))',
   },
   fabText: { whiteSpace: 'nowrap' },
   /* Clears a 56px FAB sitting at bottom 2rem (its top edge is 5.5rem up) and

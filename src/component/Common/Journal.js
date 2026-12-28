@@ -197,7 +197,7 @@ export default function Journal() {
         <ul className="ms-pending">
           {programs.map((p) => (
             <li key={p.code}>
-              <span><strong>{p.title}</strong><span className="ms-muted"> · {areaLabel(p.area)} · {p.summary}{p.status === 'finished' ? ' · finished' : ''}</span></span>
+              <span className="jr-programme"><strong>{p.title}</strong><span className="ms-muted"><span className="jr-sep"> · </span>{areaLabel(p.area)} · {p.summary}{p.status === 'finished' ? ' · finished' : ''}</span></span>
               {p.status === 'active'
                 ? <button className="ms-link" onClick={() => program(p.code, false)}>Stop</button>
                 : <button className="ms-btn" onClick={() => program(p.code, true)}>{p.status ? 'Start again' : 'Start'}</button>}
@@ -228,7 +228,7 @@ function Charts({ overview }) {
               <XAxis dataKey="date" tick={{ fontSize: 11 }} />
               <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fontSize: 11 }} />
               <Tooltip formatter={(v) => [`${v} (${(moodOf(Math.round(v)) || [])[2] || ''})`, 'Mood']} />
-              <Line type="monotone" dataKey="mood" stroke="#4f46e5" strokeWidth={2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="mood" stroke="var(--tc-accent, #4f46e5)" strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

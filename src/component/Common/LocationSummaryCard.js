@@ -126,7 +126,7 @@ export default function LocationSummaryCard({ profile, title = 'Your Saved Locat
       style={{
         border: '1px solid #e2e8f0',
         borderRadius: 14,
-        background: 'linear-gradient(135deg,#f8fafc,#eff6ff)',
+        background: 'linear-gradient(135deg,#f8fafc,var(--tc-soft, #eff6ff))',
         padding: compact ? '0.85rem 0.95rem' : '0.9rem 1rem',
         marginBottom: compact ? 0 : '1rem',
         // In the dashboard strip the card is one of three side by side, so it

@@ -185,7 +185,7 @@ const S = {
   wrap: { padding: '1.25rem 1.5rem 0', maxWidth: 900 },
   card: { background: '#fff', border: '1px solid #e4e7ee', borderRadius: 16, padding: '1rem 1.1rem', marginBottom: '1rem' },
   head: { display: 'flex', gap: '0.7rem', alignItems: 'flex-start', marginBottom: '0.5rem' },
-  icon: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, flexShrink: 0, borderRadius: 10, background: '#eef2ff', color: '#2a3ea8' },
+  icon: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 34, height: 34, flexShrink: 0, borderRadius: 10, background: 'var(--tc-wash, #eef2ff)', color: 'var(--tc-accent, #2a3ea8)' },
   title: { margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#15173a' },
   status: { margin: '0.15rem 0 0', fontSize: '0.86rem', fontWeight: 700 },
   sub: { margin: '0.15rem 0 0', fontSize: '0.78rem', lineHeight: 1.5, color: '#565c6e' },

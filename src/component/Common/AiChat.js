@@ -617,7 +617,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
           <h1 style={{ margin: 0, fontSize: '1.25rem' }}>
             {clinician ? 'NessaHub Clinical Assistant' : 'NessaHub Assistant'}
           </h1>
-          <span style={{ background: '#eef2ff', color: '#3730a3', borderRadius: 999,
+          <span style={{ background: 'var(--tc-wash, #eef2ff)', color: 'var(--tc-deep, #3730a3)', borderRadius: 999,
                          padding: '2px 10px', fontSize: '0.7rem', fontWeight: 800 }}>AI</span>
         </div>
       ) : null}
@@ -637,7 +637,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       background: 'rgba(80,70,189,0.10)', borderRadius: 8,
                       padding: '0.45rem 0.75rem', marginBottom: '0.9rem' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4338ca' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--tc-accent, #4338ca)' }}>
             Preparing for: {SERVICE_TASK[service].label}
           </span>
           <span style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
@@ -646,7 +646,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
             <button onClick={prepareIntake} disabled={intakeBusy || busy}
               style={{ background: '#fff', border: '1px solid rgba(67,56,202,0.35)', borderRadius: 999,
                        padding: '0.25rem 0.65rem', cursor: intakeBusy ? 'wait' : 'pointer',
-                       fontSize: '0.74rem', color: '#4338ca', fontWeight: 700, fontFamily: 'inherit' }}>
+                       fontSize: '0.74rem', color: 'var(--tc-accent, #4338ca)', fontWeight: 700, fontFamily: 'inherit' }}>
               {intakeBusy ? 'Preparing…' : intake ? 'Update my summary' : 'Prepare a summary for my doctor'}
             </button>
           ) : null}
@@ -682,7 +682,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
           if (m.role === 'user') {
             return (
               <div key={i} style={{ alignSelf: 'flex-end', maxWidth: '85%' }}>
-                <div style={{ background: '#1d4ed8', color: '#fff', borderRadius: 16,
+                <div style={{ background: 'var(--tc-accent, #1d4ed8)', color: '#fff', borderRadius: 16,
                               borderBottomRightRadius: 5, padding: '0.6rem 0.9rem',
                               fontSize: '0.92rem', lineHeight: 1.5 }}>{m.content}</div>
               </div>
@@ -721,7 +721,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
               ) : (
                 <div>
                   <AiMarkdown text={voiceMode && i === messages.length - 1 ? reveal.visible(m.content) : m.content} />
-                  {m.streaming ? <span style={{ color: '#1d4ed8', fontWeight: 700 }}>▍</span> : null}
+                  {m.streaming ? <span style={{ color: 'var(--tc-accent, #1d4ed8)', fontWeight: 700 }}>▍</span> : null}
                 </div>
               )}
 
@@ -745,7 +745,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
                   </div>
                   <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.9rem' }}>
                     <button onClick={() => confirmBooking(i, m.proposal)}
-                      style={{ background: '#1d4ed8', color: '#fff', border: 'none', borderRadius: 8,
+                      style={{ background: 'var(--tc-accent, #1d4ed8)', color: '#fff', border: 'none', borderRadius: 8,
                                padding: '0.55rem 1.2rem', fontWeight: 700, cursor: 'pointer' }}>
                       Confirm
                     </button>
@@ -825,7 +825,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
         {voiceOk ? (
           <button onClick={() => { window.speechSynthesis?.cancel(); setVoiceMode(true); }} disabled={recording}
             title="Talk with the assistant, hands-free" aria-label="Start a voice conversation"
-            style={{ background: '#1d4ed8', color: '#fff', border: '1px solid #1d4ed8', borderRadius: 12,
+            style={{ background: 'var(--tc-accent, #1d4ed8)', color: '#fff', border: '1px solid var(--tc-accent, #1d4ed8)', borderRadius: 12,
                      padding: '0.7rem 0.8rem', lineHeight: 1, cursor: 'pointer', display: 'inline-flex',
                      alignItems: 'center' }}>
             <Headphones size={18} />
@@ -834,7 +834,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
         <button onClick={toggleSpeak} aria-pressed={speakReplies}
           title={speakReplies ? 'Stop reading replies aloud' : 'Read replies aloud'}
           aria-label="Read replies aloud"
-          style={{ background: speakReplies ? '#e0e7ff' : '#f1f5f9', color: '#334155',
+          style={{ background: speakReplies ? 'var(--tc-wash, #e0e7ff)' : '#f1f5f9', color: '#334155',
                    border: '1px solid ' + (speakReplies ? '#818cf8' : '#cbd5e1'), borderRadius: 12,
                    padding: '0.75rem 0.9rem', fontSize: '1.05rem', lineHeight: 1, cursor: 'pointer' }}>
           {speakReplies ? '\u{1F50A}' : '\u{1F508}'}
@@ -857,7 +857,7 @@ export default function AiChat({ clinician = false, embedded = false, careServic
                    borderRadius: 12, fontSize: '0.92rem', fontFamily: 'inherit',
                    resize: 'none', boxSizing: 'border-box' }} />
         <button onClick={() => send()} disabled={!input.trim() || busy}
-          style={{ background: '#1d4ed8', color: '#fff', border: 'none', borderRadius: 12,
+          style={{ background: 'var(--tc-accent, #1d4ed8)', color: '#fff', border: 'none', borderRadius: 12,
                    padding: '0.75rem 1.2rem', fontWeight: 700, cursor: 'pointer',
                    opacity: !input.trim() || busy ? 0.4 : 1 }}>
           {busy ? '…' : 'Send'}
@@ -967,7 +967,7 @@ function ThinkingLine({ reading = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem',
                   color: '#64748b', fontSize: '0.88rem', fontStyle: 'italic' }}>
-      <span style={{ width: 8, height: 8, borderRadius: 4, background: '#1d4ed8',
+      <span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--tc-accent, #1d4ed8)',
                      display: 'inline-block', opacity: 0.7 }} />
       {PHRASES[i]}
     </div>
@@ -1006,7 +1006,7 @@ function AiConsentPanel({ text, emergencyNumber, onAgreed }) {
         type="button"
         onClick={agree}
         disabled={busy}
-        style={{ padding: '0.6rem 1.2rem', borderRadius: 8, border: 'none', background: '#4338ca',
+        style={{ padding: '0.6rem 1.2rem', borderRadius: 8, border: 'none', background: 'var(--tc-accent, #4338ca)',
                  color: '#fff', fontWeight: 700, cursor: busy ? 'default' : 'pointer' }}
       >
         {busy ? 'Saving…' : 'I agree'}

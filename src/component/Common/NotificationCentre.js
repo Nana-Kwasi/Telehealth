@@ -116,7 +116,7 @@ export default function NotificationCentre() {
             style={{
               border: 'none', cursor: 'pointer', borderRadius: 999, padding: '0.35rem 0.85rem',
               fontSize: '0.8rem', fontWeight: 600,
-              background: tab === c.key ? '#1d4ed8' : '#f1f5f9',
+              background: tab === c.key ? 'var(--tc-accent, #1d4ed8)' : '#f1f5f9',
               color: tab === c.key ? '#fff' : '#475569',
             }}>{c.label}</button>
         ))}
@@ -130,7 +130,7 @@ export default function NotificationCentre() {
         </div>
       ) : <Paged items={shown}>{(shown) => shown.map((n) => (
         <div key={n.id} style={{ ...card, marginBottom: '0.6rem',
-                                 borderLeft: n.readAt || n.read_at ? '3px solid #e2e8f0' : '3px solid #1d4ed8' }}>
+                                 borderLeft: n.readAt || n.read_at ? '3px solid #e2e8f0' : '3px solid var(--tc-accent, #1d4ed8)' }}>
           <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{n.title}</div>
           <div style={{ color: '#475569', fontSize: '0.85rem', marginTop: 3 }}>{n.body}</div>
           <div style={{ color: '#94a3b8', fontSize: '0.75rem', marginTop: 5 }}>

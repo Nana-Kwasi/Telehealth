@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { localYmd, stepMonth } from '../../../utils/localDate';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -63,10 +64,10 @@ export default function ClientSchedule() {
 
   // Appointment types
   const appointmentTypes = {
-    individual: { name: 'Individual Counselling', icon: User, color: '#3B82F6' },
+    individual: { name: 'Individual Counselling', icon: User, color: '#2f7d43' },
     couple: { name: 'Couple Counselling', icon: Users, color: '#10B981' },
     teen: { name: 'Teen Counselling', icon: User, color: '#F59E0B' },
-    family: { name: 'Family Counselling', icon: Users, color: '#8B5CF6' }
+    family: { name: 'Family Counselling', icon: Users, color: '#0f766e' }
   };
 
   // Generate calendar days for current month
@@ -109,18 +110,16 @@ export default function ClientSchedule() {
   };
 
   const getAppointmentsForDate = (date) => {
-    const dateStr = date.toISOString().split('T')[0];
+    const dateStr = localYmd(date);
     return appointments.filter(apt => {
       const aptDate = new Date(apt.scheduledTime?.toDate?.() || apt.scheduledTime);
-      return aptDate.toISOString().split('T')[0] === dateStr;
+      return localYmd(aptDate) === dateStr;
     });
   };
 
   // Navigate months
   const navigateMonth = (direction) => {
-    const newMonth = new Date(currentMonth);
-    newMonth.setMonth(newMonth.getMonth() + direction);
-    setCurrentMonth(newMonth);
+    setCurrentMonth(stepMonth(currentMonth, direction));
   };
 
   // Go to today
@@ -422,7 +421,7 @@ export default function ClientSchedule() {
         const data = doc.data();
         const scheduledTime = data.scheduledTime?.toDate?.() || data.scheduledTime;
         if (scheduledTime) {
-          const dateString = scheduledTime.toISOString().split('T')[0];
+          const dateString = localYmd(scheduledTime);
           busyDates.add(dateString);
         }
       });
@@ -690,7 +689,7 @@ export default function ClientSchedule() {
                     type="date"
                     value={scheduleForm.date}
                     onChange={(e) => setScheduleForm({...scheduleForm, date: e.target.value})}
-                    min={new Date().toISOString().split('T')[0]}
+                    min={localYmd(new Date())}
                     required
                     disabled={!therapistData}
                   />
@@ -806,7 +805,7 @@ export default function ClientSchedule() {
                     {Array.from({ length: 30 }, (_, i) => {
                       const date = new Date();
                       date.setDate(date.getDate() + i);
-                      const dateString = date.toISOString().split('T')[0];
+                      const dateString = localYmd(date);
                       const isBusy = therapistBusyDates.includes(dateString);
                       const isPast = date < new Date();
                       
