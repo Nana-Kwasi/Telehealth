@@ -199,7 +199,10 @@ export default function ClientBilling() {
 
   const getTotalAmount = () => {
     // All paid invoices, whatever the list below is filtered to.
-    return billingHistory.filter((item) => item.status === 'paid').reduce((sum, item) => sum + (item.amount || 0), 0);
+    return billingHistory.reduce((sum, item) => {
+      if (item.status === 'paid') return sum + (item.amount || 0);
+      return item.status === 'refunded' ? sum - (item.amount || 0) : sum;
+    }, 0);
   };
 
   const getOutstandingBalance = () => {

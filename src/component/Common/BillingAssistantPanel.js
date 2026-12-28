@@ -121,7 +121,7 @@ export default function BillingAssistantPanel() {
             <button type="button" style={S.ghost} onClick={() => printInvoice(inv)} title="Print or save as PDF">
               <Printer size={14} />
             </button>
-            {!inv.claim_status ? (
+            {inv.status !== 'paid' || inv.fully_refunded ? null : !inv.claim_status ? (
               <button type="button" style={S.ghost} onClick={() => prepareClaim(inv.id)}>Claim</button>
             ) : <span style={{ ...S.badge, color: STATUS_TONE[inv.claim_status] }}>Claim {inv.claim_status}</span>}
           </div>
