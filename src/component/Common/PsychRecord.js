@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../../services/apiClient';
 import * as HI from '@healthicons/react';
 import EmptyState from './EmptyState';
+import { useDraft, hasDraft, dropDraft } from '../../utils/drafts';
 import './Measures.css';
 import './PsychRecord.css';
 
@@ -98,15 +99,15 @@ export function TimelinePanel({ clientId, onAddNote }) {
 export function MsePanel({ clientId, onSaved }) {
   const [def] = useLoad('/api/v1/clinical-record/mse/definition');
   const [list, error, load] = useLoad(`${base(clientId)}/mse`);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => hasDraft(`mse:${clientId}:`));
   const [viewing, setViewing] = useState(null);
 
   if (!def || !list) return <div className="ms-card">{error || 'Loading…'}</div>;
   return (
     <div className="ms-wrap">
       {open ? (
-        <MseForm def={def} clientId={clientId} onCancel={() => setOpen(false)}
-          onSaved={() => { setOpen(false); load(); onSaved && onSaved(); }} />
+        <MseForm def={def} clientId={clientId} onCancel={() => { dropDraft(`mse:${clientId}:`); setOpen(false); }}
+          onSaved={() => { dropDraft(`mse:${clientId}:`); setOpen(false); load(); onSaved && onSaved(); }} />
       ) : (
         <div className="ms-card">
           <div className="ms-head">
@@ -151,8 +152,9 @@ function MseView({ def, exam }) {
 }
 
 function MseForm({ def, clientId, onCancel, onSaved }) {
-  const [f, setF] = useState({});
-  const [risk, setRisk] = useState('');
+  const [f, setF] = useDraft(`mse:${clientId}:f`, {});
+  const [risk, setRisk] = useDraft(`mse:${clientId}:risk`, '');
+  const missing = [...def.domains.filter((d) => d.required && !(f[d.key]?.selected || []).length).map((d) => d.label), ...(risk ? [] : ['Overall risk level'])];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -201,15 +203,16 @@ function MseForm({ def, clientId, onCancel, onSaved }) {
         <div className="ms-options">
           {def.riskLevels.map((r) => (
             <label key={r} className={risk === r ? 'on' : ''}>
-              <input type="radio" name="risk" checked={risk === r} onChange={() => setRisk(r)} />{r}
+              <input type="radio" name="risk" checked={risk === r} onChange={() => setRisk(r)} />{r.charAt(0).toUpperCase() + r.slice(1)}
             </label>
           ))}
         </div>
       </fieldset>
       {error && <p className="ms-err">{error}</p>}
+      {missing.length > 0 && <p className="pr-private">Still needed to save: {missing.join(', ')}.</p>}
       <div className="ms-actions">
         <button className="ms-link" onClick={onCancel} disabled={busy}>Cancel</button>
-        <button className="ms-btn" onClick={save} disabled={busy || !risk}>{busy ? 'Saving…' : 'Save exam'}</button>
+        <button className="ms-btn" onClick={save} disabled={busy || missing.length > 0}>{busy ? 'Saving…' : 'Save exam'}</button>
       </div>
     </div>
   );
@@ -222,7 +225,7 @@ export function DiagnosisPlanPanel({ clientId, onSaved }) {
   const [plan, , loadPlan] = useLoad(`${base(clientId)}/treatment-plan`);
   const [form, setForm] = useState({ code: '', description: '', primary: false, onsetDate: '' });
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => hasDraft(`plan:${clientId}:`));
 
   const add = async () => {
     setError('');
@@ -278,7 +281,7 @@ export function DiagnosisPlanPanel({ clientId, onSaved }) {
       </div>
 
       {editing ? (
-        <PlanForm clientId={clientId} current={cur} onCancel={() => setEditing(false)}
+        <PlanForm clientId={clientId} current={cur} onCancel={() => { dropDraft(`plan:${clientId}:`); setEditing(false); }}
           onSaved={() => { setEditing(false); loadPlan(); onSaved && onSaved(); }} />
       ) : (
         <div className="ms-card">
@@ -316,10 +319,10 @@ export function DiagnosisPlanPanel({ clientId, onSaved }) {
 const emptyGoal = () => ({ goal: '', objectives: '', interventions: '', targetDate: '', status: 'open' });
 
 function PlanForm({ clientId, current, onCancel, onSaved }) {
-  const [problem, setProblem] = useState(current?.presenting_problem || '');
-  const [goals, setGoals] = useState(current?.goals?.length ? current.goals.map((g) => ({ ...emptyGoal(), ...g, targetDate: g.targetDate || '' })) : [emptyGoal()]);
-  const [frequency, setFrequency] = useState(current?.frequency || '');
-  const [reviewDate, setReviewDate] = useState('');
+  const [problem, setProblem] = useDraft(`plan:${clientId}:problem`, current?.presenting_problem || '');
+  const [goals, setGoals] = useDraft(`plan:${clientId}:goals`, current?.goals?.length ? current.goals.map((g) => ({ ...emptyGoal(), ...g, targetDate: g.targetDate || '' })) : [emptyGoal()]);
+  const [frequency, setFrequency] = useDraft(`plan:${clientId}:freq`, current?.frequency || '');
+  const [reviewDate, setReviewDate] = useDraft(`plan:${clientId}:review`, '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const setGoal = (i, k, v) => setGoals((gs) => gs.map((g, j) => (j === i ? { ...g, [k]: v } : g)));
@@ -328,6 +331,7 @@ function PlanForm({ clientId, current, onCancel, onSaved }) {
     setBusy(true); setError('');
     try {
       await api(`${base(clientId)}/treatment-plan`, { method: 'POST', body: { presentingProblem: problem, goals, frequency, reviewDate } });
+      dropDraft(`plan:${clientId}:`);
       onSaved();
     } catch (e) { setError(e?.message || 'Could not save.'); setBusy(false); }
   };
@@ -371,8 +375,8 @@ function PlanForm({ clientId, current, onCancel, onSaved }) {
 
 export function PrivateNotesPanel({ clientId }) {
   const [notes, error, load] = useLoad(`${base(clientId)}/private-notes`);
-  const [text, setText] = useState('');
-  const [editing, setEditing] = useState(null);
+  const [text, setText] = useDraft(`private:${clientId}:text`, '');
+  const [editing, setEditing] = useDraft(`private:${clientId}:editing`, null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 

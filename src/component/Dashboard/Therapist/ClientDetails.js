@@ -211,7 +211,7 @@ function QuestionnaireResponsesPanel({ client }) {
         </h3>
         {totalFields > 0 && (
           <span className="questionnaire-panel__count">
-            {sections.length} section{sections.length !== 1 ? 's' : ''} · {totalFields} answers
+            {sections.length} section{sections.length !== 1 ? 's' : ''} · {totalFields} answer{totalFields !== 1 ? "s" : ""}
           </span>
         )}
       </div>
@@ -1391,7 +1391,7 @@ export default function ClientDetails() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
                   width: '100%', padding: '0.8rem', marginBottom: '0.85rem',
                   borderRadius: 999, border: 'none', cursor: 'pointer',
-                  background: '#5046bd', color: '#fff', fontWeight: 800, fontSize: '0.9rem',
+                  background: '#2f6b45', color: '#fff', fontWeight: 800, fontSize: '0.9rem',
                 }}
               >
                 Prescribe medication

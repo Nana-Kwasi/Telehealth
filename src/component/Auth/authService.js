@@ -14,6 +14,7 @@ import {
   getStoredProfile,
   hasActiveSession,
 } from '../../services/apiClient';
+import { clearDrafts } from '../../utils/drafts';
 import { applyChosenService } from '../../utils/careServices';
 
 // ── Internal auth-state observer (mimics Firebase onAuthStateChanged) ─────────
@@ -282,6 +283,7 @@ let signedOutAt = 0;
 export const justSignedOut = () => Date.now() - signedOutAt < 5000;
 
 export async function performLogout({ userId, role, profile } = {}) {
+  clearDrafts();
   const uid = userId || getStoredUserId();
   clearPreviousUserIds();
 

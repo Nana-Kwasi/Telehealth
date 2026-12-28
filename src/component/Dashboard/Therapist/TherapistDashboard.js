@@ -119,7 +119,7 @@ export default function TherapistDashboard({ profile }) {
     { path: '/dashboard/resources', icon: BookOpen, label: 'Resources', component: TherapistResources },
     { path: '/dashboard/mood', icon: Heart, label: 'Client Moods', component: MoodDashboard },
     { path: '/dashboard/wellness', icon: Leaf, label: 'Wellness', component: ProviderWellness },
-    { path: '/dashboard/feedback', icon: Star, label: 'Patient Feedback', component: FeedbackResults },
+    { path: '/dashboard/feedback', icon: Star, label: 'Client Feedback', component: FeedbackResults },
     { path: '/dashboard/ai-assistant', icon: Sparkles, label: 'NessaHub Assistant', component: AiClinicalAssistant },
     { path: '/dashboard/check-ins', icon: ClipboardList, label: 'Check-ins', component: ClinicianFollowUps },
     { path: '/dashboard/notifications', icon: Bell, label: 'Notifications', component: NotificationCentre },
