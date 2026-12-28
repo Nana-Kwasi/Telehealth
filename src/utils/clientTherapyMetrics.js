@@ -226,22 +226,35 @@ export async function fetchClientSessions(clientId, options = {}) {
 }
 
 export async function fetchClientNoteCount(clientId) {
-  let count = 0;
+  // Both lists read the same notes; adding their sizes counted every note twice.
+  const ids = new Set();
   try {
     const tn = await getDocs(collection(db, 'clients', clientId, 'therapyNotes'));
-    count += tn.size;
+    tn.docs.forEach((d) => ids.add(d.id));
   } catch (_) {}
   try {
     const cn = await getDocs(
       query(collection(db, 'clinicalNotes'), where('clientId', '==', clientId)),
     );
-    count += cn.size;
+    cn.docs.forEach((d) => ids.add(d.id));
   } catch (_) {}
-  return count;
+  return ids.size;
+}
+
+const DID_NOT_HAPPEN = new Set(['cancelled', 'canceled', 'declined', 'rejected', 'no_show', 'missed', 'expired', 'pending']);
+
+/** Sessions that have taken place: not future bookings, and not cancelled ones. */
+export function pastSessions(sessions) {
+  const now = Date.now();
+  return (sessions || []).filter((s) => {
+    const dt = sessionTimestamp(s);
+    return dt && dt.getTime() <= now && !DID_NOT_HAPPEN.has(String(s.status || '').toLowerCase());
+  });
 }
 
 export function getLastSessionRecord(sessions) {
-  const sorted = [...sessions]
+  // "Last seen" is a session that happened; a booking for next week is not one.
+  const sorted = pastSessions(sessions)
     .map((s) => ({ s, dt: sessionTimestamp(s) }))
     .filter((x) => x.dt)
     .sort((a, b) => b.dt - a.dt);
@@ -297,7 +310,7 @@ export async function enrichClientRecord(clientId, clientData = {}) {
     email: clientData.email || clientData.clientEmail || authProfile?.email || '',
     phone: getClientPhone(clientData, authProfile),
     therapyTypeLabel: getTherapyTypeLabel(clientData),
-    sessionCount: sessions.length,
+    sessionCount: pastSessions(sessions).length,
     lastSession: lastDt,
     noteCount,
     therapistId,

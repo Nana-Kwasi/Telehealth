@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { isBookedSession } from '../../../utils/sessionStatus';
 import { localYmd, stepMonth } from '../../../utils/localDate';
 import { usePlatformFeatures, featureOn } from '../../Common/platformFeatures';
 import * as HI from '@healthicons/react';
@@ -660,8 +661,7 @@ export default function ClientHome({ profile }) {
         try {
           const nextSessionQuery = query(
             collection(db, 'scheduledCalls'),
-            where('clientId', '==', clientId),
-            where('status', '==', 'scheduled')
+            where('clientId', '==', clientId)
           );
           nextSessionSnapshot = await getDocs(nextSessionQuery);
         } catch (error) {
@@ -675,6 +675,7 @@ export default function ClientHome({ profile }) {
             id: doc.id,
             ...doc.data()
           })).filter(session => {
+            if (!isBookedSession(session.status)) return false;
             const sessionTime = session.scheduledTime?.toDate ? session.scheduledTime.toDate() : new Date(session.scheduledTime);
             return sessionTime >= now;
           }).sort((a, b) => {
@@ -2515,7 +2516,8 @@ export default function ClientHome({ profile }) {
       )}
 
       {/* New Content Notification Popup */}
-      {showNotificationPopup && currentNotification && (
+      {/* One question at a time: this waits until the daily check-in is answered or skipped. */}
+      {showNotificationPopup && currentNotification && !showMoodModal && (
         <div className="notification-popup-overlay">
           <div className="notification-popup">
             <div className="notification-popup-header">

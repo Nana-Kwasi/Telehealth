@@ -59,7 +59,7 @@ function TherapyNoteModal({ client, onClose, onSave }) {
             <h3 style={{ margin:'0 0 0.75rem', fontSize:'0.875rem', fontWeight:700, color:'#4f46e5', textTransform:'uppercase', letterSpacing:'0.06em' }}>Session Information</h3>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.85rem' }}>
               <div>
-                <label style={lbl}>Date</label>
+                <label style={lbl}>Date *</label>
                 <input type="date" required style={inp} value={noteData.sessionDate} onChange={e => setNoteData(p => ({ ...p, sessionDate: e.target.value }))} />
               </div>
               <div>
@@ -71,7 +71,7 @@ function TherapyNoteModal({ client, onClose, onSave }) {
                 <input type="text" placeholder="e.g. Session 3" style={inp} value={noteData.sessionNumber} onChange={e => setNoteData(p => ({ ...p, sessionNumber: e.target.value }))} />
               </div>
               <div>
-                <label style={lbl}>Mood</label>
+                <label style={lbl}>Mood *</label>
                 <select required style={inp} value={noteData.mood} onChange={e => setNoteData(p => ({ ...p, mood: e.target.value }))}>
                   <option value="">Select mood…</option>
                   {moodOptions.map(o => <option key={o} value={o}>{o}</option>)}
@@ -85,7 +85,7 @@ function TherapyNoteModal({ client, onClose, onSave }) {
             <h3 style={{ margin:'0 0 0.75rem', fontSize:'0.875rem', fontWeight:700, color:'#4f46e5', textTransform:'uppercase', letterSpacing:'0.06em' }}>Session Details</h3>
             <div style={{ display:'flex', flexDirection:'column', gap:'0.85rem' }}>
               <div>
-                <label style={lbl}>Session Focus / Issues Discussed</label>
+                <label style={lbl}>Session Focus / Issues Discussed *</label>
                 <textarea required rows={3} style={{...inp, resize:'vertical'}} placeholder="Main topics covered…" value={noteData.sessionFocus} onChange={e => setNoteData(p => ({...p, sessionFocus: e.target.value}))} />
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.85rem' }}>
@@ -134,6 +134,7 @@ function TherapyNoteModal({ client, onClose, onSave }) {
             </div>
           </section>
 
+          <p style={{ margin:0, fontSize:'0.8rem', color:'#475569' }}>Private: the client cannot see this note. To share one, use the Notes page.</p>
           <div style={{ display:'flex', gap:'0.75rem', justifyContent:'flex-end' }}>
             <button type="button" onClick={onClose} style={{ padding:'0.6rem 1.25rem', borderRadius:10, border:'1.5px solid #e2e8f0', background:'white', color:'#475569', fontWeight:600, cursor:'pointer' }}>Cancel</button>
             <button type="submit" disabled={saving} style={{ padding:'0.6rem 1.5rem', borderRadius:10, background:'#4f46e5', color:'white', fontWeight:700, border:'none', cursor:'pointer', opacity: saving ? 0.7 : 1 }}>
@@ -355,15 +356,7 @@ export default function TherapistClients({ profile }) {
   const handleSaveNote = async (noteData) => {
     if (!noteClient) return;
     try {
-      // Save to client's therapyNotes subcollection
-      await addDoc(collection(db, 'clients', noteClient.id, 'therapyNotes'), {
-        ...noteData,
-        therapistId: currentUser.uid,
-        clientId: noteClient.id,
-        clientName: noteClient.name,
-        createdAt: serverTimestamp(),
-      });
-      // Also save to clinicalNotes top-level collection
+      // One private note. It used to be saved a second time, as shared with the client.
       await addDoc(collection(db, 'clinicalNotes'), {
         ...noteData,
         therapistId: currentUser.uid,

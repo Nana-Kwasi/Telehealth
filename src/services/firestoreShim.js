@@ -1790,6 +1790,7 @@ export async function addDoc(colRef, data) {
           therapistId: data.therapistId || getStoredUserId(),
           body: noteBody,
           source: data.source || 'subcollection',
+          visibleToClient: data.visibleToClient ?? false,
           metadataJson: JSON.stringify(data),
         } });
       }

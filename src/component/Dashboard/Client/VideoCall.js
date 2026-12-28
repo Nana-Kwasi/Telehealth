@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { isBookedSession } from '../../../utils/sessionStatus';
 import { localYmd } from '../../../utils/localDate';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../../services/firestoreShim';
@@ -995,8 +996,7 @@ const ClientVideoCall = ({ profile }) => {
                   // The therapist joining flips the call to `in_progress`. Gating
                   // Join on `scheduled` alone therefore took the button away from
                   // the client the moment the therapist arrived.
-                  const isJoinableStatus =
-                    session.status === 'scheduled' || session.status === 'in_progress';
+                  const isJoinableStatus = isBookedSession(session.status);
                   
                   return (
                     <tr key={session.id} className="sessions-table-row">
