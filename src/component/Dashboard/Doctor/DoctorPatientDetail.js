@@ -1474,6 +1474,7 @@ export default function DoctorPatientDetail({ profile }) {
           SCAN_ORDER:      { emoji: '🩻', color: '#4c1d95', bg: '#ede9fe', label: 'Scan Order' },
           SCAN_RESULT:     { emoji: '📄', color: '#6d28d9', bg: '#ede9fe', label: 'Scan Report' },
           PHARMACY_UPDATE: { emoji: '🏪', color: '#0c4a6e', bg: '#e0f2fe', label: 'Pharmacy' },
+          RECORD:          { emoji: '📎', color: '#0f766e', bg: '#ccfbf1', label: 'Health record' },
         };
         const STATUS_COL = {
           PENDING:     { bg: '#fef3c7', color: '#92400e' },
@@ -1508,7 +1509,8 @@ export default function DoctorPatientDetail({ profile }) {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 <Paged items={timeline}>{(timeline) => timeline.map(evt => {
-                  const cfg = EVENT_CFG[evt.type] || EVENT_CFG.APPOINTMENT;
+                  const cfg = EVENT_CFG[evt.type] || EVENT_CFG.RECORD;
+                  const status = EVENT_CFG[evt.type] ? evt.status : ''; // a filed letter has no stages
                   const sc = STATUS_COL[evt.status] || STATUS_COL.COMPLETED;
                   return (
                     <div key={evt.id} style={{ background: 'white', border: '1.5px solid #e2e8f0', borderRadius: 12, padding: '1rem 1.25rem', display: 'flex', alignItems: 'flex-start', gap: '0.85rem', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
@@ -1518,7 +1520,7 @@ export default function DoctorPatientDetail({ profile }) {
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.7rem', fontWeight: 700, color: cfg.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{cfg.label}</span>
-                          <span style={{ background: sc.bg, color: sc.color, borderRadius: 20, padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>{String(evt.status || '').replace(/_/g, ' ')}</span>
+                          {status ? <span style={{ background: sc.bg, color: sc.color, borderRadius: 20, padding: '0.1rem 0.5rem', fontSize: '0.68rem', fontWeight: 700 }}>{String(status).replace(/_/g, ' ')}</span> : null}
                         </div>
                         <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 700, color: '#0f172a' }}>{evt.title}</p>
                         {evt.actor?.name && <p style={{ margin: '0.15rem 0 0', fontSize: '0.75rem', color: '#64748b' }}>by {evt.actor.name}</p>}

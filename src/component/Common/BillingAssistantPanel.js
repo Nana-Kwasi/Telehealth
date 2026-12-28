@@ -74,7 +74,7 @@ export default function BillingAssistantPanel() {
             <p style={S.sub}>{insurance?.explanation}</p>
             {insurance?.decision_note ? <p style={S.sub}>Reason: {insurance.decision_note}</p> : null}
           </div>
-          {!form ? (
+          {!form && insurance?.source !== 'card' ? (
             <button type="button" style={S.ghost} onClick={() => setForm({
               provider: insurance?.provider || '', policyNumber: insurance?.policy_number || '',
               planName: insurance?.plan_name || '', memberName: insurance?.member_name || '',
