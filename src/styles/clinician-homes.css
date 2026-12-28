@@ -179,3 +179,10 @@
 }
 /* The record inside a patient's page already has the page's own margin. */
 .doctor-page .rx-page { padding: 0; margin: 1.25rem 0; }
+
+/* ── Patient pages shared with other roles (Journal, Community, Wellness, Notifications,
+   My care…) fill the page and line up with the patient's own pages. Layout only. ── */
+.mp-screen > div:not(.mp-page):not(.mp-home):not(.nd-home) { max-width: none !important; margin: 0 !important; padding: 2rem !important; box-sizing: border-box; }
+.mp-screen .mp-page > div { max-width: none !important; }
+.mp-billing-tools > * { padding: 0 !important; margin: 0 0 1.25rem !important; max-width: none !important; }
+@media (max-width: 768px) { .mp-screen > div:not(.mp-page):not(.mp-home):not(.nd-home) { padding: 1rem !important; } }

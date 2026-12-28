@@ -2738,6 +2738,7 @@ function MedPatBilling({ profile }) {
   return (
     <div className="mp-page">
       <div className="mp-page-header"><h1>Billing &amp; Payments</h1><p>Your consultation invoices and payment history</p></div>
+      <div className="mp-billing-tools"><BillingAssistantPanel /></div>
       <PaymentsAndRefunds />
 
       <div className="mp-stats-grid" style={{ marginBottom: '1.5rem' }}>
@@ -2840,9 +2841,9 @@ function MedPatInsurance({ profile }) {
       <form onSubmit={handleSave}>
         <div className="mp-card" style={{ marginBottom: '1.25rem' }}>
           <h3 style={{ marginTop: 0, marginBottom: '1rem', fontSize: '0.95rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Plan Information</h3>
-          {field('Insurance Provider *', 'provider', { placeholder: 'e.g., Blue Cross Blue Shield', required: true })}
+          {field('Insurance Provider *', 'provider', { placeholder: 'e.g. NHIS, Acacia, Glico', required: true })}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            {field('Plan Type', 'planType', { placeholder: 'e.g., HMO, PPO' })}
+            {field('Plan Type', 'planType', { placeholder: 'e.g. Individual, Family, Corporate' })}
             {field('Policy Number', 'policyNumber', { placeholder: 'e.g., XYZ123456' })}
             {field('Group Number', 'groupNumber', { placeholder: 'e.g., GRP987654' })}
             {field('Member ID', 'memberId', { placeholder: 'e.g., MBR000123' })}
@@ -5172,6 +5173,7 @@ export default function MedicalPatientDashboard({ profile }) {
         {/* Until their phone is verified (only while SMS is set up). */}
         <PhoneVerifyBanner />
         <ClaimConfirmations />
+        <div className="mp-screen">
         <Routes>
           <Route path="/"              element={<MedPatHome          profile={profile} />} />
           <Route path="/appointments"  element={<MedPatAppointments  profile={profile} />} />
@@ -5181,7 +5183,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/timeline"      element={<MedPatTimeline      profile={profile} />} />
           <Route path="/diagnostics"   element={<MedPatDiagnostics   profile={profile} />} />
           <Route path="/history"       element={<MedPatHistory       profile={profile} />} />
-          <Route path="/billing"       element={<><BillingAssistantPanel /><MedPatBilling profile={profile} /></>} />
+          <Route path="/billing"       element={<MedPatBilling profile={profile} />} />
           <Route path="/insurance"     element={<MedPatInsurance           profile={profile} />} />
           <Route path="/emergency"     element={<MedPatEmergencyContacts   profile={profile} />} />
           <Route path="/records"       element={<MedPatHealthRecords       profile={profile} />} />
@@ -5197,6 +5199,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/ai-assistant"  element={<AiHealthAssistant careService="medical" />} />
           <Route path="/notifications" element={<NotificationCentre />} />
         </Routes>
+        </div>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}
         <AiAssistantFab careService="medical" />
