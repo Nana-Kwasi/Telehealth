@@ -21,6 +21,8 @@ function authDocUid(data) {
  */
 export function isMedicalPatientAuthDoc(data, therapyLinkedAuthUids = null, nurseUids = null) {
   if (!data || AUTH_PROVIDER_ROLES.has(data.role)) return false;
+  // A stated role settles it: insurers and scan centres were listed as patients.
+  if (data.role) return String(data.role).toLowerCase() === 'patient';
   if (isTherapyClientAuthDoc(data)) return false;
   const intent = String(data?.userIntent || '').toLowerCase();
   if (intent === 'homecare_nurse') return false;

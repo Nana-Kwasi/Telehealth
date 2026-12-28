@@ -94,7 +94,7 @@ export default function AdminReportsCenter() {
       await updateDoc(doc(db, col, report.id), { status, updatedAt: serverTimestamp() });
       setReports(prev => prev.map(r => r.id === report.id ? { ...r, status } : r));
       if (selected?.id === report.id) setSelected(s => ({ ...s, status }));
-    } catch { alert('Failed to update status.'); }
+    } catch (e) { alert(e?.message || 'Failed to update status.'); }
   };
 
   const sendReply = async () => {
@@ -116,7 +116,7 @@ export default function AdminReportsCenter() {
       setReports(prev => prev.map(r => r.id === selected.id ? updated : r));
       setSelected(updated);
       setReply('');
-    } catch { alert('Failed to send reply.'); }
+    } catch (e) { alert(e?.message || 'Failed to send reply.'); }
     finally { setSending(false); }
   };
 

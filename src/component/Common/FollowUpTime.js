@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../../services/apiClient';
+import { api, hasActiveSession } from '../../services/apiClient';
 import { dayText, daysLeftText, followUpState } from '../../utils/followUpTime';
 import './FollowUpTime.css';
 
@@ -94,16 +94,24 @@ export function FollowUpBar({ period, setPeriod, clinician = false, bookPath }) 
 }
 
 /** "Includes 7 days of chat and 1 free follow-up visit", shown before paying. */
-export function FollowUpOffer({ clinicianId }) {
+export function FollowUpOffer({ clinicianId, showPrice = true }) {
   const [offer, setOffer] = useState(null);
+  const [price, setPrice] = useState(null);
   useEffect(() => {
+    setPrice(null);
     if (!clinicianId) { setOffer(null); return undefined; }
     let live = true;
+    if (hasActiveSession()) api(`/api/v1/payments/price/${clinicianId}`).then((r) => { if (live) setPrice(r); }).catch(() => {});
     api(`/api/v1/care-periods/offer/${clinicianId}`, { authenticated: false })
       .then((r) => { if (live) setOffer(r); }).catch(() => { if (live) setOffer(null); });
     return () => { live = false; };
   }, [clinicianId]);
-  return offer?.enabled ? <p className="fu-offer">{offer.text}</p> : null;
+  return (
+    <>
+      {showPrice && price?.discounted && <p className="fu-offer"><strong>{price.offer}: you pay GHS {Number(price.due).toFixed(2)}</strong> instead of GHS {Number(price.fee).toFixed(2)}.</p>}
+      {offer?.enabled && <p className="fu-offer">{offer.text}</p>}
+    </>
+  );
 }
 
 /** Practice > Policies: how long clients can message me, and free visits. */

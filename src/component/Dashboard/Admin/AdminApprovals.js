@@ -103,8 +103,8 @@ export default function AdminApprovals() {
         });
       }
       if (selected?.id === item.id) setSelected(null);
-    } catch {
-      alert('Could not approve. Try again.');
+    } catch (e) {
+      alert(e?.message || 'Could not approve. Try again.');
     } finally {
       setActing(null);
     }
@@ -133,8 +133,8 @@ export default function AdminApprovals() {
       if (selected?.id === rejectModal.id) setSelected(null);
       setRejectModal(null);
       setRejectReason('');
-    } catch {
-      alert('Could not reject. Try again.');
+    } catch (e) {
+      alert(e?.message || 'Could not reject. Try again.');
     } finally {
       setActing(null);
     }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AdminReplies from '../Common/AdminReplies';
 import { auth, db } from '../../../services/firestoreShim';
 import { fetchAssignedTherapist } from '../../../utils/clientTherapistAssignment';
 import './Support.css';
@@ -374,27 +375,8 @@ export default function ClientSupport() {
         status: 'open',
         createdAt: serverTimestamp()
       });
-      await addDoc(collection(db, 'globalReports'), {
-        category: issueForm.severity === 'critical' ? 'emergency' : issueForm.severity === 'high' ? 'complaint' : 'feedback',
-        subject: issueForm.title,
-        message: issueForm.description,
-        severity: issueForm.severity,
-        status: 'open',
-        source: 'client_support',
-        sourceCollection: 'supportTickets',
-        reporterId: currentUser.uid,
-        reporterName: clientData?.name || 'Client',
-        reporterEmail: currentUser.email || '',
-        reporterType: 'client',
-        metadata: {
-          relatedSession: issueForm.relatedSession || null,
-          consentToShare: !!issueForm.consentToShare,
-        },
-        adminReplies: [],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-
+      const mine = await getDocs(query(collection(db, 'supportTickets'), where('clientId', '==', currentUser.uid))).catch(() => null);
+      if (mine) setSupportTickets(mine.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 10));
       alert('Support ticket created successfully! We will get back to you soon.');
       setShowIssueModal(false);
       setIssueForm({
@@ -712,6 +694,7 @@ export default function ClientSupport() {
                   </span>
                 </div>
                 <p className="ticket-description">{ticket.description}</p>
+                <AdminReplies replies={ticket.adminReplies} />
                 <div className="ticket-meta">
                   <span className="ticket-severity">
                     <AlertTriangle size={14} />

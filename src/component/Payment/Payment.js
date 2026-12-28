@@ -223,7 +223,7 @@ export default function Payment() {
             <PriceTag quote={quote} baseAmount={therapistFee} size="lg" />
           </div>
           <CheckoutBreakdown amount={amountDue} purpose="therapy_session" />
-          <FollowUpOffer clinicianId={selectedTherapist?.id} />
+          <FollowUpOffer clinicianId={selectedTherapist?.id} showPrice={false} />
           <div className="pricing-features">
             <span>{therapistFee != null ? 'per session' : 'This therapist has not published a rate yet.'}</span>
           </div>

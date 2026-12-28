@@ -65,6 +65,11 @@ export default function AdminAppointments() {
         const data = d.data();
         return {
           id: d.id, ...data, _source: 'therapy',
+          // Sessions keep their time as scheduledTime. Without this the page showed the day it was booked.
+          scheduledAt: data.scheduledTime || data.scheduledAt,
+          time: data.scheduledTime?.seconds
+            ? new Date(data.scheduledTime.seconds * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : undefined,
+          sessionType: data.sessionType || (/couple/i.test(data.title || '') ? 'Couple' : 'Individual'),
           _patientDisplay: resolveName(data.clientName || data.patientName, data.clientId || data.patientId),
           _doctorDisplay:  data.therapistName || '—',
         };
@@ -93,13 +98,14 @@ export default function AdminAppointments() {
 
   const setStatus = async (appt, status) => {
     if (appt._source === 'homecare') return;
+    if (status === 'cancelled' && !window.confirm(`Cancel ${appt._patientDisplay}'s visit with ${appt._doctorDisplay}? Both will be told.`)) return;
     setActing(appt.id);
     const colName = appt._source === 'therapy' ? 'scheduledCalls' : 'doctorAppointments';
     try {
       await updateDoc(doc(db, colName, appt.id), { status, updatedAt: serverTimestamp() });
       setAppointments(prev => prev.map(a => a.id === appt.id ? { ...a, status } : a));
       if (selected?.id === appt.id) setSelected(s => ({ ...s, status }));
-    } catch { alert('Could not update appointment.'); }
+    } catch (e) { alert(e?.message || 'Could not update appointment.'); }
     finally { setActing(null); }
   };
 
@@ -382,7 +388,7 @@ export default function AdminAppointments() {
                 ['Visit Type',         selected.type || selected.sessionType || selected.appointmentType || '—'],
                 ['Mode',               selected.mode || selected.visitType || selected.consultationMode || '—'],
                 ['Status',             selected.status || 'scheduled'],
-                ['Source',             selected._source === 'therapy' ? 'Therapy (scheduledCalls)' : 'Doctor (doctorAppointments)'],
+                ['Source',             selected._source === 'therapy' ? 'Therapy session' : 'Doctor appointment'],
                 ['Reason / Complaint', selected.reason || selected.chiefComplaint || '—'],
                 ['Client ID',          selected.clientId || selected.patientId || '—'],
                 ['Doctor / Therapist ID', selected.doctorId || selected.therapistId || '—'],
@@ -448,9 +454,9 @@ export default function AdminAppointments() {
               )}
               {selected.status === 'cancelled' && (
                 <button className="btn btn-success btn-sm" disabled={acting === selected.id}
-                  onClick={() => setStatus(selected, 'upcoming')}>Restore</button>
+                  onClick={() => setStatus(selected, selected._source === 'therapy' ? 'scheduled' : 'confirmed')}>Restore</button>
               )}
-              {selected.status !== 'completed' && (
+              {!['completed', 'cancelled', 'declined', 'rejected'].includes(selected.status) && (
                 <button className="btn btn-sm" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0' }}
                   disabled={acting === selected.id}
                   onClick={() => setStatus(selected, 'completed')}>Mark Completed</button>

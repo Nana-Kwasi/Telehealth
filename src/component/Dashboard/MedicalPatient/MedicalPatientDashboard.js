@@ -1,4 +1,6 @@
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
+import Paged from '../../Common/Paged';
+import AdminReplies from '../Common/AdminReplies';
 import { collectAt, allCollected } from '../../../utils/pharmacyTransfers';
 import { plainWhen, plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -4093,6 +4095,13 @@ const ISSUE_TYPES = [
 ];
 
 function MedPatSupport({ profile }) {
+  const [tickets, setTickets] = useState([]);
+  const loadTickets = async () => {
+    const snap = await getDocs(query(collection(db, 'supportTickets'), where('reporterId', '==', profile.id))).catch(() => null);
+    if (snap) setTickets(snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (profile?.id) loadTickets(); }, [profile?.id]);
   const [issueType, setIssueType] = useState('');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
@@ -4149,24 +4158,8 @@ function MedPatSupport({ profile }) {
         platform: 'web',
         createdAt: serverTimestamp(),
       });
-      await addDoc(collection(db, 'globalReports'), {
-        category: issueType === 'billing' ? 'billing' : issueType === 'app_bug' ? 'technical' : 'complaint',
-        subject: subject.trim(),
-        message: description.trim(),
-        severity: issueType === 'doctor_report' ? 'high' : 'medium',
-        status: 'open',
-        source: 'medical_patient_support',
-        sourceCollection: 'supportTickets',
-        reporterId: profile?.id || '',
-        reporterName: profile?.name || '',
-        reporterEmail: profile?.email || '',
-        reporterType: 'patient',
-        metadata: { issueType, platform: 'web' },
-        adminReplies: [],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
       setSuccess(true);
+      loadTickets();
     } catch (err) {
       setError('Failed to submit ticket. Please try again.');
       console.error(err);
@@ -4267,6 +4260,22 @@ function MedPatSupport({ profile }) {
               </p>
             </form>
           </div>
+        </div>
+      )}
+
+      {tickets.length > 0 && (
+        <div className="mp-card" style={{ marginTop: '1.25rem' }}>
+          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Your requests</h3>
+          <Paged items={tickets}>{(rows) => rows.map((t) => (
+            <div key={t.id} style={{ padding: '0.9rem 0', borderTop: '1px solid #eef2f7' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
+                <strong style={{ color: '#0f172a' }}>{t.subject}</strong>
+                <span style={{ fontSize: '0.8rem', color: '#64748b', textTransform: 'capitalize' }}>{String(t.status || 'open').replace(/[-_]/g, ' ')}</span>
+              </div>
+              <p style={{ margin: '0.3rem 0 0', fontSize: '0.88rem', color: '#475569', whiteSpace: 'pre-wrap' }}>{t.description}</p>
+              <AdminReplies replies={t.adminReplies} />
+            </div>
+          ))}</Paged>
         </div>
       )}
     </div>

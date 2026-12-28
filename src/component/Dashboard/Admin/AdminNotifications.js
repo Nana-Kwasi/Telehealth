@@ -61,7 +61,7 @@ export default function AdminNotifications() {
       setForm({ title: '', body: '', audience: 'all', type: 'info', link: '', priority: 'normal' });
       setTimeout(() => setSent(false), 4000);
       if (histLoaded) loadHistory();
-    } catch { alert('Failed to send notification. Please try again.'); }
+    } catch (e) { alert(e?.message || 'Failed to send notification. Please try again.'); }
     finally { setSending(false); }
   };
 

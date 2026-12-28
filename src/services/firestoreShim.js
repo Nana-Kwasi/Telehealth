@@ -1277,7 +1277,9 @@ async function resolveCollection(path, constraints) {
       const reporterId = getWhereValue(constraints, 'reporterId') || (!_isAdmin() ? getStoredUserId() : null);
       const qs = reporterId ? `?reporterId=${reporterId}` : '';
       const data = await api(`/api/v1/care/support/tickets${qs}`).catch(() => []);
-      const items = (Array.isArray(data) ? data : []).map(t => _normalizeTimestamps({ id: t.id, ...t }));
+      const items = (Array.isArray(data) ? data : []).map(t => _normalizeTimestamps({
+        id: t.id, ...t, title: t.subject, severity: t.priority, clientId: t.reporterId, issueType: t.category,
+      }));
       return toQuerySnapshot(applyInMemoryFilters(items, constraints));
     }
 
@@ -2040,7 +2042,14 @@ export async function addDoc(colRef, data) {
       case 'auditLogs':
         return api('/api/v1/audit-logs', { method: 'POST', body: data }).catch(() => ({ id: `tmp_${Date.now()}` }));
       case 'supportTickets':
-        return api('/api/v1/care/support/tickets', { method: 'POST', body: data });
+        return api('/api/v1/care/support/tickets', { method: 'POST', body: {
+          reporterId: getStoredUserId(),
+          role: getStoredRole(),
+          category: data.issueType || data.category || 'other',
+          priority: data.priority || data.severity || 'normal',
+          subject: data.subject || data.title,
+          description: data.description,
+        } });
       case 'globalReports':
         // Write to the same store the admin Reports Center / client Support screens
         // read from (/reports/global). The form already sends category+message+
@@ -2292,7 +2301,7 @@ export async function updateDoc(docRef, data) {
           await api(`/api/v1/admin/users/${id}`, {
             method: 'PATCH',
             body: { ...(fullName !== undefined ? { fullName } : {}), ...(data.email !== undefined ? { email: data.email } : {}) },
-          }).catch(() => {});
+          }); // a refusal (email already in use) must reach the admin, not read as "saved"
         }
       }
     }

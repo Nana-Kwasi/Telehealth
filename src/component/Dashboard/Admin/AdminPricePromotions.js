@@ -290,7 +290,7 @@ export default function AdminPricePromotions() {
         <div>
           <h1 style={S.h1}>Price promotions</h1>
           <p style={S.lead}>
-            Offers that change what people actually pay. Every booking screen on web
+            Offers that change what people actually pay. Every signed-in booking on web
             and mobile reads these, and a promotion stops applying the moment it ends —
             no one has to switch it off.
           </p>
