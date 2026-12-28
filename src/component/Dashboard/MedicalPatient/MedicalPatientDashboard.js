@@ -1,5 +1,5 @@
 import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
-import { collectAt } from '../../../utils/pharmacyTransfers';
+import { collectAt, allCollected } from '../../../utils/pharmacyTransfers';
 import { plainWhen, plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LabValues from '../../Common/LabValues';
@@ -255,7 +255,7 @@ function MedPatHome({ profile }) {
         getDocs(query(collection(db, 'patientDailyFeelings'), where('patientId', '==', profile.id))),
       ]);
       const all = apptSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const upcoming = all.filter(a => a.date >= TODAY && a.status !== 'cancelled').sort((a, b) => a.date.localeCompare(b.date));
+      const upcoming = all.filter(a => a.date >= TODAY && !['cancelled', 'completed'].includes(a.status)).sort((a, b) => a.date.localeCompare(b.date));
       const rx = rxSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       setAppts(upcoming.slice(0, 4));
       setAllAppts(all.sort((a, b) => (b.date || '').localeCompare(a.date || '')));
@@ -437,7 +437,7 @@ function MedPatHome({ profile }) {
   };
 
   const nextAppt = appts[0];
-  const todayAppts = appts.filter(a => a.date === TODAY);
+  const todayAppts = appts.filter(a => a.date === TODAY && !['completed', 'cancelled', 'canceled', 'declined'].includes(String(a.status || '').toLowerCase()));
   // Today's call is only offered once its window is actually open — being on
   // today's date is not the same as being joinable at 6am.
   const hasConfirmedToday = todayAppts.some(a => a.status === 'confirmed' && getJoinWindow(a).canJoin);
@@ -1365,7 +1365,7 @@ function MedPatAppointments({ profile }) {
   };
 
   const filtered = appts.filter(a => {
-    if (filter === 'upcoming') return a.date >= TODAY && a.status !== 'cancelled';
+    if (filter === 'upcoming') return a.date >= TODAY && !['cancelled', 'completed'].includes(a.status);
     if (filter === 'past') return a.date < TODAY || a.status === 'completed';
     if (filter !== 'all') return a.status === filter;
     return true;
@@ -4268,6 +4268,7 @@ function MedPatSupport({ profile }) {
 
 // ─── E-Pharmacy Screen ────────────────────────────────────────────────────────
 const DRUG_STATUS_ICONS = {
+  collected:             { icon: '✅', label: 'Collected', color: '#475569' },
   pending:               { icon: '⏳', label: 'Pending',      color: '#d97706' },
   available:             { icon: '✅', label: 'Available',    color: '#16a34a' },
   not_available:         { icon: '❌', label: 'Not Available',color: '#dc2626' },
@@ -4488,7 +4489,7 @@ export function MedPatEPharmacy({ profile }) {
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               {prescriptions.map(rx => {
-                const pm = rx.pharmacyStatus ? (RX_STATUS_META[rx.pharmacyStatus] || null) : null;
+                const pm = allCollected(rx) ? { label: 'Collected', color: '#475569', bg: '#f8fafc' } : rx.pharmacyStatus ? (RX_STATUS_META[rx.pharmacyStatus] || null) : null;
                 const meds = rx.medications || [];
                 const transferredMed = meds.find(m => collectAt(m, rx));
                 return (
@@ -4516,7 +4517,7 @@ export function MedPatEPharmacy({ profile }) {
                     {/* Drug pills */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.5rem' }}>
                       {meds.map((m, i) => {
-                        const ds = DRUG_STATUS_ICONS[m.drugStatus] || DRUG_STATUS_ICONS.pending;
+                        const ds = DRUG_STATUS_ICONS[m.pickupDeliveredAt ? 'collected' : m.drugStatus] || DRUG_STATUS_ICONS.pending;
                         return (
                           <span key={i} style={{ background: `${ds.color}18`, color: ds.color, border: `1px solid ${ds.color}40`, borderRadius: 20, padding: '0.2rem 0.6rem', fontSize: '0.75rem', fontWeight: 600 }}>
                             {ds.icon} {m.name}
@@ -4585,7 +4586,7 @@ export function MedPatEPharmacy({ profile }) {
             <p style={{ margin: '0 0 0.35rem', color: '#0f172a', fontWeight: 700 }}>Dr. {selectedRx.doctorName || 'Doctor'}</p>
             <p style={{ margin: '0 0 0.85rem', color: '#64748b', fontSize: '0.85rem' }}>{selectedRx.diagnosis || '—'} · {selectedRx.date || ''}</p>
             {(selectedRx.medications || []).map((m, i) => {
-              const ds = DRUG_STATUS_ICONS[m.drugStatus] || DRUG_STATUS_ICONS.pending;
+              const ds = DRUG_STATUS_ICONS[m.pickupDeliveredAt ? 'collected' : m.drugStatus] || DRUG_STATUS_ICONS.pending;
               return (
                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0.6rem 0', borderBottom: i < (selectedRx.medications || []).length - 1 ? '1px solid #f1f5f9' : 'none' }}>
                   <div>

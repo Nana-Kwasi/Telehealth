@@ -271,7 +271,7 @@ export default function DoctorPatientDetail({ profile }) {
   // Stats
   const totalAppts = appointments.length;
   const completedAppts = appointments.filter(a => a.status === 'completed').length;
-  const upcomingAppts = appointments.filter(a => a.date >= TODAY && a.status !== 'cancelled').length;
+  const upcomingAppts = appointments.filter(a => a.date >= TODAY && !['cancelled', 'completed'].includes(a.status)).length;
   const lastVisit = appointments.find(a => a.status === 'completed')?.date || null;
   const isActive = !appointments.every(a => a.status === 'cancelled' || a.status === 'discharged');
 

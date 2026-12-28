@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import QRCode from 'qrcode';
 import { api } from '../../services/apiClient';
+import { pickupLine, allCollected } from '../../utils/pharmacyTransfers';
 
 /**
  * The QR code and 8-digit code a patient shows at a pharmacy, plus what has been
@@ -34,7 +35,7 @@ export default function PrescriptionCodeCard({ prescription, canManage = false, 
   const [busy, setBusy] = useState(false);
   const [smsInfo, setSmsInfo] = useState(null);
   const lifecycle = rx.lifecycleStatus || 'ISSUED';
-  const closed = ['DISPENSED', 'CANCELLED', 'EXPIRED'].includes(lifecycle) || !!rx.deliveredAt;
+  const closed = ['DISPENSED', 'CANCELLED', 'EXPIRED'].includes(lifecycle) || !!rx.deliveredAt || (!canManage && allCollected(rx));
 
   const load = useCallback(async () => {
     if (!rx.id) return;
@@ -92,19 +93,19 @@ export default function PrescriptionCodeCard({ prescription, canManage = false, 
         <strong style={{ fontSize: '0.92rem', color: '#0f172a' }}>Collect at a pharmacy</strong>
         <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 20,
           background: closed ? '#f1f5f9' : '#ecfdf5', color: closed ? '#475569' : '#047857', border: `1px solid ${closed ? '#e2e8f0' : '#a7f3d0'}` }}>
-          {LIFECYCLE_LABEL[lifecycle] || lifecycle}
+          {!canManage && allCollected(rx) ? 'Collected' : LIFECYCLE_LABEL[lifecycle] || lifecycle}
         </span>
       </div>
 
       {/* Where it is: open to all, held by a pharmacy, or sent to one branch. */}
       <p style={{ margin: 0, fontSize: '0.8rem', color: '#475569' }}>
-        {rx.openToAll && !rx.pharmacyId && !rx.branchId
+        {(!canManage && pickupLine(rx)) || (rx.openToAll && !rx.pharmacyId && !rx.branchId
           ? 'Open to all NessaHub pharmacies. Show this code at any of them.'
           : rx.openToAll
             ? `Being prepared by ${rx.branchName || rx.pharmacyName || 'a pharmacy'}${rx.holdExpiresAt ? ` · held until ${new Date(rx.holdExpiresAt).toLocaleString()}` : ''}.`
             : (rx.branchName || rx.pharmacyName)
               ? `Sent to ${rx.branchName || rx.pharmacyName}. Show this code there.`
-              : 'Not sent to a pharmacy yet.'}
+              : 'Not sent to a pharmacy yet.')}
       </p>
 
       {error && <p style={{ margin: 0, fontSize: '0.8rem', color: '#b91c1c' }}>{error}</p>}
