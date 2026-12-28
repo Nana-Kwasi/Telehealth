@@ -27,6 +27,7 @@ import { downloadFile } from '../../../utils/downloadFile';
 import ChatImage from '../../Common/ChatImage';
 import { fetchAssignedTherapist } from '../../../utils/clientTherapistAssignment';
 import { collection, onSnapshot, addDoc, serverTimestamp, orderBy, query, doc, getDoc, setDoc } from '../../../services/firestoreShim';
+import { markReadWith } from '../../../hooks/useChatPreviews';
 import { ref, uploadBytes, getDownloadURL } from '../../../services/firestoreShim';
 import { 
   Search, 
@@ -158,7 +159,6 @@ export default function ClientMessages() {
     const q = query(messagesCol, orderBy('createdAt', 'asc'));
     
     const messagesUnsub = onSnapshot(q, (snap) => {
-      console.log('Raw Firestore messages:', snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
       
       const messagesData = snap.docs.map(doc => ({
         id: doc.id,
@@ -202,6 +202,12 @@ export default function ClientMessages() {
     const stored = localStorage.getItem('th.clientId');
     return stored && !String(stored).startsWith('tmp_') ? stored : null;
   };
+
+  const lastId = messages[messages.length - 1]?.id;
+  const therapistUserId = assignedTherapist?.uid || assignedTherapist?.id;
+  useEffect(() => {
+    if (lastId && therapistUserId) markReadWith(therapistUserId);
+  }, [lastId, therapistUserId]);
 
   const getChatPath = () => `client_chats/${resolveClientId()}/messages`;
 

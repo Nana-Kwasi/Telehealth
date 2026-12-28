@@ -239,6 +239,8 @@ export default function TherapistDashboard({ profile }) {
           <Route path="/" element={<TherapistHome profile={profile} />} />
           <Route path="/clients" element={<TherapistClients profile={profile} />} />
           <Route path="/staff" element={<TherapistMessages />} />
+          {/* Message alerts link here for every role. */}
+          <Route path="/messages" element={<TherapistMessages />} />
           <Route path="/video" element={<TherapistVideoCall profile={profile} />} />
           <Route path="/appointments" element={<TherapistAppointments />} />
           <Route path="/calendar" element={<TherapistCalendar />} />

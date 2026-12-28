@@ -14,6 +14,7 @@ import ChatImage from '../../Common/ChatImage';
 import VoiceNote from '../../Common/VoiceNote';
 import { mediaUrlOf, fileNameOf, fileSizeOf } from '../../../utils/chatMedia';
 import { downloadFile } from '../../../utils/downloadFile';
+import { markReadWith } from '../../../hooks/useChatPreviews';
 import { FollowUpBar, useFollowUp } from '../../Common/FollowUpTime';
 
 export default function ChatModal({ target, type, onClose }) {
@@ -52,6 +53,11 @@ export default function ChatModal({ target, type, onClose }) {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  const lastId = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (lastId && target?.id) markReadWith(target.uid || target.id);
+  }, [lastId, target?.uid, target?.id]);
 
   // Focus input when opened
   useEffect(() => {

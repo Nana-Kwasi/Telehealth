@@ -9,6 +9,8 @@ import {
   Smile,
   Download
 } from 'lucide-react';
+import ChatModal from './ChatModal';
+import { useThreadPreviews, markReadWith, previewLine } from '../../../hooks/useChatPreviews';
 import UserModal from './UserModal';
 import VoiceNote from '../../Common/VoiceNote';
 import { mediaUrlOf, fileNameOf, fileSizeOf } from '../../../utils/chatMedia';
@@ -34,6 +36,14 @@ function fmtLastSeen(ts) {
   return `Last seen ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
 }
 
+/** Time for today's messages, the date for older ones. */
+function chatTime(ts) {
+  const d = new Date(ts);
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
 export default function TherapistMessages() {
   const [therapists, setTherapists] = useState([]);
   const [selectedTherapist, setSelectedTherapist] = useState(null);
@@ -54,6 +64,18 @@ export default function TherapistMessages() {
   const emojiPickerRef = useRef(null);
   const presenceUnsubRef = useRef(null);
   const currentUser = auth.currentUser;
+  const [tab, setTab] = useState('clients');
+  const [chatClient, setChatClient] = useState(null);
+  const { rows, refresh } = useThreadPreviews(currentUser?.uid);
+  const matches = (name) => String(name || '').toLowerCase().includes(searchQuery.toLowerCase());
+  const clientChats = rows.filter((r) => r.channel === 'therapy');
+  const staffChat = Object.fromEntries(rows.filter((r) => r.channel === 'staff').map((r) => [r.userId, r]));
+  const unreadBadge = (n) => (n > 0 ? <span className="conversation-unread" aria-label={`${n} unread`}>{n}</span> : null);
+  const lastId = messages[messages.length - 1]?.id;
+  const peerId = selectedTherapist?.uid || selectedTherapist?.id;
+  useEffect(() => {
+    if (lastId && peerId) markReadWith(peerId).then(refresh);
+  }, [lastId, peerId, refresh]);
 
   useEffect(() => {
     const u = auth.currentUser;
@@ -305,7 +327,7 @@ export default function TherapistMessages() {
   };
 
   const filteredTherapists = therapists.filter(therapist =>
-    therapist.name.toLowerCase().includes(searchQuery.toLowerCase())
+    matches(therapist.name)
   );
 
 
@@ -379,17 +401,18 @@ export default function TherapistMessages() {
       {/* Middle Panel - Conversation List */}
       <div className="conversations-panel">
         <div className="conversations-header">
-          <h2>Staff Messages</h2>
+          <h2>Messages</h2>
           <div className="conversation-tabs">
-            <span className="tab active">General {therapists.length}</span>
-            <span className="tab">Archive 0</span>
+            <button type="button" className={`tab ${tab === 'clients' ? 'active' : ''}`} onClick={() => setTab('clients')}>Clients {clientChats.length}</button>
+            <button type="button" className={`tab ${tab === 'staff' ? 'active' : ''}`} onClick={() => setTab('staff')}>Staff {therapists.length}</button>
+            <button type="button" className={`tab ${tab === 'archive' ? 'active' : ''}`} onClick={() => setTab('archive')}>Archive 0</button>
           </div>
         </div>
 
         <div className="search-container">
           <input
             type="text"
-            placeholder="Search staff members..."
+            placeholder={tab === 'clients' ? 'Search clients...' : 'Search staff members...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="search-input"
@@ -397,7 +420,34 @@ export default function TherapistMessages() {
         </div>
 
         <div className="conversations-list">
-          <Paged items={filteredTherapists}>{(filteredTherapists) => filteredTherapists.map((therapist) => (
+          {tab === 'archive' && <p className="conversation-empty">No archived chats</p>}
+          {tab === 'clients' && clientChats.length === 0 && <p className="conversation-empty">Clients assigned to you will appear here.</p>}
+          {tab === 'staff' && filteredTherapists.length === 0 && <p className="conversation-empty">No other staff found</p>}
+          {tab === 'clients' && <Paged items={clientChats.filter((c) => matches(c.name))}>{(list) => list.map((c) => (
+            <div
+              key={c.userId}
+              role="button"
+              tabIndex={0}
+              className="conversation-item"
+              onClick={() => setChatClient({ id: c.userId, name: c.name, photoURL: c.avatarUrl })}
+              onKeyDown={(e) => { if (e.key === 'Enter') setChatClient({ id: c.userId, name: c.name, photoURL: c.avatarUrl }); }}
+            >
+              <div className="conversation-avatar">
+                {c.avatarUrl ? <img src={resolveFileUrl(c.avatarUrl)} alt={c.name} /> : <div className="avatar-placeholder">{String(c.name || 'C').charAt(0)}</div>}
+              </div>
+              <div className="conversation-info">
+                <div className="conversation-header">
+                  <h4 className="conversation-name">{c.name}</h4>
+                  <div className="conversation-meta">
+                    {c.timestamp && <span className="conversation-time">{chatTime(c.timestamp)}</span>}
+                    {unreadBadge(c.unread)}
+                  </div>
+                </div>
+                <p className="conversation-preview">{c.timestamp ? previewLine(c, currentUser?.uid) : 'Click to start chatting'}</p>
+              </div>
+            </div>
+          ))}</Paged>}
+          {tab === 'staff' && <Paged items={filteredTherapists}>{(filteredTherapists) => filteredTherapists.map((therapist) => (
             <div
               key={therapist.id}
               className={`conversation-item ${selectedTherapist?.id === therapist.id ? 'active' : ''}`}
@@ -415,7 +465,8 @@ export default function TherapistMessages() {
                 <div className="conversation-header">
                   <h4 className="conversation-name">{therapist.name}</h4>
                   <div className="conversation-meta">
-                    <span className="conversation-time">Now</span>
+                    {staffChat[therapist.id]?.timestamp && <span className="conversation-time">{chatTime(staffChat[therapist.id].timestamp)}</span>}
+                    {unreadBadge(staffChat[therapist.id]?.unread)}
                     <button
                       className="more-options-button"
                       onClick={(e) => toggleDropdown(therapist.id, e)}
@@ -424,7 +475,7 @@ export default function TherapistMessages() {
                     </button>
                   </div>
                 </div>
-                <p className="conversation-preview">Click to start chatting</p>
+                <p className="conversation-preview">{staffChat[therapist.id]?.timestamp ? previewLine(staffChat[therapist.id], currentUser?.uid) : 'Click to start chatting'}</p>
               </div>
 
               {/* Dropdown menu */}
@@ -448,9 +499,11 @@ export default function TherapistMessages() {
                 </div>
               )}
             </div>
-          ))}</Paged>
+          ))}</Paged>}
         </div>
       </div>
+
+      {chatClient && <ChatModal target={chatClient} type="client" onClose={() => { setChatClient(null); refresh(); }} />}
 
       {/* Right Panel - Chat Window */}
       <div className="chat-panel">
@@ -571,7 +624,7 @@ export default function TherapistMessages() {
         ) : (
           <div className="no-chat-selected">
             <div className="no-chat-icon">💬</div>
-            <h3>Select a staff member</h3>
+            <h3>Select a conversation</h3>
             <p>Choose someone from the list to start chatting</p>
           </div>
         )}
