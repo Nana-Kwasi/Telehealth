@@ -43,7 +43,7 @@ export default function CoupleInitiation() {
     if (!partnerAEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerAEmail)) {
       return 'Enter a valid email for yourself';
     }
-    if (!password || password.length < 6) return 'Password must be at least 6 characters';
+    if (!password || password.length < 8) return 'Password must be at least 8 characters';
     if (password !== confirmPassword) return 'Passwords do not match';
     if (!partnerBName.trim()) return "Enter your partner's full name";
     if (!partnerBEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(partnerBEmail)) {
@@ -161,7 +161,7 @@ export default function CoupleInitiation() {
             <input
               className="teen-intake-input"
               type="password"
-              placeholder="At least 6 characters"
+              placeholder="At least 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

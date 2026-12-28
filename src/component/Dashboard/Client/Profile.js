@@ -189,8 +189,8 @@ export default function ClientProfile() {
         return;
       }
       
-      if (passwordForm.newPassword.length < 6) {
-        setPasswordError('New password must be at least 6 characters');
+      if (passwordForm.newPassword.length < 8) {
+        setPasswordError('New password must be at least 8 characters');
         return;
       }
       

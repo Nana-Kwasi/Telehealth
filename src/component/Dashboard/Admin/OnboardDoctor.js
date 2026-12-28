@@ -28,7 +28,7 @@ export function validateDoctorForm(f, catalog) {
   const need = (v, label) => { if (!v || !String(v).trim()) p.push(`${label} is required`); };
   need(f.name, 'Full name');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email || '')) p.push('A valid email is required');
-  if (!f.password || f.password.length < 6) p.push('Password must be at least 6 characters');
+  if (!f.password || f.password.length < 8) p.push('Password must be at least 8 characters');
   if (String(f.phone || '').replace(/\D/g, '').length < 9) p.push('A valid phone number is required');
   if (!f.gender) p.push('Gender is required');
   if (!f.city && !f.location) p.push('City is required');
@@ -272,7 +272,7 @@ export default function OnboardDoctor({ profile }) {
           </div>
           <div className="doctor-form-group">
             <label>Password *</label>
-            <input className="doctor-form-input" type="password" placeholder="Minimum 6 characters" value={form.password}
+            <input className="doctor-form-input" type="password" placeholder="Minimum 8 characters" value={form.password}
               onChange={e => handleChange('password', e.target.value)} />
           </div>
           <div className="doctor-form-group">

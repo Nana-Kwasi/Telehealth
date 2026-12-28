@@ -25,8 +25,8 @@ export default function HomeCareSignUp() {
       setError('Enter a valid phone number (at least 8 digits) so nurses can reach you.');
       return;
     }
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters.');
+    if (form.password.length < 8) {
+      setError('Password must be at least 8 characters.');
       return;
     }
     setLoading(true);

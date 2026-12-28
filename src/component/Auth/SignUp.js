@@ -268,7 +268,7 @@ export default function SignUp() {
     if (msg.includes('offline') || msg.includes('Failed to get document')) {
       setError('You are currently offline. Please check your internet connection and try again.');
     } else if (e.code === 'auth/weak-password') {
-      setError('Password should be at least 6 characters long.');
+      setError('Password should be at least 8 characters long.');
     } else {
       setError(msg || (mode === 'login' ? 'Sign in failed' : 'Sign up failed'));
     }
@@ -412,7 +412,7 @@ export default function SignUp() {
               <div className="form-group">
                 <label className="form-label" htmlFor="su-password">Password</label>
                 <input id="su-password" className="form-input" type="password"
-                  placeholder={mode === 'login' ? 'Your NessaHub password' : 'At least 6 characters'}
+                  placeholder={mode === 'login' ? 'Your NessaHub password' : 'At least 8 characters'}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                   autoFocus={mode === 'login'}
                   value={form.password} onChange={e => onChange('password', e.target.value)} required />

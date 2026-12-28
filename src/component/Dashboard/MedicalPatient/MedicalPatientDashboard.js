@@ -3645,7 +3645,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
     e.preventDefault();
     const { current, next, confirm } = pwdForm;
     if (!current || !next || !confirm) { alert('Please fill all fields.'); return; }
-    if (next.length < 6) { alert('New password must be at least 6 characters.'); return; }
+    if (next.length < 8) { alert('New password must be at least 8 characters.'); return; }
     if (next !== confirm) { alert('Passwords do not match.'); return; }
     setChangingPwd(true);
     try {

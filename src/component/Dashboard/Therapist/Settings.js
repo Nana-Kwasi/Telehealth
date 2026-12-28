@@ -908,7 +908,7 @@ export default function TherapistSettings() {
               <div className="security-email-block">
                 <h3>Login email</h3>
                 <p className="form-hint">
-                  Current: <strong>{loginEmail || '—'}</strong>. Changing this updates Firebase Authentication and your therapist profile.
+                  Current: <strong>{loginEmail || '—'}</strong>. You will use the new email the next time you sign in.
                 </p>
                 {emailErr ? <div className="settings-alert settings-alert--err">{emailErr}</div> : null}
                 {emailMsg ? <div className="settings-alert settings-alert--ok">{emailMsg}</div> : null}
