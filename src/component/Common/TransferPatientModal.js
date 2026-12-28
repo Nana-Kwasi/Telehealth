@@ -71,7 +71,12 @@ export default function TransferPatientModal({ open, onClose, onSent, patient, r
   if (!open) return null;
 
   const draft = async () => {
-    if (!form.reason) { setErrors((e) => ({ ...e, reason: 'Choose the reason first — the summary is written for it.' })); return; }
+    if (!form.reason) {
+      const message = 'Choose the reason first — the summary is written for it.';
+      setErrors((e) => ({ ...e, reason: message }));
+      setAi((a) => ({ ...a, message }));   // the reason field may be off screen
+      return;
+    }
     setAi({ busy: true, used: ai.used, auditId: ai.auditId, message: '' });
     try {
       const r = await draftTransferSummary({
@@ -221,7 +226,7 @@ export default function TransferPatientModal({ open, onClose, onSent, patient, r
           {ai.used ? (
             <label className="ct-meta" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
               <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-              I have checked this AI draft against the patient&apos;s record, and I am responsible for what it says.
+              I have checked this AI draft against the {isDoctor ? 'patient' : 'client'}&apos;s record, and I am responsible for what it says.
             </label>
           ) : null}
 
@@ -259,7 +264,7 @@ export default function TransferPatientModal({ open, onClose, onSent, patient, r
           {serverError ? <div className="ct-error">{serverError}</div> : null}
 
           <div className="ct-actions">
-            <button type="submit" className="ct-btn primary" disabled={sending}>{sending ? 'Sending…' : 'Send for patient consent'}</button>
+            <button type="submit" className="ct-btn primary" disabled={sending}>{sending ? 'Sending…' : isDoctor ? 'Send for patient consent' : 'Send for client consent'}</button>
             <button type="button" className="ct-btn" onClick={onClose}>Cancel</button>
           </div>
         </form>
