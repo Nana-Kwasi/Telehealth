@@ -439,7 +439,7 @@ function MedPatHome({ profile }) {
   const hasConfirmedToday = todayAppts.some(a => a.status === 'confirmed' && getJoinWindow(a).canJoin);
 
   return (
-    <div className="mp-page">
+    <div className="mp-page mp-home">
       {/* A transfer of this patient's care waiting for their consent. */}
       <TransferConsentCard kind="MEDICAL" />
       {featureOn(platformFeatures, 'intakeForms') && <MyIntakeForms />}
@@ -527,64 +527,6 @@ function MedPatHome({ profile }) {
         <img className="mp-hero-art" src={patientHero} alt="" aria-hidden="true" />
       </section>
 
-      {/* Level-of-care suggestion before booking. The pattern-based safety layer
-          on the server outranks the model, so an emergency cannot be talked down
-          into an appointment — and this hides the booking button when it fires. */}
-      <SymptomTriage />
-
-      {/* ── Top strip ────────────────────────────────────────────────────
-          Where you are, what it is like there, and who your doctor is. The
-          doctor card came up from the sidebar: it is identity, not a widget,
-          and belonged beside the other "about you" cards rather than above a
-          calendar. ── */}
-      <div className="mp-top-strip">
-        <LocationSummaryCard profile={liveProfile} compact onEdit={() => navigate('/dashboard/settings')} />
-        {/* Compact, like the client row: the full card was twice the height of
-            its neighbours and left the row lopsided. */}
-        <WeatherCard profile={liveProfile} compact />
-        {/* Your Doctor Card */}
-        {primaryDoctor && (
-          <div className="mp-your-doctor-card">
-            <div className="mp-yd-label"><Heart size={14} /> Your Doctor</div>
-            <div className="mp-yd-body">
-              <div className="mp-yd-avatar" style={{ overflow: 'hidden', padding: 0 }}>
-                {primaryDoctor.photoURL ? (
-                  <img src={resolveFileUrl(primaryDoctor.photoURL)} alt={primaryDoctor.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} onError={e => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
-                ) : null}
-                <span style={{ display: primaryDoctor.photoURL ? 'none' : 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>{getInitials(primaryDoctor.name)}</span>
-              </div>
-              <div className="mp-yd-info">
-                <p className="mp-yd-name">Dr. {primaryDoctor.name}</p>
-                <p className="mp-yd-spec">{primaryDoctor.spec}</p>
-              </div>
-              <div className="mp-yd-actions">
-                <button className="mp-btn mp-btn-primary mp-btn-sm" onClick={() => navigate('/dashboard/appointments')}>
-                  <Calendar size={13} /> Schedule
-                </button>
-                <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => navigate('/dashboard/messages')}>
-                  <MessageSquare size={13} /> Message
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      {/* Medication reminders set in My Care, with today's doses. */}
-      <TodaysMedsCard accent="#1e6bb8" />
-      {/* No-doctor CTA banner */}
-      {!loading && !primaryDoctor && !lastBookedDoctor && (
-        <div className="mp-find-doctor-banner">
-          <div className="mp-fdb-icon"><User size={28} color="#1e6bb8" /></div>
-          <div className="mp-fdb-body">
-            <p className="mp-fdb-title">You haven't found a doctor yet</p>
-            <p className="mp-fdb-sub">Search our network of licensed physicians and book your first consultation.</p>
-          </div>
-          <button className="mp-btn mp-btn-primary" onClick={() => navigate('/doctors')}>
-            <Plus size={15} /> Find a Doctor
-          </button>
-        </div>
-      )}
-
       {/* New booking banner (shown right after signup before Firestore loads) */}
       {lastBookedDoctor && (
         <div className="mp-new-booking-banner">
@@ -644,12 +586,84 @@ function MedPatHome({ profile }) {
         </div>
       </div>
 
-      {/* Everything below runs full width in one grid. The calendar and
-          quick actions are cards in it rather than a 340px rail — that rail
-          ran far taller than the cards beside it, which is what produced the
-          empty band down the page. */}
-      <div className="mp-home-body">
+      {/* ── Top strip ────────────────────────────────────────────────────
+          Where you are, what it is like there, and who your doctor is. The
+          doctor card came up from the sidebar: it is identity, not a widget,
+          and belonged beside the other "about you" cards rather than above a
+          calendar. ── */}
+      <div className="mp-top-strip">
+        <LocationSummaryCard profile={liveProfile} compact onEdit={() => navigate('/dashboard/settings')} />
+        {/* Compact, like the client row: the full card was twice the height of
+            its neighbours and left the row lopsided. */}
+        <WeatherCard profile={liveProfile} compact />
+        {/* Your Doctor Card */}
+        {primaryDoctor && (
+          <div className="mp-your-doctor-card">
+            <div className="mp-yd-label"><Heart size={14} /> Your Doctor</div>
+            <div className="mp-yd-body">
+              <div className="mp-yd-avatar" style={{ overflow: 'hidden', padding: 0 }}>
+                {primaryDoctor.photoURL ? (
+                  <img src={resolveFileUrl(primaryDoctor.photoURL)} alt={primaryDoctor.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} onError={e => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
+                ) : null}
+                <span style={{ display: primaryDoctor.photoURL ? 'none' : 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>{getInitials(primaryDoctor.name)}</span>
+              </div>
+              <div className="mp-yd-info">
+                <p className="mp-yd-name">Dr. {primaryDoctor.name}</p>
+                <p className="mp-yd-spec">{primaryDoctor.spec}</p>
+              </div>
+              <div className="mp-yd-actions">
+                <button className="mp-btn mp-btn-primary mp-btn-sm" onClick={() => navigate('/dashboard/appointments')}>
+                  <Calendar size={13} /> Schedule
+                </button>
+                <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => navigate('/dashboard/messages')}>
+                  <MessageSquare size={13} /> Message
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      {/* No-doctor CTA banner */}
+      {!loading && !primaryDoctor && !lastBookedDoctor && (
+        <div className="mp-find-doctor-banner">
+          <div className="mp-fdb-icon"><User size={28} color="#1e6bb8" /></div>
+          <div className="mp-fdb-body">
+            <p className="mp-fdb-title">You haven't found a doctor yet</p>
+            <p className="mp-fdb-sub">Search our network of licensed physicians and book your first consultation.</p>
+          </div>
+          <button className="mp-btn mp-btn-primary" onClick={() => navigate('/doctors')}>
+            <Plus size={15} /> Find a Doctor
+          </button>
+        </div>
+      )}
 
+      {/* Quick Actions */}
+      <div className="mp-quick-panel">
+        <div className="mp-card-header" style={{ marginBottom: '1rem' }}><h3>Quick Actions</h3></div>
+        <div className="mp-quick-actions-grid">
+          {[
+            primaryDoctor
+              ? { icon: Calendar, label: 'Book Appointment', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/dashboard/appointments') }
+              : { icon: Plus, label: 'Find a Doctor', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/doctors') },
+            { icon: Video, label: 'Video Calls', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/video') },
+            { icon: MessageSquare, label: 'Messages', color: '#0891b2', bg: '#ecfeff', action: () => navigate('/dashboard/messages') },
+            { icon: Pill, label: 'Prescriptions', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/prescriptions') },
+            { icon: FileText, label: 'Medical History', color: '#d97706', bg: '#fffbeb', action: () => navigate('/dashboard/history') },
+            { icon: Shield, label: 'Insurance', color: '#0e7490', bg: '#ecfeff', action: () => navigate('/dashboard/insurance') },
+            { icon: Phone, label: 'Emergency Contacts', color: '#ea580c', bg: '#fff7ed', action: () => navigate('/dashboard/emergency') },
+            { icon: Download, label: 'Health Records', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/records') },
+            { icon: Heart, label: 'Record Vitals', color: '#dc2626', bg: '#fef2f2', action: () => setShowVitalsModal(true) },
+            { icon: Pill, label: 'E-Pharmacy', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/epharmacy') },
+            { icon: Settings, label: 'My Profile', color: '#64748b', bg: '#f1f5f9', action: () => navigate('/dashboard/settings') },
+            { icon: AlertCircle, label: 'Support', color: '#dc2626', bg: '#fef2f2', action: () => navigate('/dashboard/support') },
+          ].map(({ icon: Icon, label, color, bg, action }) => (
+            <button key={label} className="mp-quick-action-btn" onClick={action} style={{ '--qa-color': color, '--qa-bg': bg }}>
+              <div className="mp-qa-icon"><Icon size={20} /></div>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
           {/* Next Appointment Spotlight */}
           {nextAppt && (
             <div className="mp-next-appt-spotlight">
@@ -692,6 +706,19 @@ function MedPatHome({ profile }) {
               </div>
             </div>
           )}
+
+      {/* Level-of-care suggestion before booking. The pattern-based safety layer
+          on the server outranks the model, so an emergency cannot be talked down
+          into an appointment — and this hides the booking button when it fires. */}
+      <SymptomTriage />
+
+      {/* Medication reminders set in My Care, with today's doses. */}
+      <TodaysMedsCard accent="#1e6bb8" />
+      {/* Everything below runs full width in one grid. The calendar and
+          quick actions are cards in it rather than a 340px rail — that rail
+          ran far taller than the cards beside it, which is what produced the
+          empty band down the page. */}
+      <div className="mp-home-body">
 
           {/* Upcoming Appointments list + Prescriptions stacked */}
           <div className="mp-home-grid">
@@ -751,33 +778,6 @@ function MedPatHome({ profile }) {
             </div>
           )}
         </div>
-      {/* Quick Actions */}
-      <div className="mp-card" style={{ padding: '1.25rem' }}>
-        <div className="mp-card-header" style={{ marginBottom: '1rem' }}><h3>Quick Actions</h3></div>
-        <div className="mp-quick-actions-grid">
-          {[
-            primaryDoctor
-              ? { icon: Calendar, label: 'Book Appointment', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/dashboard/appointments') }
-              : { icon: Plus, label: 'Find a Doctor', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/doctors') },
-            { icon: Video, label: 'Video Calls', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/video') },
-            { icon: MessageSquare, label: 'Messages', color: '#0891b2', bg: '#ecfeff', action: () => navigate('/dashboard/messages') },
-            { icon: Pill, label: 'Prescriptions', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/prescriptions') },
-            { icon: FileText, label: 'Medical History', color: '#d97706', bg: '#fffbeb', action: () => navigate('/dashboard/history') },
-            { icon: Shield, label: 'Insurance', color: '#0e7490', bg: '#ecfeff', action: () => navigate('/dashboard/insurance') },
-            { icon: Phone, label: 'Emergency Contacts', color: '#ea580c', bg: '#fff7ed', action: () => navigate('/dashboard/emergency') },
-            { icon: Download, label: 'Health Records', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/records') },
-            { icon: Heart, label: 'Record Vitals', color: '#dc2626', bg: '#fef2f2', action: () => setShowVitalsModal(true) },
-            { icon: Pill, label: 'E-Pharmacy', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/epharmacy') },
-            { icon: Settings, label: 'My Profile', color: '#64748b', bg: '#f1f5f9', action: () => navigate('/dashboard/settings') },
-            { icon: AlertCircle, label: 'Support', color: '#dc2626', bg: '#fef2f2', action: () => navigate('/dashboard/support') },
-          ].map(({ icon: Icon, label, color, bg, action }) => (
-            <button key={label} className="mp-quick-action-btn" onClick={action} style={{ '--qa-color': color, '--qa-bg': bg }}>
-              <div className="mp-qa-icon"><Icon size={20} /></div>
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
         {/* Care Team */}
         <div className="mp-card">
           <div className="mp-card-header"><h3>My Care Team</h3></div>

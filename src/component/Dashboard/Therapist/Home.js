@@ -784,7 +784,7 @@ export default function TherapistHome({ profile }) {
   }
 
   return (
-    <div className="dashboard-home nd-home">
+    <div className="dashboard-home nd-home th-home">
       {isAdminTherapist ? (
         <div className="th-home-admin-banner">
           Platform overview — showing therapy data across all clients and sessions
@@ -844,24 +844,106 @@ export default function TherapistHome({ profile }) {
           therapistId={profile?.id || auth.currentUser?.uid}
         />
 
-        {/* Real conditions at the therapist's saved location (Common/WeatherCard). */}
-        <WeatherCard profile={locationProfile || profile} />
+        {/* ── Rail: the numbers, in a row under the hero ── */}
+        <div className="nd-rail">
+          <StatTile
+            Icon={Clock} tone="lilac" label="Next session"
+            value={nextSession ? (nextSession.clientName || 'Client') : 'None booked'}
+            meta={nextSession ? whenLabel(nextSession) : 'Tap to open your calendar'}
+            onClick={() => navigate('/dashboard/calendar')}
+          />
+          <StatTile
+            Icon={Users} tone="green" label="Active clients"
+            value={kpis.activeClients}
+            meta="Currently assigned"
+            onClick={() => navigate('/dashboard/clients')}
+            trend={<Spark points={(weeklyData || []).map((w) => w.sessions)} tone="#15803d" />}
+          />
+          <StatTile
+            Icon={FileText} tone={kpis.pendingNotes > 0 ? 'amber' : 'blue'}
+            label="Notes to finish"
+            value={kpis.pendingNotes}
+            meta={kpis.pendingNotes > 0 ? 'Unsigned' : 'All caught up'}
+            onClick={() => navigate('/dashboard/notes')}
+          />
+        </div>
 
-        {/* Counted server-side; the model only writes the sentence over those
-            figures, so the card is right even when the model is not there. */}
-        <DailyBrief role="THERAPIST" />
-        <GoalsStrip />
+        {/* ── Tools, with real counts ── */}
+        <Panel title="Your tools" subtitle="Everything you use between sessions." className="nd-tiles">
+          <div className="nd-shortcuts">
+            <ShortcutTile Icon={FileText} tone="violet" label="Notes"
+              count={`${kpis.totalNotes} written`} onClick={() => navigate('/dashboard/notes')} />
+            <ShortcutTile Icon={Heart} tone="rose" label="Client moods"
+              count={`${clientProgress.length} tracked`} onClick={() => navigate('/dashboard/mood')} />
+            <ShortcutTile Icon={ClipboardList} tone="teal" label="Check-ins"
+              count="Follow-ups" onClick={() => navigate('/dashboard/check-ins')} />
+            <ShortcutTile Icon={BookOpen} tone="gold" label="Resources"
+              count="Share with clients" onClick={() => navigate('/dashboard/resources')} />
+          </div>
+        </Panel>
+
+        {/* ── Start a session ── */}
+        <PromoCard
+          Icon={Video}
+          title="Start a session now"
+          body="Open a secure video room with any of your clients, without scheduling ahead."
+          action={{ label: 'Open video', onClick: () => navigate('/dashboard/video') }}
+        />
 
         {/* Transcribed sessions whose notes are not saved yet. */}
         <SessionsToReview />
 
+        {/* Real conditions at the therapist's saved location (Common/WeatherCard). */}
+        <WeatherCard profile={locationProfile || profile} />
+
+        <GoalsStrip />
+
+        {/* ── Upcoming sessions ── */}
+        <Panel
+          title="Upcoming sessions"
+          action={{ onClick: () => navigate('/dashboard/appointments') }}
+        >
+          {upcomingSessions.length === 0 ? (
+            <Empty icon={HI.Calendar} tone="sky">Nothing booked yet. Use “Schedule” above to add one.</Empty>
+          ) : upcomingSessions.map((a) => (
+            <PersonRow
+              key={a.id}
+              initials={initialsOf(a.clientName)}
+              name={a.clientName || 'Client'}
+              meta={a.therapyType || a.type || 'Therapy session'}
+              when={whenLabel(a)}
+              status={statusLabel(a)}
+              statusTone={statusTone(a)}
+              onClick={() => navigate('/dashboard/appointments')}
+            />
+          ))}
+        </Panel>
+
+        {/* ── Needs attention ── */}
+        <Panel title="Needs your attention">
+          {attentionItems.length === 0 ? (
+            <Empty icon={HI.People} tone="violet">
+              You are all clear — no unconfirmed sessions, unfinished notes or clients at risk.
+            </Empty>
+          ) : attentionItems.map((item) => (
+            <ActivityRow
+              key={item.key}
+              Icon={item.icon}
+              tone={item.severity === 'high' ? 'rose' : 'amber'}
+              title={item.label}
+              subtitle={item.detail}
+              onClick={() => navigate(item.to)}
+            />
+          ))}
+        </Panel>
+
+        {/* Counted server-side; the model only writes the sentence over those
+            figures, so the card is right even when the model is not there. */}
+        <DailyBrief role="THERAPIST" />
+
         {/* The companion to the brief's unread count: which of them need you
             first. Sorted on request, because it costs a model call per message. */}
         <InboxTriagePanel />
-
-        {/* Therapists have no analytics page; this is their period-on-period
-            view, counted from scheduled sessions and clinical notes. */}
-        <PracticeAnalyticsPanel scope="me" />
 
         {/* ── Practice overview ── */}
         <Panel
@@ -889,35 +971,6 @@ export default function TherapistHome({ profile }) {
           </div>
         </Panel>
 
-        {/* ── Upcoming sessions ── */}
-        <Panel
-          title="Upcoming sessions"
-          action={{ onClick: () => navigate('/dashboard/appointments') }}
-        >
-          {upcomingSessions.length === 0 ? (
-            <Empty icon={HI.Calendar} tone="sky">Nothing booked yet. Use “Schedule” above to add one.</Empty>
-          ) : upcomingSessions.map((a) => (
-            <PersonRow
-              key={a.id}
-              initials={initialsOf(a.clientName)}
-              name={a.clientName || 'Client'}
-              meta={a.therapyType || a.type || 'Therapy session'}
-              when={whenLabel(a)}
-              status={statusLabel(a)}
-              statusTone={statusTone(a)}
-              onClick={() => navigate('/dashboard/appointments')}
-            />
-          ))}
-        </Panel>
-
-        {/* ── Start a session ── */}
-        <PromoCard
-          Icon={Video}
-          title="Start a session now"
-          body="Open a secure video room with any of your clients, without scheduling ahead."
-          action={{ label: 'Open video', onClick: () => navigate('/dashboard/video') }}
-        />
-
         {/* ── Recent activity ── */}
         <Panel title="Recent activity" action={{ onClick: () => navigate('/dashboard/logs') }}>
           {recentActivities.length === 0 ? (
@@ -932,65 +985,6 @@ export default function TherapistHome({ profile }) {
             />
           ))}
         </Panel>
-
-        {/* ── Tools, with real counts ── */}
-        <Panel title="Your tools" subtitle="Everything you use between sessions.">
-          <div className="nd-shortcuts">
-            <ShortcutTile Icon={FileText} tone="violet" label="Notes"
-              count={`${kpis.totalNotes} written`} onClick={() => navigate('/dashboard/notes')} />
-            <ShortcutTile Icon={Heart} tone="rose" label="Client moods"
-              count={`${clientProgress.length} tracked`} onClick={() => navigate('/dashboard/mood')} />
-            <ShortcutTile Icon={ClipboardList} tone="teal" label="Check-ins"
-              count="Follow-ups" onClick={() => navigate('/dashboard/check-ins')} />
-            <ShortcutTile Icon={BookOpen} tone="gold" label="Resources"
-              count="Share with clients" onClick={() => navigate('/dashboard/resources')} />
-          </div>
-        </Panel>
-
-        {/* ── Needs attention ── */}
-        <Panel title="Needs your attention">
-          {attentionItems.length === 0 ? (
-            <Empty icon={HI.People} tone="violet">
-              You are all clear — no unconfirmed sessions, unfinished notes or clients at risk.
-            </Empty>
-          ) : attentionItems.map((item) => (
-            <ActivityRow
-              key={item.key}
-              Icon={item.icon}
-              tone={item.severity === 'high' ? 'rose' : 'amber'}
-              title={item.label}
-              subtitle={item.detail}
-              onClick={() => navigate(item.to)}
-            />
-          ))}
-        </Panel>
-
-        {/* ── Rail ──
-            Moved down from beside the hero, which is now full width. These
-            three sit with the charts so the row reads as one block of
-            "how the practice is doing". ── */}
-        <div className="nd-rail">
-          <StatTile
-            Icon={Clock} tone="lilac" label="Next session"
-            value={nextSession ? (nextSession.clientName || 'Client') : 'None booked'}
-            meta={nextSession ? whenLabel(nextSession) : 'Tap to open your calendar'}
-            onClick={() => navigate('/dashboard/calendar')}
-          />
-          <StatTile
-            Icon={Users} tone="green" label="Active clients"
-            value={kpis.activeClients}
-            meta="Currently assigned"
-            onClick={() => navigate('/dashboard/clients')}
-            trend={<Spark points={(weeklyData || []).map((w) => w.sessions)} tone="#15803d" />}
-          />
-          <StatTile
-            Icon={FileText} tone={kpis.pendingNotes > 0 ? 'amber' : 'blue'}
-            label="Notes to finish"
-            value={kpis.pendingNotes}
-            meta={kpis.pendingNotes > 0 ? 'Unsigned' : 'All caught up'}
-            onClick={() => navigate('/dashboard/notes')}
-          />
-        </div>
 
         {/* ── Session activity ──
             The area chart was dropped in the first pass. It is real data —
@@ -1043,6 +1037,10 @@ export default function TherapistHome({ profile }) {
             );
           })}
         </Panel>
+
+        {/* Therapists have no analytics page; this is their period-on-period
+            view, counted from scheduled sessions and clinical notes. */}
+        <PracticeAnalyticsPanel scope="me" />
       </DashboardGrid>
 
       <ScheduleCallModal

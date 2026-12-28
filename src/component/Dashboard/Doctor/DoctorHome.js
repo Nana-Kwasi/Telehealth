@@ -486,7 +486,7 @@ export default function DoctorHome({ profile }) {
   const todayFmt = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
-    <div className="dashboard-home nd-home">
+    <div className="dashboard-home nd-home dr-home">
       <TopBar
         placeholder="Search patients, prescriptions or appointments…"
         onSearch={(q) => navigate(`/dashboard/patients${q ? `?q=${encodeURIComponent(q)}` : ''}`)}
@@ -533,12 +533,75 @@ export default function DoctorHome({ profile }) {
           }
         />
 
-        {/* Counted server-side; the model only writes the sentence over those
-            figures, so the card is right even when the model is not there. */}
-        <DailyBrief role="DOCTOR" />
+        <div className="nd-rail">
+          <StatTile
+            Icon={Clock} tone="lilac" label="Next consultation"
+            value={nextAppt ? (nextAppt.patientName || 'Patient') : 'None booked'}
+            meta={nextAppt ? apptWhen(nextAppt) : 'Open your appointments'}
+            onClick={() => navigate('/dashboard/appointments')}
+          />
+          <StatTile
+            Icon={Users} tone="green" label="Patients"
+            value={stats.patients} meta="Under your care"
+            onClick={() => navigate('/dashboard/patients')}
+            trend={<Spark points={monthlyAppts.map((m) => m.count)} tone="#15803d" />}
+          />
+          <StatTile
+            Icon={CheckCircle} tone={stats.pending > 0 ? 'amber' : 'blue'}
+            label="Pending confirmations"
+            value={stats.pending}
+            meta={stats.pending > 0 ? 'Waiting on you' : 'All confirmed'}
+            onClick={() => navigate('/dashboard/appointments')}
+          />
+        </div>
+
+        <Panel title="Quick actions" className="nd-tiles">
+          <div className="nd-quick">
+            {/* One colour per action, so a doctor reaching for the same thing
+                twice finds it by colour before they read the label. Every pair
+                is measured against its own circle — see dashboard.css. */}
+            {[
+              { Icon: AlertCircle, label: 'Pending', badge: stats.pending, path: '/dashboard/appointments', tone: 'amber' },
+              { Icon: Users,       label: 'Patients',      path: '/dashboard/patients',      tone: 'blue' },
+              { Icon: FileText,    label: 'Write note',    path: '/dashboard/notes',         tone: 'violet' },
+              { Icon: Pill,        label: 'Prescriptions', path: '/dashboard/prescriptions', tone: 'green' },
+              { Icon: Video,       label: 'Video calls',   path: '/dashboard/video',         tone: 'sky' },
+              { Icon: Star,        label: 'Reviews',       path: '/dashboard/reviews',       tone: 'gold' },
+              { Icon: ShoppingBag, label: 'E-Pharmacy',    onPress: openEPharmacy,           tone: 'teal' },
+            ].map(({ Icon, label, badge, path, onPress, tone }) => (
+              <button
+                key={label}
+                type="button"
+                className="nd-quick-btn"
+                onClick={() => (onPress ? onPress() : navigate(path))}
+                title={label}
+              >
+                <span className={`nd-quick-circle nd-circle-${tone}`}>
+                  <Icon size={19} />
+                  {/* Only drawn when there is something waiting — a "0" badge
+                      is noise that trains people to ignore the real one. */}
+                  {badge > 0 ? <span className="nd-quick-badge">{badge}</span> : null}
+                </span>
+                <span className="nd-quick-label">{label}</span>
+              </button>
+            ))}
+          </div>
+        </Panel>
+
+        {/* ── Start a consultation ── */}
+        <PromoCard
+          Icon={Video}
+          title="Start a consultation"
+          body="Open a secure video room with a patient without scheduling ahead."
+          action={{ label: 'Open video', onClick: () => navigate('/dashboard/video') }}
+        />
 
         {/* Transcribed consultations whose notes are not saved yet. */}
         <SessionsToReview />
+
+        {/* Counted server-side; the model only writes the sentence over those
+            figures, so the card is right even when the model is not there. */}
+        <DailyBrief role="DOCTOR" />
 
         {/* The companion to the brief's unread count: which of them need you
             first. Sorted on request, because it costs a model call per message. */}
@@ -591,121 +654,6 @@ export default function DoctorHome({ profile }) {
           ))}
         </Panel>
 
-        {/* ── Start a consultation ── */}
-        <PromoCard
-          Icon={Video}
-          title="Start a consultation"
-          body="Open a secure video room with a patient without scheduling ahead."
-          action={{ label: 'Open video', onClick: () => navigate('/dashboard/video') }}
-        />
-
-        {/* ── Recent activity ── */}
-        <Panel title="Recent activity">
-          {(recentActivity || []).length === 0 ? (
-            <Empty icon={HI.Heartbeat} tone="rose">Nothing yet. Activity appears here as you work.</Empty>
-          ) : recentActivity.slice(0, 5).map((act, i) => (
-            <ActivityRow
-              key={act.id || i}
-              Icon={docActivityIcon(act)}
-              tone={docActivityTone(act)}
-              title={act.title || act.action || 'Activity'}
-              subtitle={act.subtitle || act.detail || act.patientName}
-              time={act.timeAgo || act.time || ''}
-            />
-          ))}
-        </Panel>
-
-        {/* ── Tools ── */}
-        <Panel title="Your tools" subtitle="Everything you use between consultations.">
-          <div className="nd-shortcuts">
-            <ShortcutTile Icon={Pill} tone="violet" label="Prescriptions"
-              count="Write & review" onClick={() => navigate('/dashboard/prescriptions')} />
-            <ShortcutTile Icon={FlaskConical} tone="teal" label="Lab & scans"
-              count="Order tests" onClick={() => navigate('/dashboard/diagnostic-order')} />
-            <ShortcutTile Icon={FileText} tone="green" label="Notes"
-              count="Consultation notes" onClick={() => navigate('/dashboard/notes')} />
-            <ShortcutTile Icon={ClipboardList} tone="gold" label="Check-ins"
-              count="Follow-ups" onClick={() => navigate('/dashboard/check-ins')} />
-          </div>
-        </Panel>
-
-        <Panel title="Quick actions">
-          <div className="nd-quick">
-            {/* One colour per action, so a doctor reaching for the same thing
-                twice finds it by colour before they read the label. Every pair
-                is measured against its own circle — see dashboard.css. */}
-            {[
-              { Icon: AlertCircle, label: 'Pending', badge: stats.pending, path: '/dashboard/appointments', tone: 'amber' },
-              { Icon: Users,       label: 'Patients',      path: '/dashboard/patients',      tone: 'blue' },
-              { Icon: FileText,    label: 'Write note',    path: '/dashboard/notes',         tone: 'violet' },
-              { Icon: Pill,        label: 'Prescriptions', path: '/dashboard/prescriptions', tone: 'green' },
-              { Icon: Video,       label: 'Video calls',   path: '/dashboard/video',         tone: 'sky' },
-              { Icon: Star,        label: 'Reviews',       path: '/dashboard/reviews',       tone: 'gold' },
-              { Icon: ShoppingBag, label: 'E-Pharmacy',    onPress: openEPharmacy,           tone: 'teal' },
-            ].map(({ Icon, label, badge, path, onPress, tone }) => (
-              <button
-                key={label}
-                type="button"
-                className="nd-quick-btn"
-                onClick={() => (onPress ? onPress() : navigate(path))}
-                title={label}
-              >
-                <span className={`nd-quick-circle nd-circle-${tone}`}>
-                  <Icon size={19} />
-                  {/* Only drawn when there is something waiting — a "0" badge
-                      is noise that trains people to ignore the real one. */}
-                  {badge > 0 ? <span className="nd-quick-badge">{badge}</span> : null}
-                </span>
-                <span className="nd-quick-label">{label}</span>
-              </button>
-            ))}
-          </div>
-        </Panel>
-
-        {/* ── Consultation activity ── */}
-        {/* ── Rail ──
-            Moved down from beside the hero, which is now full width, to sit
-            with the activity charts. ── */}
-        <div className="nd-rail">
-          <StatTile
-            Icon={Clock} tone="lilac" label="Next consultation"
-            value={nextAppt ? (nextAppt.patientName || 'Patient') : 'None booked'}
-            meta={nextAppt ? apptWhen(nextAppt) : 'Open your appointments'}
-            onClick={() => navigate('/dashboard/appointments')}
-          />
-          <StatTile
-            Icon={Users} tone="green" label="Patients"
-            value={stats.patients} meta="Under your care"
-            onClick={() => navigate('/dashboard/patients')}
-            trend={<Spark points={monthlyAppts.map((m) => m.count)} tone="#15803d" />}
-          />
-          <StatTile
-            Icon={CheckCircle} tone={stats.pending > 0 ? 'amber' : 'blue'}
-            label="Pending confirmations"
-            value={stats.pending}
-            meta={stats.pending > 0 ? 'Waiting on you' : 'All confirmed'}
-            onClick={() => navigate('/dashboard/appointments')}
-          />
-        </div>
-
-        <Panel
-          title="Consultation activity"
-          subtitle="Consultations per month."
-          span={1}
-          action={{ label: 'Analytics', onClick: () => navigate('/dashboard/analytics') }}
-        >
-          {monthlyAppts.length === 0 ? (
-            <Empty icon={HI.Stethoscope} tone="blue">No consultations recorded yet.</Empty>
-          ) : (
-            <div className="nd-bars">
-              {monthlyAppts.map((m) => (
-                <BarRow key={m.label} label={m.label} value={m.count}
-                        max={maxMonthlyAppts} tone="#5b5bd6" />
-              ))}
-            </div>
-          )}
-        </Panel>
-
         {/* Today's schedule fills the third column of that row. */}
         <div className="nd-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
@@ -742,6 +690,20 @@ export default function DoctorHome({ profile }) {
           )}
         </div>
 
+        {/* ── Recent patients ── */}
+        <Panel title="Recent patients" action={{ onClick: () => navigate('/dashboard/patients') }}>
+          {(recentPatients || []).length === 0 ? (
+            <Empty icon={HI.People} tone="teal">No patients yet.</Empty>
+          ) : recentPatients.slice(0, 5).map((p, i) => (
+            <PersonRow
+              key={p.id || i}
+              initials={apptInitials(p.name || p.fullName)}
+              name={p.name || p.fullName || 'Patient'}
+              meta={p.email || p.condition || ''}
+              onClick={() => navigate('/dashboard/patients')}
+            />
+          ))}
+        </Panel>
 
         {/* ── Appointment calendar ──
             Doctor-specific and removed in the conversion. Restored: it is the
@@ -842,26 +804,21 @@ export default function DoctorHome({ profile }) {
         </div>
         </Panel>
 
-        {/* ── Quick actions ──
-            Also doctor-specific: it is the only route to the E-Pharmacy modal,
-            which has no therapist counterpart. */}
-
-
-        {/* ── Recent patients ── */}
-        <Panel title="Recent patients" action={{ onClick: () => navigate('/dashboard/patients') }}>
-          {(recentPatients || []).length === 0 ? (
-            <Empty icon={HI.People} tone="teal">No patients yet.</Empty>
-          ) : recentPatients.slice(0, 5).map((p, i) => (
-            <PersonRow
-              key={p.id || i}
-              initials={apptInitials(p.name || p.fullName)}
-              name={p.name || p.fullName || 'Patient'}
-              meta={p.email || p.condition || ''}
-              onClick={() => navigate('/dashboard/patients')}
+        {/* ── Recent activity ── */}
+        <Panel title="Recent activity">
+          {(recentActivity || []).length === 0 ? (
+            <Empty icon={HI.Heartbeat} tone="rose">Nothing yet. Activity appears here as you work.</Empty>
+          ) : recentActivity.slice(0, 5).map((act, i) => (
+            <ActivityRow
+              key={act.id || i}
+              Icon={docActivityIcon(act)}
+              tone={docActivityTone(act)}
+              title={{ confirmed: 'Appointment confirmed', completed: 'Consultation completed', cancelled: 'Appointment cancelled', pending: 'Appointment requested' }[act.status] || 'Appointment'}
+              subtitle={act.clientName || act.patientName}
+              time={act.date ? new Date(`${act.date}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
             />
           ))}
         </Panel>
-
 
         {/* ── Appointment trends (2) + Session breakdown (1) = a full row ── */}
         <div className="nd-panel nd-span-2">
@@ -945,9 +902,37 @@ export default function DoctorHome({ profile }) {
         </div>
       )}
 
+        <Panel
+          title="Consultation activity"
+          subtitle="Consultations per month."
+          span={1}
+          action={{ label: 'Analytics', onClick: () => navigate('/dashboard/analytics') }}
+        >
+          {monthlyAppts.length === 0 ? (
+            <Empty icon={HI.Stethoscope} tone="blue">No consultations recorded yet.</Empty>
+          ) : (
+            <div className="nd-bars">
+              {monthlyAppts.map((m) => (
+                <BarRow key={m.label} label={m.label} value={m.count}
+                        max={maxMonthlyAppts} tone="#5b5bd6" />
+              ))}
+            </div>
+          )}
+        </Panel>
 
-
-
+        {/* ── Tools ── */}
+        <Panel title="Your tools" subtitle="Everything you use between consultations.">
+          <div className="nd-shortcuts">
+            <ShortcutTile Icon={Pill} tone="violet" label="Prescriptions"
+              count="Write & review" onClick={() => navigate('/dashboard/prescriptions')} />
+            <ShortcutTile Icon={FlaskConical} tone="teal" label="Lab & scans"
+              count="Order tests" onClick={() => navigate('/dashboard/diagnostic-order')} />
+            <ShortcutTile Icon={FileText} tone="green" label="Notes"
+              count="Consultation notes" onClick={() => navigate('/dashboard/notes')} />
+            <ShortcutTile Icon={ClipboardList} tone="gold" label="Check-ins"
+              count="Follow-ups" onClick={() => navigate('/dashboard/check-ins')} />
+          </div>
+        </Panel>
       </DashboardGrid>
 
       {showEPharmacy && (

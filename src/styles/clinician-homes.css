@@ -1,0 +1,126 @@
+/* Home screens of the therapist, the doctor and the medical patient, laid out like the
+   therapy client's: banner, a row of numbers, quick tiles, an action banner, then even
+   rows of cards. The doctor and patient keep their own colours; the therapist home is
+   NessaHub green. */
+
+/* ── Therapist: plain white-smoke pages ── */
+.zc-therapy:has(> .therapist-dashboard), .zc-therapy > .therapist-dashboard { background: #f5f5f5 !important; }
+
+/* ── Clinician homes: shared layout ── */
+.nd-home { --nd-shadow: 0 4px 14px rgba(21, 23, 58, 0.06); }
+.nd-home .nd-grid { gap: 1rem; grid-auto-flow: row dense; }
+.nd-home .nd-grid > section, .nd-home .nd-grid > .nd-panel { margin-bottom: 0 !important; box-shadow: var(--nd-shadow); }
+.nd-home .nd-panel, .nd-home .nd-grid > section:not(.nd-hero) { border: none !important; border-radius: 20px !important; }
+.nd-home .nd-hero { border-radius: 24px; box-shadow: var(--nd-shadow); min-height: 250px; box-sizing: border-box; }
+.nd-home .nd-hero-title { font-size: clamp(1.7rem, 3vw, 2.5rem); }
+
+/* Numbers */
+.nd-home .nd-grid > .nd-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+.nd-home .nd-rail .nd-stat { flex-direction: column; justify-content: center; gap: 0.35rem; min-height: 132px; padding: 0.9rem 0.6rem; border: none; border-radius: 20px; text-align: center; box-shadow: var(--nd-shadow); }
+.nd-home .nd-rail .nd-stat-icon { width: 40px; height: 40px; }
+.nd-home .nd-rail .nd-stat-body { flex: 0 0 auto; width: 100%; align-items: center; }
+.nd-home .nd-rail .nd-stat-value { order: -1; max-width: 100%; font-size: 1.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nd-home .nd-rail .nd-stat-chev { display: none; }
+.nd-home .nd-rail .nd-stat { position: relative; }
+.nd-home .nd-rail .nd-spark { position: absolute; right: 14px; top: 14px; }
+
+/* Quick tiles */
+.nd-home .nd-panel.nd-tiles { grid-column: 1 / -1; padding: 0.4rem 0 0; background: none; box-shadow: none; }
+.nd-home .nd-tiles .nd-panel-head { margin-bottom: 0.8rem; align-items: baseline; justify-content: flex-start; }
+.nd-home .nd-tiles .nd-panel-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.nd-home .nd-tiles .nd-shortcuts, .nd-home .nd-tiles .nd-quick { gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.nd-home .nd-tiles .nd-shortcut, .nd-home .nd-tiles .nd-quick-btn { justify-content: center; min-height: 118px; padding: 0.9rem 0.4rem; border-radius: 20px; background: #fff; box-shadow: var(--nd-shadow); transition: transform 0.15s ease; }
+.nd-home .nd-tiles .nd-shortcut:hover, .nd-home .nd-tiles .nd-quick-btn:hover { background: #fff; transform: translateY(-2px); }
+.nd-home .nd-tiles .nd-shortcut-label, .nd-home .nd-tiles .nd-quick-label { font-size: 0.92rem; font-weight: 600; }
+.nd-home .nd-tiles .nd-shortcut-count { font-size: 0.78rem; }
+
+/* Action banner */
+.nd-home .nd-promo { grid-column: 1 / -1; display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 1.1rem; align-items: center; padding: 1.1rem 1.4rem; }
+.nd-home .nd-promo-icon { grid-row: 1 / 3; margin: 0; }
+.nd-home .nd-promo-title { margin: 0; align-self: end; }
+.nd-home .nd-promo-body { margin: 0.15rem 0 0; align-self: start; grid-column: 2; }
+.nd-home .nd-promo > button { grid-column: 3; grid-row: 1 / 3; }
+
+/* Full-width rows */
+.dr-home .nd-grid > section[aria-label="Today's brief"], .nd-home .nd-grid > section[aria-label="Practice figures"], .nd-home .nd-grid > section[aria-label="Sessions to review"] { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .nd-home .nd-grid > .nd-rail { gap: 0.6rem; }
+  .nd-home .nd-rail .nd-stat { min-height: 118px; padding: 0.7rem 0.3rem; }
+  .nd-home .nd-rail .nd-stat-value { font-size: 1.05rem; }
+  .nd-home .nd-rail .nd-stat-label { font-size: 0.72rem; line-height: 1.25; }
+  .nd-home .nd-rail .nd-stat-meta, .nd-home .nd-rail .nd-spark { display: none; }
+  .nd-home .nd-tiles .nd-shortcuts, .nd-home .nd-tiles .nd-quick { grid-template-columns: repeat(auto-fit, minmax(98px, 1fr)); gap: 0.6rem; }
+  .nd-home .nd-tiles .nd-shortcut, .nd-home .nd-tiles .nd-quick-btn { min-height: 104px; }
+  .nd-home .nd-tiles .nd-shortcut-label, .nd-home .nd-tiles .nd-quick-label { font-size: 0.8rem; }
+  .nd-home .nd-promo { grid-template-columns: auto minmax(0, 1fr); }
+  .nd-home .nd-promo > button { grid-column: 1 / -1; grid-row: auto; margin-top: 0.8rem; justify-content: center; }
+}
+
+/* ── Therapist home: the client home's green ── */
+.th-home { --nd-shadow: 0 4px 14px rgba(23, 64, 42, 0.07); }
+.th-home .nd-hero { background: radial-gradient(520px 320px at 86% 16%, rgba(121, 200, 142, 0.42), transparent 68%), radial-gradient(420px 300px at 6% 94%, rgba(176, 226, 188, 0.5), transparent 66%), linear-gradient(110deg, #e6f6ea 0%, #d6f0dd 60%, #c9ebd2 100%); }
+.th-home .nd-hero-art { filter: drop-shadow(0 22px 18px rgba(47, 125, 67, 0.16)); }
+.th-home .nd-hero-title, .th-home .nd-tiles .nd-panel-title { color: #1d4a2c; }
+.th-home .nd-hero-accent { background: none; -webkit-text-fill-color: #2f7d43; color: #2f7d43; }
+.th-home .nd-hero-body, .th-home .nd-hero-greet { color: #2b4a37; }
+.th-home .nd-panel-title, .th-home .nd-stat-value, .th-home .nd-metric-value, .th-home .nd-row-name, .th-home .nd-act-title, .th-home .nd-shortcut-label, .th-home .nd-prog-name, .th-home .nd-promo-title, .th-home .nd-ring-label { color: #17302a; }
+.th-home .nd-panel-sub, .th-home .nd-stat-label, .th-home .nd-stat-meta, .th-home .nd-metric-label, .th-home .nd-row-meta, .th-home .nd-shortcut-count, .th-home .nd-ring-caption, .th-home .nd-empty, .th-home .nd-promo-body { color: #4d5f56; }
+.th-home .nd-cta { background: #2f7d43; box-shadow: 0 8px 20px rgba(47, 125, 67, 0.28); }
+.th-home .nd-cta:hover { background: #276b39; box-shadow: 0 12px 26px rgba(47, 125, 67, 0.34); }
+.th-home .nd-cta-ghost { color: #1d4a2c; background: rgba(255, 255, 255, 0.8); }
+.th-home .nd-viewall { color: #2f7d43; }
+.th-home .nd-ring-fill { stroke: #2f7d43; }
+.th-home .nd-bar-fill { background: #2f7d43 !important; }
+.th-home .nd-promo { background: linear-gradient(100deg, #dff3e3, #c3e8ca) !important; }
+.th-home .nd-promo-icon, .th-home .nd-toppill-icon { background: rgba(255, 255, 255, 0.85); color: #2f7d43; }
+.th-home .nd-toppill-icon { background: #d8efdd; }
+.th-home .nd-avatar-initials { background: #d8efdd; color: #1d4a2c; }
+.th-home .nd-row-initials { background: #d8efdd; color: #1d4a2c; }
+.th-home .nd-search input:focus { border-color: #9fd3ad; box-shadow: 0 0 0 4px rgba(47, 125, 67, 0.12); }
+.th-home .nd-shortcut:focus-visible { outline-color: #2f7d43; }
+.th-home .nd-rail .nd-stat:nth-child(1) { background: linear-gradient(180deg, #fff 30%, rgba(122, 63, 208, 0.07)), #fff; }
+.th-home .nd-rail .nd-stat:nth-child(2) { background: linear-gradient(180deg, #fff 30%, rgba(47, 138, 73, 0.08)), #fff; }
+.th-home .nd-rail .nd-stat:nth-child(3) { background: linear-gradient(180deg, #fff 30%, rgba(238, 122, 26, 0.08)), #fff; }
+.th-home .nd-shortcut:nth-child(1) { background: linear-gradient(180deg, #fff 30%, rgba(122, 63, 208, 0.07)), #fff; }
+.th-home .nd-shortcut:nth-child(2) { background: linear-gradient(180deg, #fff 30%, rgba(214, 51, 108, 0.06)), #fff; }
+.th-home .nd-shortcut:nth-child(3) { background: linear-gradient(180deg, #fff 30%, rgba(47, 138, 73, 0.08)), #fff; }
+.th-home .nd-shortcut:nth-child(4) { background: linear-gradient(180deg, #fff 30%, rgba(183, 121, 31, 0.08)), #fff; }
+
+/* ── Medical patient home ── */
+.mp-home .mp-hero { min-height: 230px; box-sizing: border-box; box-shadow: 0 4px 14px rgba(19, 60, 100, 0.06); }
+.mp-home .mp-stats-grid-4 { gap: 0.9rem; margin-bottom: 1rem; }
+.mp-home .mp-stat-card { flex-direction: column; justify-content: center; align-items: center; gap: 0.3rem; min-height: 138px; padding: 0.9rem 0.5rem; border-radius: 20px; text-align: center; }
+.mp-home .mp-stat-body { flex: 0 0 auto; }
+.mp-home .mp-top-strip { gap: 0.9rem; margin-bottom: 1rem; }
+.mp-home .mp-top-strip > * { border-radius: 20px; }
+.mp-home .mp-quick-panel { margin: 1.4rem 0 1rem; }
+.mp-home .mp-quick-panel h3 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+.mp-home .mp-quick-actions-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem; }
+.mp-home .mp-quick-action-btn { justify-content: center; min-height: 112px; border-radius: 20px; background: #fff; box-shadow: 0 4px 14px rgba(19, 60, 100, 0.05); }
+.mp-home .mp-next-appt-spotlight { margin-bottom: 1rem; border-radius: 20px; }
+.mp-home .mp-card { border-radius: 20px; box-shadow: 0 4px 14px rgba(19, 60, 100, 0.05); }
+.mp-home .mp-home-grid, .mp-home .mp-home-body { gap: 1rem; }
+.mp-home .mp-home-grid > .mp-cal-card { grid-column: span 2; }
+@media (max-width: 1100px) {
+  .mp-home .mp-quick-actions-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .mp-home .mp-stat-card { min-height: 118px; }
+  .mp-home .mp-quick-actions-grid { gap: 0.6rem; }
+  .mp-home .mp-quick-action-btn { min-height: 100px; }
+  .mp-home .mp-home-grid > .mp-cal-card { grid-column: auto; }
+}
+/* The photo's own background fades into the card on every side. */
+.th-home .nd-hero-art, .dr-home .nd-hero-art { -webkit-mask-image: linear-gradient(to left, transparent, #000 9%, #000 70%, transparent 99%), linear-gradient(to bottom, transparent, #000 12%, #000 100%); mask-image: linear-gradient(to left, transparent, #000 9%, #000 70%, transparent 99%), linear-gradient(to bottom, transparent, #000 12%, #000 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* Therapist side menu accents: green, as on the client's. */
+.zc-therapy .therapist-sidebar .nav-item svg { color: #2f7d43; }
+.zc-therapy .therapist-sidebar .nav-item.active { background: #d8efdd; color: #1d4a2c; font-weight: 600; }
+.zc-therapy .therapist-sidebar .nav-item.active::before { background: #2f7d43 !important; }
+.zc-therapy .therapist-sidebar .user-avatar { background: #2f7d43 !important; box-shadow: none; }
+.nd-home .nd-grid > section[aria-label="Sort my unread messages"] { grid-column: 1 / -1; }
+.nd-home section[aria-label="Practice figures"] > div:nth-of-type(1) { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+.nd-home .nd-grid > a.ms-card { grid-column: 1 / -1; margin: 0; padding: 1rem 1.4rem !important; border: none; border-radius: 20px; background: #fff; box-shadow: var(--nd-shadow); justify-content: space-around; }
+.nd-home .nd-grid > a.ms-card strong { margin-left: 0.3rem; font-size: 1.1rem; }
+.zc-therapy .therapist-sidebar .nav-item.active { border-left-color: #2f7d43; }
+.th-home .nh-faq a, .th-home .nh-faq button { --nh-accent: #2f7d43; }

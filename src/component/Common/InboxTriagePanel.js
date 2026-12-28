@@ -41,7 +41,7 @@ export default function InboxTriagePanel({ onOpen }) {
     .sort((a, b) => order.indexOf(a.band) - order.indexOf(b.band));
 
   return (
-    <section style={S.card}>
+    <section style={S.card} aria-label="Sort my unread messages">
       <header style={S.head}>
         <span style={S.icon}><Inbox size={17} /></span>
         <div style={{ minWidth: 0, flex: 1 }}>
