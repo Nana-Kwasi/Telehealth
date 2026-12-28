@@ -24,7 +24,12 @@ import './Templates.css';
 const fmtTime = (d) => (d ? new Date(d).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
 const toIso = (local) => (local ? new Date(local).toISOString() : '');
 
+// Doctors have patients; therapists have clients. One set of sentences serves both.
+let speakingToDoctor = false;
+const who = (text) => (speakingToDoctor ? text.replace(/client/g, 'patient').replace(/Client/g, 'Patient') : text);
+
 export default function PracticePage({ clientsPath = '/api/v1/therapy-management/clients' }) {
+  speakingToDoctor = !clientsPath.includes('therapy-management');
   const features = usePlatformFeatures();
   return (
     <div className="ms-wrap" style={{ padding: '1.5rem', maxWidth: 900 }}>
@@ -65,8 +70,7 @@ function Policies({ features = {} }) {
   return (
     <div className="ms-card">
       <IconHeading icon={HI.PrescriptionDocument} tone="teal">Session policies</IconHeading>
-      <label className="pr-label">Clients must cancel or move a session at least
-        <select value={s.cancelNoticeHours ?? ''} onChange={(e) => save({ cancelNoticeHours: e.target.value === '' ? null : Number(e.target.value) })}
+      <label className="pr-label">{who('Clients must cancel or move a session at least')}<select value={s.cancelNoticeHours ?? ''} onChange={(e) => save({ cancelNoticeHours: e.target.value === '' ? null : Number(e.target.value) })}
           style={{ marginLeft: 8 }}>
           <option value="">NessaHub default{s.platformNoticeHours ? ` (${s.platformNoticeHours} hours)` : ''}</option>
           <option value="24">24 hours</option>
@@ -79,7 +83,7 @@ function Policies({ features = {} }) {
       <FollowUpSettings value={s.followUp} onSaved={(r) => { setS(r); setError(''); setSaved('Saved.'); }} onError={(m) => { setSaved(''); setError(m); }} />
       <label className="pr-check">
         <input type="checkbox" checked={!!s.smsReminders} onChange={(e) => save({ smsReminders: e.target.checked })} />
-        Text clients a reminder the day before (to verified numbers; the text does not name you or the service)
+        Text {who('clients')} a reminder the day before (to verified numbers; the text does not name you or the service)
       </label>
       {(featureOn(features, 'waitlistAutoOffers') || featureOn(features, 'reminderCalls')) && <h4 className="tp-sub">Automatic help</h4>}
       {featureOn(features, 'waitlistAutoOffers') && <>
@@ -91,9 +95,7 @@ function Policies({ features = {} }) {
       </>}
       {featureOn(features, 'reminderCalls') && <>
       <label className="pr-check">
-        <input type="checkbox" checked={!!s.voiceReminders} onChange={(e) => automate({ voiceReminders: e.target.checked })} />
-        Also phone clients with an automated reminder the day before
-      </label>
+        <input type="checkbox" checked={!!s.voiceReminders} onChange={(e) => automate({ voiceReminders: e.target.checked })} />{who('Also phone clients with an automated reminder the day before')}</label>
       <p className="ms-muted pr-hint">
         The call names neither you nor the service, and is never placed between 8 pm and 8 am.
         {!s.voiceAvailable && ' Reminder calls are not switched on for NessaHub yet, so nothing is dialled until they are.'}
@@ -133,7 +135,7 @@ function Goals() {
           {g.weeklySessionTarget ? <div className="tp-bar" role="progressbar" aria-valuenow={pct(g.sessionsThisWeek, g.weeklySessionTarget)} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct(g.sessionsThisWeek, g.weeklySessionTarget)}%` }} /></div> : null}
         </div>
         <div className="tp-stat">
-          <span className="ms-muted">Active clients</span>
+          <span className="ms-muted">{who('Active clients')}</span>
           <strong>{g.activeClients}</strong>
         </div>
         <div className="tp-stat">
@@ -195,9 +197,7 @@ function CalendarSync() {
             <li>Apple Calendar: File › New Calendar Subscription, then paste the link.</li>
           </ul>
           <label className="pr-check">
-            <input type="checkbox" checked={!!st.calendarShowInitials} onChange={(e) => run(async () => setSt(await api('/api/v1/practice/calendar', { method: 'PUT', body: { showInitials: e.target.checked } })))} />
-            Show clients' initials (otherwise each event just says “NessaHub session”)
-          </label>
+            <input type="checkbox" checked={!!st.calendarShowInitials} onChange={(e) => run(async () => setSt(await api('/api/v1/practice/calendar', { method: 'PUT', body: { showInitials: e.target.checked } })))} />{who('Show clients\' initials (otherwise each event just says “NessaHub session”)')}</label>
           <p className="ms-muted pr-hint">Anyone with this link can see your session times. If it gets shared by mistake, make a new one: the old link stops working.</p>
           <div className="ms-actions" style={{ justifyContent: 'flex-start' }}>
             <button className="ms-link" onClick={() => run(async () => { const r = await api('/api/v1/practice/calendar', { method: 'POST', body: { regenerate: true } }); setPath(r.path); })}>Make a new link</button>
@@ -224,13 +224,13 @@ function Announcements({ clientsPath }) {
   const load = () => api('/api/v1/practice/announcements').then((l) => setSent(Array.isArray(l) ? l : [])).catch(() => {});
   useEffect(() => {
     load();
-    api(clientsPath).then((rows) => setClients((Array.isArray(rows) ? rows : []).map((c) => ({ id: c.id, name: c.fullName || c.name || c.email || 'Client' })))).catch(() => {});
+    api(clientsPath).then((rows) => setClients((Array.isArray(rows) ? rows : []).map((c) => ({ id: c.id, name: c.fullName || c.name || c.email || who('Client') })))).catch(() => {});
   }, [clientsPath]);
   const send = async () => {
     setBusy(true); setError(''); setMsg('');
     try {
       const r = await api('/api/v1/practice/announcements', { method: 'POST', body: { title, body, clientIds: everyone ? null : picked, sendText: text } });
-      setMsg(`Sent to ${r.recipients} client${r.recipients === 1 ? '' : 's'}${text ? `, with ${r.texts} text${r.texts === 1 ? '' : 's'}` : ''}.`);
+      setMsg(`Sent to ${r.recipients} ${who('client')}${r.recipients === 1 ? '' : 's'}${text ? `, with ${r.texts} text${r.texts === 1 ? '' : 's'}` : ''}.`);
       setTitle(''); setBody(''); setPicked([]); load();
     } catch (e) { setError(e?.message || 'Could not send.'); }
     finally { setBusy(false); }
@@ -238,12 +238,12 @@ function Announcements({ clientsPath }) {
   return (
     <div className="ms-card">
       <IconHeading icon={HI.CommunityMeeting} tone="pink">Announcements</IconHeading>
-      <p className="ms-muted pr-hint">One message to many clients, for practice news such as a closure or a change of hours. Up to 5 a day.</p>
+      <p className="ms-muted pr-hint">{who('One message to many clients, for practice news such as a closure or a change of hours. Up to 5 a day.')}</p>
       <label className="pr-label">Title<input className="pr-full" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Closed on Friday" /></label>
       <label className="pr-label">Message<textarea rows={3} className="pr-full" value={body} maxLength={1000} onChange={(e) => setBody(e.target.value)} /></label>
       <div className="pr-row">
-        <label className="pr-check"><input type="radio" checked={everyone} onChange={() => setEveryone(true)} /> All my clients</label>
-        <label className="pr-check"><input type="radio" checked={!everyone} onChange={() => setEveryone(false)} /> Choose clients</label>
+        <label className="pr-check"><input type="radio" checked={everyone} onChange={() => setEveryone(true)} />{who(' All my clients')}</label>
+        <label className="pr-check"><input type="radio" checked={!everyone} onChange={() => setEveryone(false)} />{who(' Choose clients')}</label>
       </div>
       {!everyone && (
         <div className="tp-options" style={{ maxHeight: 180, overflowY: 'auto' }}>
@@ -264,7 +264,7 @@ function Announcements({ clientsPath }) {
       </div>
       {sent.length > 0 && (
         <ul className="ms-pending">
-          {sent.map((a) => <li key={a.id}><span><strong>{a.title}</strong><span className="ms-muted"> · {fmtTime(a.created_at)} · {a.recipient_count} client{a.recipient_count === 1 ? '' : 's'}</span></span></li>)}
+          {sent.map((a) => <li key={a.id}><span><strong>{a.title}</strong><span className="ms-muted"> · {fmtTime(a.created_at)} · {a.recipient_count} {who('client')}{a.recipient_count === 1 ? '' : 's'}</span></span></li>)}
         </ul>
       )}
     </div>
@@ -324,10 +324,10 @@ function TimeOff() {
         <div className="pr-gaps" style={{ marginTop: '0.75rem', display: 'block' }}>
           <strong>{clashes.length} session{clashes.length === 1 ? ' is' : 's are'} already booked in this time:</strong>
           <ul style={{ margin: '0.3rem 0', paddingLeft: '1.2rem' }}>
-            {clashes.map((c) => <li key={c.id}>{fmtTime(c.at)} · {c.client_name || 'Client'}{c.paid ? ' · paid' : ''}</li>)}
+            {clashes.map((c) => <li key={c.id}>{fmtTime(c.at)} · {c.client_name || who('Client')}{c.paid ? ' · paid' : ''}</li>)}
           </ul>
           <label className="pr-check"><input type="checkbox" checked={cancel} onChange={(e) => setCancel(e.target.checked)} /> Cancel these sessions (paid ones are refunded in full)</label><br />
-          <label className="pr-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} disabled={!cancel} /> Tell the clients in the app and by text</label>
+          <label className="pr-check"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} disabled={!cancel} />{who(' Tell the clients in the app and by text')}</label>
         </div>
       )}
       {msg && <p className="ms-ok">{msg}</p>}
@@ -360,7 +360,7 @@ function Waitlist({ clientsPath }) {
   const load = useCallback(() => { api('/api/v1/practice/waitlist').then((l) => setList(Array.isArray(l) ? l : [])).catch(() => {}); }, []);
   useEffect(() => {
     load();
-    api(clientsPath).then((rows) => setClients((Array.isArray(rows) ? rows : []).map((c) => ({ id: c.id, name: c.fullName || c.name || c.email || 'Client' }))))
+    api(clientsPath).then((rows) => setClients((Array.isArray(rows) ? rows : []).map((c) => ({ id: c.id, name: c.fullName || c.name || c.email || who('Client') }))))
       .catch(() => setClients([]));
   }, [load, clientsPath]);
 
@@ -370,8 +370,8 @@ function Waitlist({ clientsPath }) {
     <div className="ms-card">
       <IconHeading icon={HI.People} tone="sky">Waitlist</IconHeading>
       <div className="pr-row">
-        <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label="Client">
-          <option value="">Choose a client</option>
+        <select value={clientId} onChange={(e) => setClientId(e.target.value)} aria-label={who('Client')}>
+          <option value="">{who('Choose a client')}</option>
           {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <input placeholder="Preferred times, e.g. weekday mornings" value={times} onChange={(e) => setTimes(e.target.value)} className="pr-grow" />
@@ -382,7 +382,7 @@ function Waitlist({ clientsPath }) {
         })}>Add</button>
       </div>
       {error && <p className="ms-err">{error}</p>}
-      {list.length === 0 ? <EmptyState compact icon={HI.Calendar} tone="sky" title="No one is waiting">Add clients who would like an earlier time.</EmptyState> : (
+      {list.length === 0 ? <EmptyState compact icon={HI.Calendar} tone="sky" title="No one is waiting">{who('Add clients who would like an earlier time.')}</EmptyState> : (
         <ul className="ms-pending">
           {list.map((w) => (
             <li key={w.id}>
@@ -428,7 +428,7 @@ export function GoalsStrip({ to = '/dashboard/practice' }) {
     <Link to={to} className="ms-card" style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', textDecoration: 'none', color: 'inherit', padding: '0.75rem 1rem' }}
       aria-label="My practice goals">
       <span><span className="ms-muted">Sessions this week </span><strong>{g.sessionsThisWeek}{g.weeklySessionTarget ? ` / ${g.weeklySessionTarget}` : ''}</strong></span>
-      <span><span className="ms-muted">Active clients </span><strong>{g.activeClients}</strong></span>
+      <span><span className="ms-muted">{who('Active clients')}</span><strong>{g.activeClients}</strong></span>
       <span><span className="ms-muted">Earned this month </span><strong>{money(g.earnedThisMonth)}{g.monthlyIncomeGoal ? ` / ${money(g.monthlyIncomeGoal)}` : ''}</strong></span>
     </Link>
   );

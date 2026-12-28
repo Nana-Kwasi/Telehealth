@@ -281,7 +281,7 @@ export default function DoctorAppointments({ profile }) {
   const filterCounts = {
     all:       appointments.length,
     today:     appointments.filter(a => a.date === TODAY).length,
-    upcoming:  appointments.filter(a => a.date >= TODAY && a.status !== 'cancelled').length,
+    upcoming:  appointments.filter(a => a.date >= TODAY && !['cancelled', 'completed'].includes(a.status)).length,
     pending:   appointments.filter(a => a.status === 'pending').length,
     confirmed: appointments.filter(a => a.status === 'confirmed').length,
     completed: appointments.filter(a => a.status === 'completed').length,
@@ -289,7 +289,7 @@ export default function DoctorAppointments({ profile }) {
 
   const filtered = appointments.filter(a => {
     if (filter === 'today')    return a.date === TODAY;
-    if (filter === 'upcoming') return a.date >= TODAY && a.status !== 'cancelled';
+    if (filter === 'upcoming') return a.date >= TODAY && !['cancelled', 'completed'].includes(a.status);
     if (filter !== 'all')      return a.status === filter;
     return true;
   });
