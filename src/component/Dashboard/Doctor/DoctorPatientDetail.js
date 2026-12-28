@@ -863,7 +863,7 @@ export default function DoctorPatientDetail({ profile }) {
                         <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: altMed.drugStatus === 'approved_replacement' ? '#166534' : '#7c3aed', background: '#fdf4ff', padding: '0.45rem 0.65rem', borderRadius: 6, border: '1px solid #e9d5ff' }}>
                           🔁 {altMed.name || 'Original'} → {altMed.alternativeSuggested} · {altMed.drugStatus === 'approved_replacement'
                             ? `Approved · Dr. ${altMed.approvedByDoctorName || rx.doctorName || 'Doctor'}`
-                            : 'Waiting for Approval from your Doctor'}
+                            : 'Waiting for your approval'}
                           {altMed.alternativeRationale ? ` · Why: ${altMed.alternativeRationale}` : ''}
                         </p>
                       )}

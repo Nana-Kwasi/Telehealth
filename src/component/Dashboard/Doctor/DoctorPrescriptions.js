@@ -5,7 +5,7 @@ import { EmptyLine, IconBubble } from '../../Common/EmptyState';
 import { parseCoords, attachDistance, formatDistanceKm } from '../../../utils/homeCareGeo';
 import RxAdvicePanel from '../../Common/RxAdvicePanel';
 import { RxInsurancePicker, RxEstimateCard, attachRxCard } from '../../Common/RxInsuranceCard';
-import PrescriptionAssistant from '../../Common/PrescriptionAssistant';
+import PrescriptionAssistant, { MedicineCheck } from '../../Common/PrescriptionAssistant';
 import PrescriptionCodeCard from '../../Common/PrescriptionCodeCard';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -1213,7 +1213,7 @@ export default function DoctorPrescriptions({ profile }) {
                         <div style={{ marginTop: 4, fontSize: '0.7rem', color: altMed.drugStatus === 'approved_replacement' ? '#166534' : '#7c3aed', fontWeight: 700 }}>
                           {altMed.alternativeSuggested} · {altMed.drugStatus === 'approved_replacement'
                             ? `Approved · Dr. ${altMed.approvedByDoctorName || rx.doctorName || 'Doctor'}`
-                            : 'Waiting for Approval from your Doctor'}
+                            : 'Waiting for your approval'}
                           {altMed.alternativeRationale ? ` · Why: ${altMed.alternativeRationale}` : ''}
                         </div>
                       )}
@@ -1304,9 +1304,10 @@ export default function DoctorPrescriptions({ profile }) {
                       </p>
                     ) : null}
                     <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#7c3aed', fontWeight: 600 }}>
-                      Waiting for Approval from your Doctor
+                      Waiting for your approval
                     </p>
                   </div>
+                  <MedicineCheck patientId={altApprovalRx.patientId} name={med.alternativeSuggested} />
 
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button disabled={altApprovalSaving} onClick={() => approveAlternative(altApprovalRx, i)}
@@ -1460,7 +1461,7 @@ export default function DoctorPrescriptions({ profile }) {
                   <p style={{ margin: '5px 0 0', fontSize: '0.8rem', color: m.drugStatus === 'approved_replacement' ? '#166534' : '#7c3aed', fontWeight: 700 }}>
                     🔁 {m.alternativeSuggested} · {m.drugStatus === 'approved_replacement'
                       ? `Approved · Dr. ${m.approvedByDoctorName || viewingRx.doctorName || 'Doctor'}`
-                      : 'Waiting for Approval from your Doctor'}
+                      : 'Waiting for your approval'}
                     {m.alternativeRationale ? ` · Why: ${m.alternativeRationale}` : ''}
                   </p>
                 ) : null}

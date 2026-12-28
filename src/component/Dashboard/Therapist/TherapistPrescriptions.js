@@ -11,7 +11,7 @@ import { parseCoords, attachDistance, formatDistanceKm } from '../../../utils/ho
 import RxAdvicePanel from '../../Common/RxAdvicePanel';
 import { RxInsurancePicker, RxEstimateCard, attachRxCard } from '../../Common/RxInsuranceCard';
 import '../Doctor/DoctorDashboard.css';
-import PrescriptionAssistant from '../../Common/PrescriptionAssistant';
+import PrescriptionAssistant, { MedicineCheck } from '../../Common/PrescriptionAssistant';
 import PrescriptionCodeCard from '../../Common/PrescriptionCodeCard';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -1304,9 +1304,10 @@ export default function TherapistPrescriptions({ profile }) {
                       </p>
                     ) : null}
                     <p style={{ margin: '4px 0 0', fontSize: '0.78rem', color: '#7c3aed', fontWeight: 600 }}>
-                      Waiting for Approval from your Doctor
+                      Waiting for your approval
                     </p>
                   </div>
+                  <MedicineCheck patientId={altApprovalRx.patientId} name={med.alternativeSuggested} />
 
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button disabled={altApprovalSaving} onClick={() => approveAlternative(altApprovalRx, i)}
@@ -1460,7 +1461,7 @@ export default function TherapistPrescriptions({ profile }) {
                   <p style={{ margin: '5px 0 0', fontSize: '0.8rem', color: m.drugStatus === 'approved_replacement' ? '#166534' : '#7c3aed', fontWeight: 700 }}>
                     🔁 {m.alternativeSuggested} · {m.drugStatus === 'approved_replacement'
                       ? `Approved · Dr. ${m.approvedByDoctorName || viewingRx.doctorName || 'Doctor'}`
-                      : 'Waiting for Approval from your Doctor'}
+                      : 'Waiting for your approval'}
                     {m.alternativeRationale ? ` · Why: ${m.alternativeRationale}` : ''}
                   </p>
                 ) : null}

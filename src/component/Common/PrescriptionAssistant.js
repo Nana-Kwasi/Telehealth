@@ -99,11 +99,27 @@ export default function PrescriptionAssistant({ patientId, medications = [], all
   );
 }
 
+/** Checks one medicine a pharmacy suggests against what the patient already takes, before it is approved. */
+export function MedicineCheck({ patientId, name }) {
+  const [result, setResult] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    setResult(undefined);
+    api('/api/v1/ai/prescriptions/check', { method: 'POST', body: { patientId: patientId || null, medications: [name] } })
+      .then((r) => { if (live) setResult(r || null); })
+      .catch(() => { if (live) setResult(null); });
+    return () => { live = false; };
+  }, [patientId, name]);
+  if (result === undefined) return <p style={S.muted}>Checking this medicine…</p>;
+  if (!result) return <div style={{ ...S.flag, ...tone('moderate') }}>This medicine could not be checked. Check allergies and current medicines yourself.</div>;
+  return <Flags data={result} live />;
+}
+
 function Flags({ data, live }) {
   const flags = data.flags || [];
   return (
     <div style={{ marginTop: '0.5rem' }}>
-      {live ? <div style={S.sub}><ShieldAlert size={13} /> Formulary check of this prescription
+      {live ? <div style={S.sub}><ShieldAlert size={13} /> Formulary check
         {data.currentMedicines?.length ? ` (current medicines: ${data.currentMedicines.join(', ')})` : ''}</div> : null}
       {data.allergyWarning ? <div style={{ ...S.flag, ...tone('moderate') }}>⚠ {data.allergyWarning}</div> : null}
       {flags.map((f, i) => (
