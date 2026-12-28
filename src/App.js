@@ -4,7 +4,7 @@ import Home from './component/Home/Home';
 import Questionnaire from './component/Questionnaire/Questionnaire';
 import Payment from './component/Payment/Payment';
 import Navbar from './component/Layout/Navbar';
-import { resolveRole, onAuthStateChanged, performLogout } from './component/Auth/authService';
+import { resolveRole, onAuthStateChanged, performLogout, justSignedOut } from './component/Auth/authService';
 import { hasActiveSession } from './services/apiClient';
 import { isContinuingJourney } from './utils/careServices';
 import IncomingCall from './component/Common/IncomingCall';
@@ -121,7 +121,8 @@ function PrivateRoute({ children, session }) {
   const location = useLocation();
   if (session.loading) return <LoadingScreen />;
   // Keep where they were going (e.g. a link in an email) so sign-in takes them there.
-  if (!session.role) return <Navigate to="/login" replace state={{ returnTo: location.pathname + location.search }} />;
+  // Not after signing out on purpose: the next person would open the last one's page.
+  if (!session.role) return <Navigate to="/login" replace state={justSignedOut() ? null : { returnTo: location.pathname + location.search }} />;
   return children;
 }
 

@@ -6,6 +6,7 @@ import './index.css';
 import './styles/empty-states.css';
 // Last: NessaHub green for the therapy client's pages only.
 import './styles/therapy-client-colours.css';
+import './styles/therapist-colours.css';
 import './styles/therapy-client.css';
 import './styles/clinician-homes.css';
 

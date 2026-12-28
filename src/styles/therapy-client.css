@@ -1,7 +1,7 @@
 /* The therapy CLIENT's pages, matching the mobile app. `.zc-client` is on the
    wrapper in ClientDashboard.js, so no other dashboard is affected. Colour-only
    replacements are generated into therapy-client-colours.css. */
-.zc-therapy.zc-client {
+.zc-therapy.zc-client, .zc-therapy.zc-provider {
   --tc-accent: #2f7d43; --tc-deep: #1d4a2c; --tc-wash: #d8efdd; --tc-soft: #eef8f0; --tc-line: #dde8e0;
   --tc-ink: #17302a; --tc-ink-2: #4d5f56; --tc-fab-shadow: rgba(23, 64, 42, 0.34); --tc-shadow: 0 4px 14px rgba(23, 64, 42, 0.07);
   --zc-bg: #f5f5f5; --zc-accent: #2f7d43; --zc-accent-deep: #1d4a2c; --zc-accent-light: #4fa565; --zc-accent-wash: rgba(47, 125, 67, 0.1);

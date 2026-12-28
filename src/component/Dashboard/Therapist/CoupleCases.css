@@ -189,6 +189,9 @@
 .cc-kv dd { margin: 0; font-size: 0.82rem; color: var(--cc-text); overflow-wrap: anywhere; }
 
 /* ── States ── */
+/* CareCentre.css has its own .cc-empty whose spans are 54px circles; undo that here. */
+.cc-empty > span:not(:has(*)) { width: auto; height: auto; margin: 0; border-radius: 0; display: block; background: none; }
+
 .cc-empty {
   display: flex;
   flex-direction: column;

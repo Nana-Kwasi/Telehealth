@@ -178,7 +178,7 @@ export default function TherapistDashboard({ profile }) {
 
 
   return (
-    <div className="zc zc-therapy zc-app-ground">
+    <div className="zc zc-therapy zc-app-ground zc-provider">
     <div className="therapist-dashboard">
       {/* Sidebar */}
       <aside className="therapist-sidebar">

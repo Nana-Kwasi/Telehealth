@@ -277,6 +277,10 @@ export async function logUserLogout(userId, userRole, profile) {
   }).catch(() => {});
 }
 
+let signedOutAt = 0;
+/** True just after someone chose to sign out, so the next person to sign in starts at Home. */
+export const justSignedOut = () => Date.now() - signedOutAt < 5000;
+
 export async function performLogout({ userId, role, profile } = {}) {
   const uid = userId || getStoredUserId();
   clearPreviousUserIds();
@@ -301,6 +305,7 @@ export async function performLogout({ userId, role, profile } = {}) {
     clearCoupleLocalSession();
   } catch { /* ignore */ }
 
+  signedOutAt = Date.now();
   clearSession();
   _setAuthUser(null);
 }
