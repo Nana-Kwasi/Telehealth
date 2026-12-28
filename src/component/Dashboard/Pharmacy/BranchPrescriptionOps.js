@@ -717,12 +717,12 @@ export default function BranchPrescriptionOps({ profile }) {
                 value={altDraft[i] || ''}
                 onChange={e => setAltDraft(prev => ({ ...prev, [i]: e.target.value }))}
                 placeholder="Suggest alternative drug"
-                disabled={isFinalized || !canManageDrugRow}
+                disabled={isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow}
                 style={{ flex: 1, padding: '0.45rem 0.6rem', borderRadius: 8, border: '1px solid #d1d5db' }}
               />
               <button
                 className="doctor-btn doctor-btn-sm"
-                disabled={saving || isFinalized || !canManageDrugRow || !(altDraft[i] || '').trim() || !(altRationaleDraft[i] || '').trim()}
+                disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || !(altDraft[i] || '').trim() || !(altRationaleDraft[i] || '').trim()}
                 onClick={() => suggestAlt(i)}
               >
                 Suggest
