@@ -1753,6 +1753,9 @@ export default function ClientHome({ profile }) {
         });
       }
 
+      // Work already answered is not new.
+      const answered = (w) => ['submitted', 'completed', 'reviewed'].includes(String(w.status || '').toLowerCase());
+      newContent.worksheets = newContent.worksheets.filter((w) => !answered(w));
       // Update counts
       setNewContentCounts({
         worksheets: newContent.worksheets.length,
