@@ -1,3 +1,5 @@
+import * as HI from '@healthicons/react';
+import EmptyState from '../../Common/EmptyState';
 import React, { useState, useEffect } from 'react';
 import { 
   BookOpen, 
@@ -450,7 +452,7 @@ export default function TherapistResources() {
           const therapistData = therapistSnap.docs[0].data();
           return {
             id: therapistId,
-            name: therapistData.displayName || therapistData.name || 'Unknown Therapist'
+            name: therapistData.displayName || therapistData.name || therapistData.fullName || 'Unknown Therapist'
           };
         }
         return { id: therapistId, name: 'Unknown Therapist' };
@@ -460,7 +462,7 @@ export default function TherapistResources() {
       const namesMap = {};
       therapistData.forEach(therapist => {
         if (therapist) {
-          namesMap[therapist.id] = therapist.name;
+          namesMap[therapist.id] = therapist.id === auth.currentUser?.uid ? 'You' : therapist.name;
         }
       });
       
@@ -2015,6 +2017,16 @@ export default function TherapistResources() {
           </div>
         </div>
       </div>
+
+      {(activeTab === 'worksheets' ? filteredWorksheets : filteredResources).length === 0 && (
+        <EmptyState
+          icon={HI.HealthLiteracy}
+          tone="green"
+          title={searchQuery || filterCategory !== 'all' ? 'Nothing matches your search' : activeTab === 'worksheets' ? 'No worksheets yet' : 'No resources yet'}
+        >
+          {activeTab === 'worksheets' ? 'Create a worksheet and send it to a client to fill in.' : 'Add a guide, video or handout and share it with your clients.'}
+        </EmptyState>
+      )}
 
       {/* Content Grid */}
       <div className="resources-grid">

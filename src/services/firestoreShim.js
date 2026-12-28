@@ -1162,7 +1162,7 @@ async function resolveCollection(path, constraints) {
                 [w.clientId]: {
                   responses: answers,
                   clientName: w.clientName || null,
-                  submittedAt: w.lastSubmittedAt || null,
+                  submittedAt: w.lastSubmittedAt ? Timestamp.fromDate(new Date(w.lastSubmittedAt)) : null,
                 },
               };
             } catch { return undefined; }
@@ -1663,7 +1663,7 @@ export async function getDoc(docRef) {
             ? { [data.clientId]: {
                 responses: wsAnswers,
                 clientName: data.clientName || null,
-                submittedAt: data.lastSubmittedAt || null,
+                submittedAt: data.lastSubmittedAt ? Timestamp.fromDate(new Date(data.lastSubmittedAt)) : null,
               } }
             : undefined,
           lastSubmittedAt: data.lastSubmittedAt || null,

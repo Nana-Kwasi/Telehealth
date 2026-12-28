@@ -189,3 +189,42 @@
 
 /* Room for the floating assistant button; see AiAssistantFab. */
 .has-ai-fab main[class$='-main']::after { content: ''; display: block; height: 5rem; flex-shrink: 0; }
+
+/* Therapist: video calls */
+.therapist-dashboard .video-call-dashboard h2 { font-size: 1.35rem; margin: 0; }
+.therapist-dashboard .scheduled-calls-section::before, .therapist-dashboard .call-card::before,
+.therapist-dashboard .video-call-dashboard h3::after { display: none; }
+.therapist-dashboard .scheduled-calls-section .section-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; }
+.therapist-dashboard .btn-refresh { min-height: 40px; padding: 0 1rem; border: 1px solid #d5e3da; border-radius: 20px; background: #fff; color: #14532d; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+.therapist-dashboard .calls-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+.therapist-dashboard .call-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.15rem; border: 1px solid #e3ebe6; border-radius: 16px; background: #fff; box-shadow: none; transform: none; overflow: visible; }
+.therapist-dashboard .call-card.can-join { border-color: #86c29b; background: #f3faf5; }
+.therapist-dashboard .call-info { flex: 1 1 260px; min-width: 0; text-align: left; }
+.therapist-dashboard .call-header { display: flex; align-items: center; justify-content: flex-start; gap: 0.5rem; margin: 0 0 0.25rem; padding: 0; border: 0; }
+.therapist-dashboard .call-header .vc-call-title { font-size: 1.05rem; margin: 0; padding: 0; text-align: left; border: 0; }
+.therapist-dashboard .call-info p { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; padding: 0; font-size: 0.9rem; color: #475569; }
+.therapist-dashboard .call-actions { margin: 0; padding: 0; }
+.vc-chip { display: inline-block; margin-top: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 12px; background: #e8f4ec; color: #14532d; font-size: 0.78rem; font-weight: 700; text-transform: capitalize; }
+.vc-chip-pending, .vc-chip-requested { background: #fff4dc; color: #7a4b00; }
+.vc-chip-cancelled, .vc-chip-declined, .vc-chip-missed, .vc-chip-no_show { background: #fdeaea; color: #991b1b; }
+.therapist-dashboard .call-countdown { margin: 0; padding: 0.5rem 0.9rem; border: 0; border-radius: 18px; background: #eef4f0; }
+.therapist-dashboard .call-countdown small { color: #14532d; font-size: 0.84rem; font-weight: 700; }
+
+/* Therapist: resources */
+.therapist-dashboard .resources-dashboard .tab-navigation { margin: 0 0 1rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.therapist-dashboard .resources-dashboard .tab-buttons { display: inline-flex; gap: 0.25rem; padding: 0.3rem; border: 1px solid #e3ebe6; border-radius: 26px; background: #fff; }
+.therapist-dashboard .resources-dashboard .tab-button { flex: 0 0 auto; min-height: 42px; padding: 0 1.15rem; border: 0; border-radius: 21px; background: transparent; color: #334155; font-size: 0.92rem; white-space: nowrap; }
+.therapist-dashboard .resources-dashboard .tab-button.active { background: #2f7d43; color: #fff; }
+.therapist-dashboard .resources-dashboard .tab-button::after, .therapist-dashboard .resources-dashboard .resources-controls::before { display: none; }
+.therapist-dashboard .resources-dashboard .resources-controls { display: block; margin: 0 0 1.25rem; padding: 0; border: 0; background: none; box-shadow: none; }
+.therapist-dashboard .resources-dashboard .controls-container { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 0.75rem; max-width: none; margin: 0; padding: 0; }
+.therapist-dashboard .resources-dashboard .search-section { flex: 1 1 280px; max-width: none; margin: 0; }
+.therapist-dashboard .resources-dashboard .search-input { width: 100%; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.therapist-dashboard .resources-dashboard .search-input input { height: 48px; box-sizing: border-box; border-radius: 24px; background: #fff; }
+.therapist-dashboard .resources-dashboard .filter-section { flex: 0 1 260px; display: flex; flex-direction: row; align-items: center; min-width: 0; height: 48px; box-sizing: border-box; margin: 0; padding: 0 1rem; border-radius: 24px; background: #fff; }
+.therapist-dashboard .resources-dashboard .filter-section select { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; }
+@media (max-width: 640px) {
+  .therapist-dashboard .resources-dashboard .filter-section { flex: 1 1 100%; }
+}
+.zc-provider .resources-dashboard .form-section h3, .zc-provider .modal .form-section h3 { padding: 0 0 0.5rem; border-bottom: 1px solid #e3ebe6; border-radius: 0; background: none; color: #14532d; font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.zc-provider .client-section h3:has(+ .client-list:empty) { display: none; }

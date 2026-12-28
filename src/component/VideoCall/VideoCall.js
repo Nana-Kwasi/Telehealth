@@ -636,6 +636,7 @@ import { onAuthStateChanged } from '../../services/authShim';
 import './VideoCall.css';
 import { resolveFileUrl } from '../../utils/fileUrl';
 import Paged from '../Common/Paged';
+import { getJoinWindow } from '../../utils/sessionJoinWindow';
 
 /**
  * One person you can call.
@@ -1383,33 +1384,6 @@ const VideoCall = ({ user }) => {
     }
   };
 
-  const isCallTimeReached = (scheduledTime) => {
-    const now = new Date();
-    const scheduled = scheduledTime.toDate();
-    const timeDiff = scheduled.getTime() - now.getTime();
-    // Allow joining 5 minutes before and up to 30 minutes after scheduled time
-    return timeDiff <= 5 * 60 * 1000 && timeDiff >= -30 * 60 * 1000;
-  };
-
-  const getTimeUntilCall = (scheduledTime) => {
-    const now = new Date();
-    const scheduled = scheduledTime.toDate();
-    const timeDiff = scheduled.getTime() - now.getTime();
-    
-    if (timeDiff <= 0) {
-      return 'Now';
-    } else if (timeDiff < 60 * 1000) {
-      return 'Less than 1 minute';
-    } else if (timeDiff < 60 * 60 * 1000) {
-      const minutes = Math.floor(timeDiff / (60 * 1000));
-      return `${minutes} minute${minutes === 1 ? '' : 's'}`;
-    } else {
-      const hours = Math.floor(timeDiff / (60 * 60 * 1000));
-      const minutes = Math.floor((timeDiff % (60 * 60 * 1000)) / (60 * 1000));
-      return `${hours}h ${minutes}m`;
-    }
-  };
-
   // Check if call can be edited/deleted (not started and user is therapist/creator)
   const canManageCall = (call) => {
     const now = new Date();
@@ -1576,8 +1550,9 @@ const VideoCall = ({ user }) => {
         ) : scheduledCalls.length > 0 ? (
           <div className="calls-grid">
             <Paged items={scheduledCalls}>{(scheduledCalls) => scheduledCalls.map((call) => {
-              const canJoin = isCallTimeReached(call.scheduledTime);
-              const timeUntil = getTimeUntilCall(call.scheduledTime);
+              // The same rule as the client's page, so both can join at the same moment.
+              const { canJoin, state, waitLabel } = getJoinWindow({ scheduledTime: call.scheduledTime, durationMinutes: call.duration });
+              const when = call.scheduledTime?.toDate();
               const canManage = canManageCall(call);
               
               return (
@@ -1618,14 +1593,11 @@ const VideoCall = ({ user }) => {
                     </div>
                     <p>
                       <Clock size={16} />
-                      {call.scheduledTime?.toDate().toLocaleString()}
+                      {when?.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                      {' at '}{when?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {call.duration} minutes
                     </p>
-                    <p>Duration: {call.duration} minutes</p>
-                    {call.notes && <p>Notes: {call.notes}</p>}
-                    <p className="time-until">
-                      {canJoin ? 'Ready to join!' : `Starts in: ${timeUntil}`}
-                    </p>
-                    <p className="call-status">Status: {call.status}</p>
+                    {call.notes && <p>{call.notes}</p>}
+                    <span className={`vc-chip vc-chip-${String(call.status || '').toLowerCase()}`}>{String(call.status || '').replace(/_/g, ' ')}</span>
                   </div>
                   <div className="call-actions">
                     {canJoin ? (
@@ -1639,7 +1611,7 @@ const VideoCall = ({ user }) => {
                       </button>
                     ) : (
                       <div className="call-countdown">
-                        <small>Available {timeUntil === 'Now' ? 'now' : `in ${timeUntil}`}</small>
+                        <small>{state === 'early' ? `Opens ${waitLabel}` : 'Time has passed'}</small>
                       </div>
                     )}
                   </div>
