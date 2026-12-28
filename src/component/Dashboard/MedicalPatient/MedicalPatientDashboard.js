@@ -3741,8 +3741,8 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
       )}
 
       {tab === 'profile' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
-          <div style={card}>
+        <div style={{ display: 'grid', gridTemplateColumns: therapy ? '1fr' : '1fr 1fr', gap: '1.25rem' }}>
+          <div style={card} className={therapy ? 'tc-form' : undefined}>
             <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', fontWeight: 700 }}>Personal Information</h3>
             {[['Full Name', 'name', 'text'], ['Phone Number', 'phone', 'tel'], ['Date of Birth', 'dob', 'date']].map(([label, key, type]) => (
               <div key={key} style={{ marginBottom: '0.75rem' }}>
@@ -3837,7 +3837,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ SECURITY ═══ */}
       {tab === 'security' && (
-        <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ maxWidth: therapy ? 'none' : 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={card}>
             <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', fontWeight: 700 }}>Authentication</h3>
             {/* Real two-step sign-in (/api/v1/auth/2fa). The old toggle only saved a
@@ -3887,7 +3887,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ EMERGENCY ═══ */}
       {tab === 'emergency' && (
-        <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={{ maxWidth: therapy ? 'none' : 720, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.875rem', fontSize: '0.82rem', color: '#92400e' }}>
             {therapy
               ? '⚠️ If you are in danger or thinking of harming yourself, call 112 now. Keep an emergency contact here so your therapist can reach someone if you are at risk.'
@@ -3924,7 +3924,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
 
       {/* ═══ BILLING ═══ */}
       {tab === 'billing' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: therapy ? '1fr' : '1fr 1fr', gap: '1.25rem' }}>
           {!therapy && (
             <div style={card}>
               <h3 style={{ margin: '0 0 0.875rem', fontSize: '1rem', fontWeight: 700 }}>Insurance on File</h3>

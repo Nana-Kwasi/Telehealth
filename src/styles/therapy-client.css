@@ -223,7 +223,27 @@
   .zc-client .client-schedule-appointment-time { font-size: 0.62rem; letter-spacing: 0; white-space: normal; }
 }
 .zc-client .category-badge:empty { display: none; }
-/* Keep the last tile clear of the notification bell. */
-@media (min-width: 901px) { .zc-client .cc-hero { padding-right: 4.5rem; } }
 .zc-client .admin-table-card > p, .zc-client .admin-table-card > div:not([class]), .zc-client .notification-popup-content .notification-date { color: var(--tc-ink-2) !important; }
 .zc-client .crisis-hotline-card { color: inherit; }
+
+/* ── Every page fills the space beside the menu ──
+   Several pages set their own narrow limit, some of them inline. Pop-ups keep theirs. */
+.zc-client .client-main > div:not([role="dialog"]) { max-width: none !important; margin-inline: 0 !important; box-sizing: border-box; }
+.zc-client .client-main > .admin-page > .admin-table-card { max-width: none !important; }
+.zc-client .progress-activities-row .calendar-widget { max-width: none; }
+.zc-client .incident-search-form { max-width: none; }
+.zc-client .mp-settings-therapy > div { max-width: none !important; }
+/* The bell has its own strip at the top, so it never covers a button. The chat fills the screen and keeps it in its header. */
+@media (min-width: 901px) {
+  .zc-client .client-main { box-sizing: border-box; }
+  .zc-client .client-main:not(:has(> .client-messaging-container)) { padding-top: 40px; }
+  body:has(.zc-client) .nh-notif-floating { top: 12px; right: 24px; }
+}
+.zc-client .crisis-hotlines-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.zc-client .tc-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: 1.25rem; }
+.zc-client .tc-form > h3, .zc-client .tc-form > p { grid-column: 1 / -1; }
+.zc-client .tc-form > button { grid-column: 1 / -1; justify-self: start; }
+.zc-client .tc-form > div:has(> :not(label):not(input)) { grid-column: 1 / -1; }
+/* A wide table scrolls inside its own card instead of pushing the page sideways. */
+.zc-client .client-main { min-width: 0; }
+.zc-client .sessions-table-container { max-width: 100%; overflow-x: auto; }
