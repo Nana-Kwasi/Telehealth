@@ -593,7 +593,18 @@ export default function TherapistResources() {
     }
   };
 
+  // Who a "Specific clients" resource is for. The server, the client pages and the app
+  // all read `assignedClients`; the form used to drop the choice, so it reached nobody.
+  const forSpecificClients = resourceForm.targetAudience === 'specific' && resourceForm.targetAudienceType !== 'therapists';
+  const chosenClients = () => (forSpecificClients ? { assignedClients: selectedClients } : { assignedClients: [] });
+  const clientsMissing = () => {
+    if (!forSpecificClients || selectedClients.length) return false;
+    alert('Choose at least one client for this resource.');
+    return true;
+  };
+
   const handleCreateResource = async () => {
+    if (clientsMissing()) return;
     try {
       // Get only the relevant fields for the selected category
       const categoryFields = categories[resourceForm.category]?.fields || [];
@@ -632,6 +643,7 @@ export default function TherapistResources() {
 
       const resourceData = {
         ...relevantFields,
+        ...chosenClients(),
         therapistId: currentUser.uid,
         therapistName: currentUser.displayName || 'Therapist',
         createdAt: serverTimestamp(),
@@ -670,9 +682,11 @@ export default function TherapistResources() {
   };
 
   const handleUpdateResource = async () => {
+    if (clientsMissing()) return;
     try {
       const resourceData = {
         ...resourceForm,
+        ...chosenClients(),
         updatedAt: serverTimestamp()
       };
 
@@ -797,6 +811,7 @@ export default function TherapistResources() {
   };
 
   const openEditModal = (resource) => {
+    const namedClients = resource.assignedClients?.length ? resource.assignedClients : resource.selectedClients || [];
     setSelectedResource(resource);
     setResourceForm({
       title: resource.title || '',
@@ -813,8 +828,9 @@ export default function TherapistResources() {
       fileName: resource.fileName || '',
       fileSize: resource.fileSize || '',
       linkUrl: resource.linkUrl || '',
-      selectedClients: resource.selectedClients || []
+      selectedClients: namedClients
     });
+    setSelectedClients(namedClients);
     setShowEditModal(true);
   };
 

@@ -184,7 +184,7 @@ export default function TherapistDashboard({ profile }) {
       <aside className="therapist-sidebar">
         <div className="sidebar-header">
           {/* Logo */}
-          <BrandLogo tone="dark" badge="Therapist" />
+          <BrandLogo tone="light" badge="Therapist" />
 
           {/* User Card */}
           <div className="user-info">

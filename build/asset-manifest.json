@@ -1,26 +1,29 @@
 {
   "files": {
-    "main.css": "/static/css/main.5b01019a.css",
-    "main.js": "/static/js/main.511c0350.js",
+    "main.css": "/static/css/main.8d7aad4e.css",
+    "main.js": "/static/js/main.f4b55330.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
-    "static/js/455.18faaddf.chunk.js": "/static/js/455.18faaddf.chunk.js",
+    "static/js/455.bad2450b.chunk.js": "/static/js/455.bad2450b.chunk.js",
     "static/media/main.png": "/static/media/main.d5297e50aa932d9b46e5.png",
     "static/media/zencare-emblem.png": "/static/media/zencare-emblem.f97998a0a75351fd4dee.png",
-    "static/media/login.jpg": "/static/media/login.f9bb47a6fff2895988e8.jpg",
     "static/media/patient-hero.jpg": "/static/media/patient-hero.c293e2b6282f05eff67a.jpg",
+    "static/media/login-doctor.webp": "/static/media/login-doctor.0294df3f6b70fb99ffeb.webp",
     "static/media/clinician-hero.jpg": "/static/media/clinician-hero.efc1f8233866a454398f.jpg",
     "static/media/nessahub-logo.png": "/static/media/nessahub-logo.1d04feeff72dd34298ac.png",
+    "static/media/login-hero-bg.jpg": "/static/media/login-hero-bg.98b699cdde8e085a69b5.jpg",
+    "static/media/therapy-home-banner.jpg": "/static/media/therapy-home-banner.1e32c4f52ee853d879eb.jpg",
     "static/media/nessahub-logo-white.png": "/static/media/nessahub-logo-white.56e89d91b32ab7a1c770.png",
+    "static/media/therapy-drawer.jpg": "/static/media/therapy-drawer.321a1e4765cc1367f758.jpg",
     "index.html": "/index.html",
-    "main.5b01019a.css.map": "/static/css/main.5b01019a.css.map",
-    "main.511c0350.js.map": "/static/js/main.511c0350.js.map",
+    "main.8d7aad4e.css.map": "/static/css/main.8d7aad4e.css.map",
+    "main.f4b55330.js.map": "/static/js/main.f4b55330.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
-    "455.18faaddf.chunk.js.map": "/static/js/455.18faaddf.chunk.js.map"
+    "455.bad2450b.chunk.js.map": "/static/js/455.bad2450b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.5b01019a.css",
-    "static/js/main.511c0350.js"
+    "static/css/main.8d7aad4e.css",
+    "static/js/main.f4b55330.js"
   ]
 }

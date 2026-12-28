@@ -99,7 +99,7 @@ export default function ClientResources() {
           const mine = [assignedClientId, currentUser.uid].map(String);
           allResources.push(...shelf.docs
             .map((d) => ({ id: d.id, ...d.data() }))
-            .filter((r) => r.targetAudience !== 'specific' || (r.assignedClients || []).some((c) => mine.includes(String(c))))
+            .filter((r) => r.targetAudience !== 'specific' || [...(r.assignedClients || []), ...(r.selectedClients || [])].some((c) => mine.includes(String(c))))
             // `type` becomes the shelf the item sits on; `mediaType` keeps what it is
             // (image, audio, video…), which is how the viewer knows to display it.
             .map((r) => ({ ...r, content: r.content || r.body || '', mediaType: r.type, type: 'resource' })));
