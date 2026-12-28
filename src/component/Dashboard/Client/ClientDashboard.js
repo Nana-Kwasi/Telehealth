@@ -1,4 +1,3 @@
-import BillingAssistantPanel from '../../Common/BillingAssistantPanel';
 import React from 'react';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
@@ -243,7 +242,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/community" element={<Community side="therapy" />} />
           <Route path="/care-plan" element={<MyCarePlan />} />
           <Route path="/my-records" element={<RecordExplorer title="My records" side="therapy" />} />
-          <Route path="/billing" element={<><BillingAssistantPanel /><ClientBilling /></>} />
+          <Route path="/billing" element={<ClientBilling />} />
           <Route path="/insurance" element={<div className="mp-page"><InsuranceCards accent="#2f7d43" /></div>} />
           <Route path="/notifications" element={<NotificationCentre />} />
           <Route path="/ai-assistant" element={<AiHealthAssistant careService="therapy" />} />

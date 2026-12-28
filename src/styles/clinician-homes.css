@@ -186,3 +186,6 @@
 .mp-screen .mp-page > div { max-width: none !important; }
 .mp-billing-tools > * { padding: 0 !important; margin: 0 0 1.25rem !important; max-width: none !important; }
 @media (max-width: 768px) { .mp-screen > div:not(.mp-page):not(.mp-home):not(.nd-home) { padding: 1rem !important; } }
+
+/* Room for the floating assistant button; see AiAssistantFab. */
+.has-ai-fab main[class$='-main']::after { content: ''; display: block; height: 5rem; flex-shrink: 0; }

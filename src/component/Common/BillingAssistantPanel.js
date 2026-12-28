@@ -162,9 +162,10 @@ function clean(d) { return String(d || '').replace(/\s*\[ref [^\]]+\]/, ''); }
 function day(iso) { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(); }
 function parseList(j) { try { const v = JSON.parse(j || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 
-function printInvoice(inv) {
+/** Opens the invoice ready to print or save as PDF; false when the browser blocked the window. */
+export function printInvoice(inv) {
   const w = window.open('', '_blank', 'width=720,height=900');
-  if (!w) return;
+  if (!w) return false;
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   w.document.write(`<!doctype html><title>Invoice ${esc(inv.invoice_number)}</title>
     <body style="font:14px/1.6 system-ui,sans-serif;padding:48px;color:#111;max-width:640px">
@@ -179,6 +180,7 @@ function printInvoice(inv) {
       <td style="text-align:right"><b>${esc(money(inv.amount_cents, inv.currency))}</b></td></tr></table>
     <p style="margin-top:20px">Status: <b>${esc(inv.status)}</b></p></body>`);
   w.document.close(); w.focus(); w.print();
+  return true;
 }
 
 const S = {

@@ -30,6 +30,7 @@ import {
   getClientRelationshipStatus,
   fetchClientSessions,
   getLastSessionRecord,
+  pastSessions,
   resolveTherapistIdForClient,
   fetchAuthProfileForClient,
   getQuestionnaireGroupedSections,
@@ -431,7 +432,9 @@ export default function ClientDetails() {
   const [therapistName, setTherapistName] = useState('');
   const [sessions, setSessions] = useState([]);
   const [therapyNotes, setTherapyNotes] = useState([]);
-  const [clinicalNotes, setClinicalNotes] = useState([]);
+  const [allClinicalNotes, setClinicalNotes] = useState([]);
+  // Both requests return the same notes, so each one was listed and counted twice.
+  const clinicalNotes = allClinicalNotes.filter((c) => !therapyNotes.some((t) => t.id === c.id));
   const [moodEntries, setMoodEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
@@ -749,7 +752,7 @@ export default function ClientDetails() {
     ? (moodValues.reduce((a, b) => a + b, 0) / moodValues.length).toFixed(1)
     : null;
 
-  const totalSessions = sessions.length;
+  const totalSessions = pastSessions(sessions).length;
   const totalNotes = therapyNotes.length + clinicalNotes.length;
   const lastSession = getLastSessionRecord(sessions);
   const lastSessionLabel = lastSession ? formatSessionDateLabel(lastSession) : null;
@@ -1567,8 +1570,8 @@ export default function ClientDetails() {
             )}
           </div>
 
-          {/* Clinical notes */}
-          <div style={cardStyle}>
+          {/* Clinical notes that are not already in the list above */}
+          {clinicalNotes.length > 0 && <div style={cardStyle}>
             <div style={{ padding: '1.5rem', borderBottom: '1px solid #e2e8f0' }}>
               <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#0f172a' }}>Clinical Notes ({clinicalNotes.length})</h3>
             </div>
@@ -1581,7 +1584,7 @@ export default function ClientDetails() {
                 ))}</Paged>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       )}
 

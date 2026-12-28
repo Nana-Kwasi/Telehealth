@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import Paged from '../../Common/Paged';
 import PaymentsAndRefunds from '../../Common/PaymentsAndRefunds';
+import BillingAssistantPanel, { printInvoice } from '../../Common/BillingAssistantPanel';
+import { api } from '../../../services/apiClient';
 
 export default function ClientBilling() {
   const [billingHistory, setBillingHistory] = useState([]);
@@ -65,15 +67,15 @@ export default function ClientBilling() {
         }
 
         // Fetch billing history
-        const billingQuery = query(
-          collection(db, 'billing'),
-          where('clientId', '==', clientId),
-          orderBy('createdAt', 'desc')
-        );
-        const billingSnapshot = await getDocs(billingQuery);
-        const history = billingSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
+        const invoices = await api('/api/v1/billing/assist/invoices').catch(() => []);
+        const history = (Array.isArray(invoices) ? invoices : []).map((inv) => ({
+          id: inv.id || inv.invoice_number,
+          invoiceNumber: inv.invoice_number,
+          description: String(inv.description || '').replace(/\s*\[ref [^\]]+\]/, ''),
+          amount: Number(inv.amount_cents || 0) / 100,
+          status: inv.status,
+          createdAt: inv.created_at,
+          invoice: inv,
         }));
         setBillingHistory(history);
         setFilteredHistory(history);
@@ -196,20 +198,18 @@ export default function ClientBilling() {
   };
 
   const getTotalAmount = () => {
-    return filteredHistory.reduce((sum, item) => sum + (item.amount || 0), 0);
+    // All paid invoices, whatever the list below is filtered to.
+    return billingHistory.filter((item) => item.status === 'paid').reduce((sum, item) => sum + (item.amount || 0), 0);
   };
 
   const getOutstandingBalance = () => {
-    return filteredHistory
+    return billingHistory
       .filter(item => item.status === 'pending' || item.status === 'failed')
       .reduce((sum, item) => sum + (item.amount || 0), 0);
   };
 
   const downloadInvoice = (invoice) => {
-    // This would typically generate and download a PDF invoice
-    console.log('Downloading invoice:', invoice.invoiceNumber);
-    // For now, just show an alert
-    alert(`Downloading invoice ${invoice.invoiceNumber}`);
+    if (!printInvoice(invoice.invoice)) alert('Please allow pop-ups for this site to open the invoice.');
   };
 
   if (isLoading) {
@@ -227,6 +227,7 @@ export default function ClientBilling() {
         <h1 className="page-title">Billing & Payments</h1>
         <p className="subtitle">Manage your payments and view billing history</p>
       </div>
+      <div className="mp-billing-tools"><BillingAssistantPanel /></div>
       <PaymentsAndRefunds />
 
       {/* Billing Summary */}
@@ -406,7 +407,8 @@ export default function ClientBilling() {
                       <button 
                         className="action-btn"
                         onClick={() => downloadInvoice(item)}
-                        title="Download Invoice"
+                        title="Print or save as PDF"
+                        aria-label={`Print or save invoice ${item.invoiceNumber || ''}`}
                       >
                         <Download size={16} />
                       </button>

@@ -1,0 +1,16 @@
+.nh-notices {
+  position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 100000;
+  display: flex; flex-direction: column; gap: 0.5rem; width: min(460px, calc(100vw - 2rem)); pointer-events: none;
+}
+.nh-notice {
+  pointer-events: auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem;
+  padding: 0.8rem 0.9rem 0.8rem 1.1rem; border-radius: 14px; background: #ffffff; color: #0f172a;
+  border: 1px solid #bbdcc6; border-left: 4px solid #15803d; box-shadow: 0 14px 40px rgba(15, 23, 42, 0.2);
+  font-size: 0.92rem; font-weight: 600; line-height: 1.45; white-space: pre-line; animation: nh-notice-in 0.18s ease-out;
+}
+.nh-notice-bad { border-color: #f3c2c2; border-left-color: #b91c1c; }
+.nh-notice span { min-width: 0; overflow-wrap: anywhere; }
+.nh-notice button { flex-shrink: 0; width: 28px; height: 28px; margin: -3px 0; border: 0; border-radius: 8px; background: transparent; color: #475569; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.nh-notice button:hover { background: #f1f5f9; }
+@keyframes nh-notice-in { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .nh-notice { animation: none; } }

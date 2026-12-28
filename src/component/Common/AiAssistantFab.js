@@ -63,10 +63,20 @@ export default function AiAssistantFab({ clinician = false, careService = null }
   }, [open, close]);
 
   // The therapy client's full assistant page needs no button to the same assistant.
-  if (!available || (careService === 'therapy' && pathname.endsWith('/ai-assistant'))) return null;
+  const hidden = !available || (careService === 'therapy' && pathname.endsWith('/ai-assistant'));
+  const stepAside = CORNER_BUSY.test(pathname);
+
+  // Leaves room under the page, so its last button (Save, usually) can scroll
+  // clear of this one. The journal's Save sat underneath and opened the assistant.
+  const needsRoom = !hidden && !stepAside;
+  useEffect(() => {
+    document.body.classList.toggle('has-ai-fab', needsRoom);
+    return () => document.body.classList.remove('has-ai-fab');
+  }, [needsRoom]);
+
+  if (hidden) return null;
 
   const title = clinician ? 'NessaHub Clinical Assistant' : 'NessaHub Assistant';
-  const stepAside = CORNER_BUSY.test(pathname);
   const label = clinician ? 'AI Assistant' : careService === 'therapy' ? 'Ask Nessa' : 'Ask AI';
 
   return (

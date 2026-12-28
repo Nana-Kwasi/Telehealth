@@ -9,6 +9,10 @@ import './styles/therapy-client-colours.css';
 import './styles/therapist-colours.css';
 import './styles/therapy-client.css';
 import './styles/clinician-homes.css';
+import './styles/notice.css';
+import { installNotices } from './utils/notice';
+
+installNotices();
 
 const container = document.getElementById('root');
 const root = createRoot(container);

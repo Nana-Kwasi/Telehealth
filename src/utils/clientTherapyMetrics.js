@@ -389,6 +389,13 @@ const QUESTIONNAIRE_SKIP = new Set([
   'clientEmail',
   'password',
   'uid',
+  // Record keys and the raw stored blobs, not answers.
+  'clientId',
+  'userId',
+  'preferencesJson',
+  'fullName',
+  'profileId',
+  'metadataJson',
 ]);
 
 export function getQuestionnaireOverviewRows(client) {
