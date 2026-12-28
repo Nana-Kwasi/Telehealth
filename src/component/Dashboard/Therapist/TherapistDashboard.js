@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import CarePlanComposer from '../../Common/CarePlanComposer';
 import ReferralComposer from '../../Common/ReferralComposer';
@@ -235,7 +236,7 @@ export default function TherapistDashboard({ profile }) {
       {/* Main Content */}
       <main className="therapist-main">
         <ForcedPasswordChangeOverlay profile={profile} firestoreCollection="therapists" />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<TherapistHome profile={profile} />} />
           <Route path="/clients" element={<TherapistClients profile={profile} />} />
           <Route path="/staff" element={<TherapistMessages />} />
@@ -274,7 +275,7 @@ export default function TherapistDashboard({ profile }) {
           <Route path="/reports/:reportId" element={<ReportDetails />} />
           <Route path="/notifications" element={<Notifications />} />
           {isAdmin && <Route path="/logs" element={<TherapistLogs />} />}
-        </Routes>
+        </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}
         <AiAssistantFab clinician />

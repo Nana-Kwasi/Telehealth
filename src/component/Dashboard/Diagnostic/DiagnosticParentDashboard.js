@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
 import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -620,7 +621,7 @@ export default function DiagnosticParentDashboard({ profile, type = 'lab' }) {
           profile={profile}
           firestoreCollection={type === 'lab' ? 'labs' : 'scanCenters'}
         />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<DiagOverview type={type} profile={profile} mode="parent" />} />
           <Route path="/orders/:orderId" element={<DiagOrderDetail type={type} />} />
           <Route path="/orders" element={<DiagWorklist type={type} profile={profile} mode="parent" />} />
@@ -633,7 +634,7 @@ export default function DiagnosticParentDashboard({ profile, type = 'lab' }) {
           <Route path="/branches" element={<ParentBranches type={type} profile={profile} />} />
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType={type} />} />
           <Route path="/settings" element={<DiagSettings type={type} profile={profile} mode="parent" />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

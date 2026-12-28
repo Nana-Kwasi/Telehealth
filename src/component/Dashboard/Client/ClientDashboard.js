@@ -1,4 +1,5 @@
 import React from 'react';
+import PageGuard from '../../Common/PageGuard';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -222,7 +223,7 @@ export default function ClientDashboard({ profile }) {
         <PhoneVerifyBanner />
         {/* Medicine billed to their insurer, waiting for them to confirm receipt. */}
         <ClaimConfirmations />
-        <Routes>
+        <PageGuard><Routes>
           <Route
             path="/"
             element={isSecondOpinion
@@ -259,7 +260,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/therapist/:therapistId" element={<TherapistDetails />} />
           <Route path="/resources/worksheet/:worksheetId" element={<WorksheetView />} />
           <Route path="/resources/note/:noteId" element={<NoteView />} />
-        </Routes>
+        </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}
         <AiAssistantFab careService="therapy" />

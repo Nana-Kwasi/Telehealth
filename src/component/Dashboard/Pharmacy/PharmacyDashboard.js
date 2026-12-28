@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { ProviderClaims, ProviderPreauthList } from '../../Common/ProviderInsurance';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut, updatePassword } from '../../../services/authShim';
@@ -162,7 +163,7 @@ export default function PharmacyDashboard({ profile }) {
           </div>
         )}
 
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/"              element={<PharmacyOverview      profile={profile} />} />
           <Route path="/branches/:branchId" element={<PharmacyBranchDetail profile={profile} />} />
           <Route path="/branches"      element={<PharmacyBranches      profile={profile} />} />
@@ -175,7 +176,7 @@ export default function PharmacyDashboard({ profile }) {
           <Route path="/formulary"     element={<FormularyManager />} />
           <Route path="/report-issue"  element={<GlobalReportForm profile={profile} reporterType="pharmacy_parent" />} />
           <Route path="/settings"      element={<PharmacySettings      profile={profile} />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

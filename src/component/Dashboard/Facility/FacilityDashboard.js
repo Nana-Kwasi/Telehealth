@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth } from '../../../services/firestoreShim';
@@ -398,7 +399,7 @@ export default function FacilityDashboard({ profile }) {
       <main className="pharmacy-main">
         <RoleAssistant kind="facility" accent="#0f766e" />
         <ForcedPasswordChangeOverlay profile={profile} firestoreCollection="auth" />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<Overview facility={facility} />} />
           <Route path="/check-in" element={<CheckIn facility={facility} />} />
           <Route path="/visits/:visitId" element={<VisitWorkspace />} />
@@ -409,7 +410,7 @@ export default function FacilityDashboard({ profile }) {
           <Route path="/staff" element={<Staff facility={facility} />} />
           <Route path="/security" element={<Page title="Security"><TwoStepSignIn /></Page>} />
           <Route path="/insurance" element={<div className="pharmacy-page"><InsuranceNetworks accent="#1d4ed8" /></div>} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

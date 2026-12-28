@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import * as HI from '@healthicons/react';
 import { EmptyLine, IconBubble } from '../../Common/EmptyState';
 import { ProviderClaims, ProviderPreauthList } from '../../Common/ProviderInsurance';
@@ -800,7 +801,7 @@ export default function BranchDashboard({ profile }) {
             </div>
           </div>
         )}
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/"              element={<BranchOverview      profile={profile} />} />
           <Route path="/prescriptions" element={<BranchPrescriptions profile={profile} />} />
           <Route path="/prescriptions/:rxId" element={<BranchPrescriptionOps profile={profile} />} />
@@ -813,7 +814,7 @@ export default function BranchDashboard({ profile }) {
           <Route path="/walkin" element={<Navigate to="/dashboard/prescriptions#branch-walkin-verify" replace />} />
           <Route path="/report-issue"  element={<GlobalReportForm profile={profile} reporterType="pharmacy_branch" />} />
           <Route path="/settings"      element={<BranchSettings profile={profile} />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

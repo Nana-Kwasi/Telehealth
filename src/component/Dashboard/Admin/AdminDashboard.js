@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth, db } from '../../../services/firestoreShim';
@@ -209,7 +210,7 @@ export default function AdminDashboard({ profile }) {
         {forcedPwCollection ? (
           <ForcedPasswordChangeOverlay profile={profile} firestoreCollection={forcedPwCollection} />
         ) : null}
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/"                    element={<AdminOverview profile={profile} />} />
           <Route path="/users"               element={<AdminUserManagement />} />
           <Route path="/users/:col/:userId"  element={<AdminUserDetail />} />
@@ -247,7 +248,7 @@ export default function AdminDashboard({ profile }) {
           <Route path="/system-config"       element={<AdminSystemConfig />} />
           <Route path="/super-admins"        element={<AdminTeam />} />
           <Route path="/settings"            element={<AdminSettings />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

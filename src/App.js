@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
+import PageGuard from './component/Common/PageGuard';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Home from './component/Home/Home';
 import Questionnaire from './component/Questionnaire/Questionnaire';
@@ -319,7 +320,7 @@ export default function App() {
         <DashboardLocationGate role={session.role} profile={session.profile} activePath={location.pathname} />
         {/* ☰ menu for dashboards on phones and tablets */}
         <ResponsiveNav />
-        <Routes>
+        <PageGuard><Routes>
           {/* ── Public ── */}
           <Route path="/"              element={<Home />} />
           <Route path="/teen/parent-guardian" element={<ParentGuardianInfo />} />
@@ -395,7 +396,7 @@ export default function App() {
           } />
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></PageGuard>
       </div>
     </div>
   );

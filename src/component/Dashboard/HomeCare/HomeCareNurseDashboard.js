@@ -1,4 +1,5 @@
 import React from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -126,7 +127,7 @@ function NurseDashboardShell({ profile }) {
 
       <main className="hcn-main">
         <ForcedPasswordChangeOverlay profile={profile} firestoreCollection="homeCareNurses" />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<HomeCareNurseHome />} />
           <Route path="/bookings" element={<HomeCareNurseBookings />} />
           <Route path="/account" element={<HomeCareNurseAccount />} />
@@ -139,7 +140,7 @@ function NurseDashboardShell({ profile }) {
           <Route path="/documents" element={<Navigate to="/dashboard/account?tab=documents" replace />} />
           <Route path="/earnings" element={<Navigate to="/dashboard/account?tab=earnings" replace />} />
           <Route path="/notifications" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

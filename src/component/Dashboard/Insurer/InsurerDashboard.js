@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth } from '../../../services/firestoreShim';
@@ -63,7 +64,7 @@ export default function InsurerDashboard({ profile }) {
       <main className="pharmacy-main">
         <RoleAssistant kind="insurer" accent="#1d4ed8" />
         <ForcedPasswordChangeOverlay profile={profile} firestoreCollection="auth" />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<InsOverview me={me} />} />
           <Route path="/claims" element={<InsClaims me={me} initialStatus={location.state?.status} />} />
           <Route path="/preauth" element={<InsPreauth me={me} />} />
@@ -79,7 +80,7 @@ export default function InsurerDashboard({ profile }) {
           <Route path="/staff" element={<InsStaff me={me} />} />
           <Route path="/audit" element={<InsAudit me={me} />} />
           <Route path="/settings" element={<InsSettings me={me} onChanged={() => get(`${INS}/me`).then(setMe).catch(() => {})} />} />
-        </Routes>
+        </Routes></PageGuard>
       </main>
     </div>
   );

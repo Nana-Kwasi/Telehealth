@@ -2,6 +2,7 @@ import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hoo
 import { collectAt, allCollected } from '../../../utils/pharmacyTransfers';
 import { plainWhen, plainFrequency } from '../../../utils/doseTimes';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import LabValues from '../../Common/LabValues';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import ClientWellness from '../../Common/ClientWellness';
@@ -5219,7 +5220,7 @@ export default function MedicalPatientDashboard({ profile }) {
         <PhoneVerifyBanner />
         <ClaimConfirmations />
         <div className="mp-screen">
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/"              element={<MedPatHome          profile={profile} />} />
           <Route path="/appointments"  element={<MedPatAppointments  profile={profile} />} />
           <Route path="/video"         element={<MedPatVideoCalls    profile={profile} />} />
@@ -5243,7 +5244,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/my-records" element={<RecordExplorer title="My records" side="medical" />} />
           <Route path="/ai-assistant"  element={<AiHealthAssistant careService="medical" />} />
           <Route path="/notifications" element={<NotificationCentre />} />
-        </Routes>
+        </Routes></PageGuard>
         </div>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}

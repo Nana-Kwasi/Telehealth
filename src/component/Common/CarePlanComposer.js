@@ -22,6 +22,8 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
   const [summary, setSummary] = useState('');
   const [proposed, setProposed] = useState(null);   // what the model returned, for edit detection
   const [auditId, setAuditId] = useState(null);
+  const [draftId, setDraftId] = useState(null);
+  const [plans, setPlans] = useState([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState('');
@@ -104,6 +106,32 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
     }
   };
 
+  const loadPlans = async () => {
+    try { const rows = await api('/api/v1/care-plans'); setPlans(Array.isArray(rows) ? rows : []); } catch { setPlans([]); }
+  };
+  useEffect(() => { loadPlans(); }, []);
+
+  const startNew = () => {
+    setPatientId(''); setInstructions(''); setPlan(null); setSummary(''); setProposed(null);
+    setAuditId(null); setDraftId(null); setTopic(''); setExplainNote('');
+  };
+
+  // The plan belongs to one person: never carry it over to someone else.
+  const choosePatient = (id) => {
+    if (patientId && String(id) !== String(patientId)) { setPlan(null); setSummary(''); setProposed(null); setAuditId(null); setDraftId(null); }
+    setPatientId(id);
+  };
+
+  const resume = (r) => {
+    let p = {};
+    try { p = JSON.parse(r.plan_json || '{}') || {}; } catch { p = {}; }
+    setPatientId(r.patient_id); setInstructions(r.source_instructions || ''); setPlan(p);
+    setSummary(r.patient_summary || ''); setProposed(r.ai_edited ? '' : JSON.stringify(p));
+    setAuditId(r.ai_audit_id || null); setDraftId(r.id); setExplainNote('');
+    setError(''); setSaved('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const save = async (approve) => {
     if (!patientId) { setError('Choose the patient this plan is for.'); return; }
     setBusy(approve ? 'Approving…' : 'Saving…'); setError(''); setSaved('');
@@ -118,6 +146,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
           patientSummary: summary,
           visibleToPatient: approve,
           approve,
+          draftId,
           aiAssisted: Boolean(auditId),
           aiAuditId: auditId,
           // Edited when what is being saved differs from what was proposed.
@@ -127,6 +156,9 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
       setSaved(res.status === 'active'
         ? `Approved. The ${who} can now see their plan.`
         : `Saved as a draft. The ${who} cannot see it yet.`);
+      // Start clean after approving, so a second click cannot share it twice.
+      if (res.status === 'active') startNew(); else setDraftId(res.id);
+      loadPlans();
     } catch (e) {
       setError(e?.message || 'That could not be saved.');
     } finally {
@@ -169,7 +201,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
 
       <section style={S.card}>
         <label style={S.label}>{Who}</label>
-        <select style={S.input} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
+        <select style={S.input} value={patientId} onChange={(e) => choosePatient(e.target.value)}>
           <option value="">Choose a {who}…</option>
           {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -289,6 +321,24 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
           </section>
         </>
       ) : null}
+
+      {plans.length ? (
+        <section style={S.card}>
+          <h2 style={S.h2}>Your plans</h2>
+          {plans.map((r) => (
+            <div key={r.id} style={S.planRow}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ fontSize: '0.88rem', color: '#15173a' }}>{r.patient_name || Who}</strong>
+                <p style={{ ...S.hint, margin: '0.15rem 0 0' }}>{r.patient_summary || r.source_instructions}</p>
+              </div>
+              <span style={{ ...S.hint, margin: 0, whiteSpace: 'nowrap' }}>
+                {r.is_draft ? 'Draft' : 'Shared'} · {new Date(r.approved_at || r.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
+              {r.is_draft ? <button type="button" style={{ ...S.ghost, marginTop: 0 }} onClick={() => resume(r)}>Continue</button> : null}
+            </div>
+          ))}
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -321,6 +371,7 @@ const S = {
     width: 44, height: 44, flexShrink: 0, borderRadius: 14,
     background: '#eef2ff', color: '#2a3ea8',
   },
+  planRow: { display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.7rem 0', borderTop: '1px solid #eef0f5' },
   h1: { margin: 0, fontSize: '1.3rem', fontWeight: 800, color: '#15173a' },
   h2: { margin: '0 0 0.9rem', fontSize: '1rem', fontWeight: 800, color: '#15173a' },
   lead: { margin: '0.2rem 0 0', fontSize: '0.87rem', lineHeight: 1.55, color: '#565c6e' },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import PageGuard from '../../Common/PageGuard';
 import { ProviderPreauthList, LicencePanel } from '../../Common/ProviderInsurance';
 import AiAssistantFab from '../../Common/AiAssistantFab';
 import CarePlanComposer from '../../Common/CarePlanComposer';
@@ -165,7 +166,7 @@ export default function DoctorDashboard({ profile }) {
 
       <main className="doctor-main">
         <ForcedPasswordChangeOverlay profile={profile} firestoreCollection="doctors" />
-        <Routes>
+        <PageGuard><Routes>
           <Route path="/" element={<DoctorHome profile={profile} />} />
           <Route path="/patients" element={<DoctorPatients profile={profile} />} />
           <Route path="/patients/:patientId" element={<DoctorPatientDetail profile={profile} />} />
@@ -198,7 +199,7 @@ export default function DoctorDashboard({ profile }) {
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType="doctor" />} />
           <Route path="/settings" element={<><div className="doctor-page" style={{ paddingBottom: 0 }}><LicencePanel /></div><DoctorSettings profile={profile} /></>} />
           <Route path="/preauth" element={<ProviderPreauthList title="Insurer approvals" />} />
-        </Routes>
+        </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}
         <AiAssistantFab clinician />
