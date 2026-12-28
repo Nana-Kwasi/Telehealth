@@ -250,7 +250,7 @@ export default function TherapistDashboard({ profile }) {
           <Route path="/prescriptions" element={<TherapistPrescriptions profile={profile} />} />
           <Route path="/diagnostic-order" element={<TherapistDiagnosticOrder profile={profile} />} />
           <Route path="/diagnostic-results" element={<DoctorDiagnosticResults profile={profile} />} />
-          <Route path="/prescription-requests" element={<PrescriptionRequestsInbox />} />
+          <Route path="/prescription-requests" element={<PrescriptionRequestsInbox people="clients" />} />
           <Route path="/care-plans" element={<CarePlanComposer role="THERAPIST" />} />
           <Route path="/documents" element={<AdminDocComposer role="THERAPIST" />} />
           <Route path="/referrals" element={<ReferralComposer role="THERAPIST" />} />
@@ -260,7 +260,7 @@ export default function TherapistDashboard({ profile }) {
           <Route path="/promotions" element={<ProviderPromotions />} />
           <Route path="/fee-offers" element={<ProviderPricePromotions />} />
           <Route path="/wellness" element={<ProviderWellness audience="my_clients" peopleNoun="clients" />} />
-          <Route path="/feedback" element={<FeedbackResults />} />
+          <Route path="/feedback" element={<FeedbackResults title="Client feedback" />} />
           <Route path="/ai-assistant" element={<AiClinicalAssistant role="THERAPIST" />} />
           <Route path="/check-ins" element={<ClinicianFollowUps role="THERAPIST" />} />
           <Route path="/notifications" element={<NotificationCentre />} />

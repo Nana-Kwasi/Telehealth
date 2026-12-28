@@ -26,7 +26,7 @@ const ROUTE_LABEL = {
 };
 const btn = (bg, color = '#fff', border = 'none') => ({ padding: '0.5rem 0.9rem', borderRadius: 10, border, background: bg, color, fontWeight: 700, cursor: 'pointer', fontSize: '0.82rem' });
 
-export default function PrescriptionRequestsInbox() {
+export default function PrescriptionRequestsInbox({ people = "patients" }) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState('open');
   const [rows, setRows] = useState([]);
@@ -89,7 +89,7 @@ export default function PrescriptionRequestsInbox() {
   return (
     <div className="doctor-page" style={{ padding: '1.25rem' }}>
       <h1 style={{ margin: '0 0 0.25rem', fontSize: '1.4rem' }}>Prescription Requests</h1>
-      <p style={{ margin: '0 0 1rem', color: '#64748b', fontSize: '0.9rem' }}>Refill and new prescription requests from your patients.</p>
+      <p style={{ margin: '0 0 1rem', color: '#64748b', fontSize: '0.9rem' }}>Refill and new prescription requests from your {people}.</p>
 
       <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         {FILTERS.map(([key, label]) => (

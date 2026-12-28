@@ -23,6 +23,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
   const [checked, setChecked] = useState(false);
   const [proposed, setProposed] = useState(null);
   const [auditId, setAuditId] = useState(null);
+  const [draftId, setDraftId] = useState(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
@@ -83,7 +84,11 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
     })();
   }, [role]);
 
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k, v) => {
+    // The packet belongs to one person: never carry it over to someone else.
+    if (k === 'patientId' && String(v) !== String(form.patientId)) { setPacket(null); setAuditId(null); setChecked(false); setDraftId(null); }
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
   const assemble = async () => {
     setBusy('Assembling…'); setError(''); setDone('');
@@ -111,6 +116,26 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
     setAuditId(null);
   };
 
+  // Pick a saved draft up where it was left.
+  const resume = (r) => {
+    const p = {
+      clinicalSummary: r.clinical_summary || '', relevantHistory: r.relevant_history || '',
+      currentMedications: r.current_medications || '', relevantResults: r.relevant_results || '',
+    };
+    setForm({ patientId: r.patient_id, specialty: r.specialty || '', reason: r.reason || '' });
+    setPacket(p);
+    setProposed(r.ai_edited ? '' : JSON.stringify(p));
+    setAuditId(r.ai_audit_id || null);
+    setChecked(false);
+    setSendMode(r.recipient_email ? 'email' : 'clinician');
+    setRecipient(r.recipient_id ? { id: r.recipient_id, name: r.recipient_name } : null);
+    setRecipientEmail(r.recipient_email || '');
+    setRecipientName(r.recipient_email ? r.recipient_name || '' : '');
+    setDraftId(r.id);
+    setError(''); setDone('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const save = async (submit) => {
     setBusy(submit ? 'Submitting…' : 'Saving…'); setError(''); setDone('');
     try {
@@ -123,6 +148,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
           currentMedications: packet?.currentMedications || '',
           relevantResults: packet?.relevantResults || '',
           submit,
+          draftId,
           aiAssisted: Boolean(auditId),
           aiAuditId: auditId,
           checkedAgainstRecord: checked,
@@ -134,6 +160,13 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
       });
       const toWho = sendMode === 'clinician' ? recipient?.name : (recipientName.trim() || recipientEmail.trim());
       setDone(res.status === 'submitted' ? `Referral sent to ${toWho}. A copy is in your email.` : 'Saved as a draft.');
+      if (res.status === 'submitted') {
+        // Start clean: a second tap must not send the same referral again.
+        setForm({ patientId: '', specialty: '', reason: '' }); setPacket(null); setChecked(false); setProposed(null); setAuditId(null);
+        setRecipient(null); setRecipientEmail(''); setRecipientName(''); setSearch(''); setDraftId(null);
+      } else {
+        setDraftId(res.id);
+      }
       loadHistory();
     } catch (e) {
       setError(e?.message || 'That could not be saved.');
@@ -313,7 +346,8 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
           </div>
         ) : null}
         {listTab === 'sent' ? (history || []).map((r) => (
-          <div key={r.id} className="rf-row">
+          <details key={r.id} className="rf-received">
+            <summary className="rf-row">
             <span className="rf-row-icon"><Share2 size={16} /></span>
             <div className="rf-row-body">
               <strong>{r.patient_name || nameOf(r.patient_id)}{r.specialty ? ` → ${r.specialty}` : ''}</strong>
@@ -323,7 +357,18 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
               <span className={`rf-status ${r.status}`}>{r.status === 'submitted' ? 'Sent' : 'Draft'}</span>
               <small>{new Date(r.submitted_at || r.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
             </div>
-          </div>
+            </summary>
+            <div className="rf-received-body">
+              {[['Reason', r.reason], ['Clinical summary', r.clinical_summary], ['Relevant history', r.relevant_history],
+                ['Current medications', r.current_medications], ['Relevant results', r.relevant_results]]
+                .filter(([, v]) => v).map(([k, v]) => (
+                  <div key={k}><h4>{k}</h4><p>{v}</p></div>
+                ))}
+              {r.status !== 'submitted' ? (
+                <button type="button" className="rf-btn" onClick={() => resume(r)}>Continue this draft</button>
+              ) : null}
+            </div>
+          </details>
         )) : (received || []).map((r) => (
           <details key={r.id} className="rf-received">
             <summary className="rf-row">
@@ -351,7 +396,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
 }
 
 // "Doctor · Cardiology", or just the role when no specialty is on the profile.
-const roleLine = (c) => [c.role === 'DOCTOR' ? 'Doctor' : 'Therapist', c.specialty].filter(Boolean).join(' · ');
+const roleLine = (c) => [c.role === 'DOCTOR' ? 'Doctor' : c.role ? 'Therapist' : '', c.specialty].filter(Boolean).join(' · ');
 
 const MEDICAL_SPECIALTIES = ['Cardiology', 'Dermatology', 'Endocrinology', 'Gastroenterology', 'Neurology', 'Orthopaedics', 'Psychiatry'];
 const THERAPY_SPECIALTIES = ['Psychiatry', 'Psychology', 'Couples therapy', 'Addiction services', 'Family therapy', 'GP / primary care'];

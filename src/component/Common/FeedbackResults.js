@@ -12,7 +12,7 @@ import Paged from './Paged';
  * useful; a provider reading one named patient's private complaint about
  * unrelated care is not.
  */
-export default function FeedbackResults() {
+export default function FeedbackResults({ title = 'Patient feedback' }) {
   const [rows, setRows]       = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState('');
@@ -32,7 +32,7 @@ export default function FeedbackResults() {
 
   return (
     <div style={{ padding: '1.5rem', maxWidth: 900 }}>
-      <h1 style={{ margin: '0 0 0.25rem', fontSize: '1.35rem' }}>Patient feedback</h1>
+      <h1 style={{ margin: '0 0 0.25rem', fontSize: '1.35rem' }}>{title}</h1>
       <p style={{ margin: '0 0 1.25rem', color: '#64748b', fontSize: '0.9rem' }}>
         Results from platform feedback surveys. Responses are anonymous.
       </p>

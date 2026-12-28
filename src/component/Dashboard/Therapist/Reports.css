@@ -114,7 +114,9 @@
   background: white;
 }
 
-.search-icon {
+.search-input-group > .search-icon {
+  position: static;
+  transform: none;
   color: var(--text-muted);
   margin-right: 0.75rem;
   flex-shrink: 0;
@@ -123,9 +125,11 @@
 
 .search-input-group:focus-within .search-icon { color: var(--th-indigo); }
 
-.search-input {
+.search-input-group > .search-input {
   flex: 1;
+  min-width: 0;
   border: none;
+  box-shadow: none;
   background: transparent;
   outline: none;
   font-size: 0.9rem;
