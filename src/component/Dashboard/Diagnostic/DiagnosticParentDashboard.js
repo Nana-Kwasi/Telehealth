@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import PageGuard from '../../Common/PageGuard';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
-import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOut, sendPasswordResetEmail } from '../../../services/authShim';
 import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from '../../../services/firestoreShim';
 import { initializeApp, getApps } from '../../../services/authShim';
@@ -634,6 +634,7 @@ export default function DiagnosticParentDashboard({ profile, type = 'lab' }) {
           <Route path="/branches" element={<ParentBranches type={type} profile={profile} />} />
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType={type} />} />
           <Route path="/settings" element={<DiagSettings type={type} profile={profile} mode="parent" />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

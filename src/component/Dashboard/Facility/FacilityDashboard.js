@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PageGuard from '../../Common/PageGuard';
-import { Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth } from '../../../services/firestoreShim';
 import { api } from '../../../services/apiClient';
@@ -410,6 +410,7 @@ export default function FacilityDashboard({ profile }) {
           <Route path="/staff" element={<Staff facility={facility} />} />
           <Route path="/security" element={<Page title="Security"><TwoStepSignIn /></Page>} />
           <Route path="/insurance" element={<div className="pharmacy-page"><InsuranceNetworks accent="#1d4ed8" /></div>} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

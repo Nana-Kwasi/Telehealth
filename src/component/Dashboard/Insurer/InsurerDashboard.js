@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PageGuard from '../../Common/PageGuard';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth } from '../../../services/firestoreShim';
 import ForcedPasswordChangeOverlay from '../../Common/ForcedPasswordChangeOverlay';
@@ -80,6 +80,7 @@ export default function InsurerDashboard({ profile }) {
           <Route path="/staff" element={<InsStaff me={me} />} />
           <Route path="/audit" element={<InsAudit me={me} />} />
           <Route path="/settings" element={<InsSettings me={me} onChanged={() => get(`${INS}/me`).then(setMe).catch(() => {})} />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PageGuard from '../../Common/PageGuard';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { doc, getDoc } from '../../../services/firestoreShim';
 import { auth, db } from '../../../services/firestoreShim';
@@ -101,6 +101,7 @@ export default function DiagnosticBranchDashboard({ profile, type = 'lab' }) {
           <Route path="/reports" element={<DiagReports type={type} mode="branch" />} />
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType={type === 'lab' ? 'lab_branch' : 'scan_branch'} />} />
           <Route path="/settings" element={<DiagSettings type={type} profile={profile} mode="branch" />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

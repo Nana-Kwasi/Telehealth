@@ -9,7 +9,7 @@ import { CommunityModeration } from '../../Common/Community';
 import { usePlatformFeatures, featureOn } from '../../Common/platformFeatures';
 import EarningsPage from '../../Common/EarningsPage';
 import AdminDocComposer from '../../Common/AdminDocComposer';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Users, MessageSquare, Video, Calendar, BookOpen, Settings, LogOut, Clock, FileText, Flag, Activity, Heart, Gift, Leaf, Star, Bell, Sparkles, ClipboardList, Tag, Share2, FileSignature, Pill, FlaskConical, ArrowLeftRight, Wallet,
   ShieldCheck as ModIcon,
@@ -275,6 +275,7 @@ export default function TherapistDashboard({ profile }) {
           <Route path="/reports/:reportId" element={<ReportDetails />} />
           <Route path="/notifications" element={<Notifications />} />
           {isAdmin && <Route path="/logs" element={<TherapistLogs />} />}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}

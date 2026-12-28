@@ -10,7 +10,7 @@ import { CommunityModeration } from '../../Common/Community';
 import { usePlatformFeatures, featureOn } from '../../Common/platformFeatures';
 import EarningsPage from '../../Common/EarningsPage';
 import AdminDocComposer from '../../Common/AdminDocComposer';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Users, Calendar, MessageSquare, FileText, Settings, LogOut, Activity, Video, Pill, Star, BarChart3, LayoutDashboard, FlaskConical, ClipboardList, Gift, Leaf, Bell, Sparkles, Tag, Share2, FileSignature, ArrowLeftRight, Wallet,
   ShieldCheck as ModIcon,
@@ -199,6 +199,7 @@ export default function DoctorDashboard({ profile }) {
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType="doctor" />} />
           <Route path="/settings" element={<><div className="doctor-page" style={{ paddingBottom: 0 }}><LicencePanel /></div><DoctorSettings profile={profile} /></>} />
           <Route path="/preauth" element={<ProviderPreauthList title="Insurer approvals" />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}

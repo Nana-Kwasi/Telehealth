@@ -814,6 +814,7 @@ export default function BranchDashboard({ profile }) {
           <Route path="/walkin" element={<Navigate to="/dashboard/prescriptions#branch-walkin-verify" replace />} />
           <Route path="/report-issue"  element={<GlobalReportForm profile={profile} reporterType="pharmacy_branch" />} />
           <Route path="/settings"      element={<BranchSettings profile={profile} />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

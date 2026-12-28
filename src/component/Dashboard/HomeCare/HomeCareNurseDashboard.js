@@ -140,6 +140,7 @@ function NurseDashboardShell({ profile }) {
           <Route path="/documents" element={<Navigate to="/dashboard/account?tab=documents" replace />} />
           <Route path="/earnings" element={<Navigate to="/dashboard/account?tab=earnings" replace />} />
           <Route path="/notifications" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

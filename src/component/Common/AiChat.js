@@ -808,7 +808,8 @@ export default function AiChat({ clinician = false, embedded = false, careServic
             title={clinician ? 'Clinical assistant' : 'Assistant'} />
         </div>
       ) : (
-      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end',
+      // The box takes the first line on its own: beside the buttons it was two words wide.
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center',
                     borderTop: '1px solid #e2e8f0', paddingTop: '0.85rem', marginTop: '0.85rem' }}>
         <input ref={fileRef} type="file" accept="image/*,application/pdf"
           style={{ display: 'none' }}
@@ -853,11 +854,11 @@ export default function AiChat({ clinician = false, embedded = false, careServic
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
           }}
-          style={{ flex: 1, padding: '0.7rem 0.9rem', border: '1px solid #cbd5e1',
+          style={{ order: -1, flex: '1 0 100%', padding: '0.7rem 0.9rem', border: '1px solid #cbd5e1',
                    borderRadius: 12, fontSize: '0.92rem', fontFamily: 'inherit',
                    resize: 'none', boxSizing: 'border-box' }} />
         <button onClick={() => send()} disabled={!input.trim() || busy}
-          style={{ background: 'var(--tc-accent, #1d4ed8)', color: '#fff', border: 'none', borderRadius: 12,
+          style={{ marginLeft: 'auto', background: 'var(--tc-accent, #1d4ed8)', color: '#fff', border: 'none', borderRadius: 12,
                    padding: '0.75rem 1.2rem', fontWeight: 700, cursor: 'pointer',
                    opacity: !input.trim() || busy ? 0.4 : 1 }}>
           {busy ? '…' : 'Send'}

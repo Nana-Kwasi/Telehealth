@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PageGuard from '../../Common/PageGuard';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from '../../../services/authShim';
 import { auth, db } from '../../../services/firestoreShim';
 import { doc, getDoc } from '../../../services/firestoreShim';
@@ -248,6 +248,7 @@ export default function AdminDashboard({ profile }) {
           <Route path="/system-config"       element={<AdminSystemConfig />} />
           <Route path="/super-admins"        element={<AdminTeam />} />
           <Route path="/settings"            element={<AdminSettings />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
       </main>
     </div>

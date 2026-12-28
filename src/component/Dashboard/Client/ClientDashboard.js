@@ -1,7 +1,7 @@
 import React from 'react';
 import PageGuard from '../../Common/PageGuard';
 import AiAssistantFab from '../../Common/AiAssistantFab';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, MessageSquare, Video, Calendar, BookOpen, CreditCard, Settings, HelpCircle, LogOut, User, Bell, Sparkles, Pill, Leaf, ClipboardList, Search, Clock,
   FlaskConical, PenLine, Users,
@@ -260,6 +260,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/therapist/:therapistId" element={<TherapistDetails />} />
           <Route path="/resources/worksheet/:worksheetId" element={<WorksheetView />} />
           <Route path="/resources/note/:noteId" element={<NoteView />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
         {/* Floating, so the assistant is reachable from every screen without
             navigating away from what you are looking at. */}

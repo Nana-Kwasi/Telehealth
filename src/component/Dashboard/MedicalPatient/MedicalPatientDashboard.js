@@ -26,7 +26,7 @@ import AiHealthAssistant from '../../Common/AiHealthAssistant';
 import NotificationCentre from '../../Common/NotificationCentre';
 import patientHero from '../../../assets/patient-hero.jpg';
 import { createPortal } from 'react-dom';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home, Calendar, MessageSquare, FileText, Settings,
   LogOut, Activity, ChevronLeft, ChevronRight, Send, Clock,
@@ -3226,8 +3226,14 @@ function MedPatHealthRecords({ profile }) {
                   ) : null)}
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
-                  <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => openEdit(idx)}>Edit</button>
-                  <button className="mp-btn mp-btn-sm" style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }} onClick={() => handleDelete(idx)}>Remove</button>
+                  {r.filedBy && r.filedBy !== profile.id ? (
+                    <span style={{ fontSize: '0.75rem', color: '#64748b', whiteSpace: 'nowrap' }}>From your clinician</span>
+                  ) : (
+                    <>
+                      <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => openEdit(idx)}>Edit</button>
+                      <button className="mp-btn mp-btn-sm" style={{ background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }} onClick={() => handleDelete(idx)}>Remove</button>
+                    </>
+                  )}
                 </div>
               </div>
             );
@@ -5244,6 +5250,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/my-records" element={<RecordExplorer title="My records" side="medical" />} />
           <Route path="/ai-assistant"  element={<AiHealthAssistant careService="medical" />} />
           <Route path="/notifications" element={<NotificationCentre />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes></PageGuard>
         </div>
         {/* Floating, so the assistant is reachable from every screen without
