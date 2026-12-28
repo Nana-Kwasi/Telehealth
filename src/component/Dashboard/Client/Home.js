@@ -1,3 +1,4 @@
+import { getJoinWindow } from '../../../utils/sessionJoinWindow';
 import React, { useState, useEffect } from 'react';
 import { isBookedSession } from '../../../utils/sessionStatus';
 import { localYmd, stepMonth } from '../../../utils/localDate';
@@ -670,14 +671,13 @@ export default function ClientHome({ profile }) {
         }
         if (nextSessionSnapshot && !nextSessionSnapshot.empty) {
           // Filter for future sessions and sort by scheduledTime in JavaScript
-          const now = new Date();
           const sessions = nextSessionSnapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
           })).filter(session => {
             if (!isBookedSession(session.status)) return false;
-            const sessionTime = session.scheduledTime?.toDate ? session.scheduledTime.toDate() : new Date(session.scheduledTime);
-            return sessionTime >= now;
+            // Stays until joining closes, so a client running late keeps the Join button.
+            return !['ended', 'unknown'].includes(getJoinWindow(session).state);
           }).sort((a, b) => {
             const timeA = a.scheduledTime?.toDate ? a.scheduledTime.toDate() : new Date(a.scheduledTime);
             const timeB = b.scheduledTime?.toDate ? b.scheduledTime.toDate() : new Date(b.scheduledTime);
