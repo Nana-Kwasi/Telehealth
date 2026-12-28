@@ -214,7 +214,7 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
         const orgName = org.labName || org.scanCenterName || org.centerName || org.name || '';
         try {
           const brSnap = await getDocs(query(collection(db, branchCol), where(parentKey, '==', org.id)));
-          return brSnap.docs.map(d => {
+          const list = brSnap.docs.map(d => {
             const br = { id: d.id, ...d.data() };
             return {
               ...br,
@@ -224,6 +224,14 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
               address: br.address || [br.city, br.country].filter(Boolean).join(', '),
             };
           });
+          // A centre with one site has no branches: offer its main site instead.
+          const open = list.some(b => !b.status || String(b.status).toLowerCase() === 'active');
+          const approved = /^(active|approved)$/i.test(String(org.status || org.verificationStatus || ''));
+          return open || !approved ? list : [...list, {
+            id: org.id, mainSite: true, [parentKey]: org.id, status: 'active',
+            centerName: orgName, branchName: orgName || 'Main site',
+            address: org.address || [org.city, org.country].filter(Boolean).join(', '),
+          }];
         } catch { return []; }
       }));
       let list = branchLists.flat();

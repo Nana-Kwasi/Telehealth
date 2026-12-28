@@ -149,3 +149,12 @@
 }
 .zc-provider .therapist-main .notes-header .subtitle { color: #64748b !important; }
 .zc-provider .vc-call-title { color: #1d4a2c !important; background: none !important; }
+
+/* ── The bell has its own strip on the lab, scan, pharmacy and doctor pages too,
+   where it used to sit on top of Refresh, Export and Add buttons ── */
+@media (min-width: 901px) {
+  .pharmacy-main { padding-top: 30px; }
+  body:has(.pharmacy-main) .nh-notif-floating { top: 10px; right: 24px; }
+  .doctor-main:has(> .doctor-page) { padding-top: 26px; }
+  body:has(.doctor-main > .doctor-page:not(.nd-home)) .nh-notif-floating { top: 10px; right: 24px; }
+}
