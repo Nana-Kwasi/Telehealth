@@ -376,6 +376,17 @@ const VideoCallPage = () => {
       const isScreen = track.name === 'screen';
       videoElement.style.objectFit = isScreen ? 'contain' : 'cover';
       videoElement.style.background = isScreen ? '#000' : '';
+      // Camera switched off: hide the picture and say so. It used to stay frozen on the last
+      // frame, as if the person were still on screen.
+      const showState = () => {
+        videoElement.style.visibility = track.isEnabled ? '' : 'hidden';
+        const tile = document.getElementById(`participant-${participant.sid}`);
+        const label = tile?.querySelector('.video-label');
+        if (label) label.textContent = participantLabel(participant.identity) + (track.isEnabled ? '' : ' (camera off)');
+      };
+      track.on('disabled', showState);
+      track.on('enabled', showState);
+      setTimeout(showState, 0);
       
       // Create or update participant div
       let participantDiv = document.getElementById(`participant-${participant.sid}`);

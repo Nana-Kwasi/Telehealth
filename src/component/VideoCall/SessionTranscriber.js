@@ -241,7 +241,7 @@ export default function SessionTranscriber({ room, roomName }) {
               their notes. Only the text is kept — the audio is not stored. You can stop it at any time.
             </p>
             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-              <button type="button" style={S.ghost} disabled={busy} onClick={() => consent(false)}>Decline</button>
+              <button type="button" style={{ ...S.ghost, color: '#1f2937', border: '1px solid #9ca3af' }} disabled={busy} onClick={() => consent(false)}>Decline</button>
               <button type="button" style={S.btn} disabled={busy} onClick={() => consent(true)}>Allow</button>
             </div>
           </div>
