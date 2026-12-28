@@ -496,28 +496,6 @@ export default function DoctorPatientDetail({ profile }) {
         <ChevronLeft size={16} /> Back to Patients
       </button>
 
-      {/* How they have actually been taking their medication. Hides itself
-          when nothing has been logged — an empty chart would read as perfect
-          adherence rather than as no data. */}
-      <AdherencePanel patientId={patientId} />
-
-      {/* Transcribed consultations with this patient: to review, and saved ones to re-read. */}
-      <PatientTranscripts patientId={patientId} accent="#1e6bb8" />
-
-      {/* What is missing from this record, by rule — nothing renders when complete. */}
-      <RecordGapsPanel patientId={patientId} />
-
-      {/* A document the patient handed over: read, name-checked, filed by you. */}
-      <SmartDocumentUpload patientId={patientId} />
-
-      {/* Codes suggested from your own documentation, approved by you. */}
-      <CodingAssistPanel patientId={patientId} />
-
-      {/* Search this patient's record in plain words, and read it in order.
-          Both halves come from the same server retrieval, so they cannot
-          disagree about what is on file. */}
-      <RecordExplorer subjectId={patientId} title="This patient's record" />
-
       <TransferPatientModal
         open={transferOpen}
         onClose={() => setTransferOpen(false)}
@@ -569,7 +547,7 @@ export default function DoctorPatientDetail({ profile }) {
               onClick={() => setActiveTab('timeline')}>
               <Clock size={14} /> Timeline
             </button>
-            <button className="doctor-btn doctor-btn-outline doctor-btn-sm" onClick={() => navigate('/dashboard/messages')}>
+            <button className="doctor-btn doctor-btn-outline doctor-btn-sm" onClick={() => navigate('/dashboard/messages', { state: { patientId, patientName: patient?.name } })}>
               <MessageSquare size={14} /> Message
             </button>
             <button className="doctor-btn doctor-btn-outline doctor-btn-sm" onClick={() => navigate('/dashboard/video')}>
@@ -645,6 +623,12 @@ export default function DoctorPatientDetail({ profile }) {
         ))}
       </div>
 
+      {/* Hidden, not removed, on the other tabs: anything typed here is still there on return. */}
+      <div hidden={activeTab !== 'overview'}>
+      {/* What is missing from this record, by rule — nothing renders when complete. */}
+      <RecordGapsPanel patientId={patientId} />
+      </div>
+
       {/* ── OVERVIEW TAB ── */}
       {activeTab === 'overview' && (
         <div className="doctor-grid-2">
@@ -685,6 +669,27 @@ export default function DoctorPatientDetail({ profile }) {
           </div>
         </div>
       )}
+
+      <div hidden={activeTab !== 'overview'} style={{ marginTop: '1.25rem' }}>
+      {/* How they have actually been taking their medication. Hides itself
+          when nothing has been logged — an empty chart would read as perfect
+          adherence rather than as no data. */}
+      <AdherencePanel patientId={patientId} />
+
+      {/* Transcribed consultations with this patient: to review, and saved ones to re-read. */}
+      <PatientTranscripts patientId={patientId} accent="#1e6bb8" />
+
+      {/* A document the patient handed over: read, name-checked, filed by you. */}
+      <SmartDocumentUpload patientId={patientId} />
+
+      {/* Codes suggested from your own documentation, approved by you. */}
+      <CodingAssistPanel patientId={patientId} />
+
+      {/* Search this patient's record in plain words, and read it in order.
+          Both halves come from the same server retrieval, so they cannot
+          disagree about what is on file. */}
+      <RecordExplorer subjectId={patientId} title="This patient's record" />
+      </div>
 
       {/* ── APPOINTMENTS TAB ── */}
       {activeTab === 'appointments' && (

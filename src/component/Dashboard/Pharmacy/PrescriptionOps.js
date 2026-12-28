@@ -645,7 +645,7 @@ export default function PrescriptionOps({ profile, mode = 'branch' }) {
                 <div style={{ padding: '0.45rem 0.75rem', borderBottom: '1px solid #f1f5f9', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                   <span style={{ fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>
                     {patientCoords
-                      ? `Patient coordinates detected · radius ${nearbyRadiusKm}km`
+                      ? `Near the patient, within ${nearbyRadiusKm} km`
                       : patientCity
                         ? `Patient city: ${patientCity}`
                         : 'Patient location unavailable'}

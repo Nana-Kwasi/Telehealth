@@ -194,7 +194,7 @@ export default function DoctorPatientOverview({ profile }) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
-        <button type="button" className="doctor-btn doctor-btn-outline doctor-btn-sm" onClick={() => navigate('/dashboard/messages')}>
+        <button type="button" className="doctor-btn doctor-btn-outline doctor-btn-sm" onClick={() => navigate('/dashboard/messages', { state: { patientId } })}>
           <MessageSquare size={14} /> Messages
         </button>
         <button type="button" className="doctor-btn doctor-btn-primary doctor-btn-sm" onClick={() => navigate('/dashboard/diagnostic-order', { state: { patientId, patientName: patient.name } })}>

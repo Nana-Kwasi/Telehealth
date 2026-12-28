@@ -1,3 +1,4 @@
+import useChatPreviews, { byLatestChat, newest, previewLine } from '../../../hooks/useChatPreviews';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import LabValues from '../../Common/LabValues';
 import AiAssistantFab from '../../Common/AiAssistantFab';
@@ -2112,6 +2113,7 @@ function MedPatMessages({ profile }) {
   const [newMsg, setNewMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const [lastMsgs, setLastMsgs] = useState({});
+  const { previews } = useChatPreviews(profile?.id);
   const [search, setSearch] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSecs, setRecordingSecs] = useState(0);
@@ -2377,7 +2379,7 @@ function MedPatMessages({ profile }) {
     );
   };
 
-  const filteredDoctors = doctors.filter(d => !search || d.name.toLowerCase().includes(search.toLowerCase()));
+  const filteredDoctors = byLatestChat(doctors, previews).filter(d => !search || d.name.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="mp-page" style={{ padding: 0, height: 'calc(100vh - 60px)', display: 'flex', flexDirection: 'column' }}>
@@ -2400,7 +2402,7 @@ function MedPatMessages({ profile }) {
                   <p style={{ margin: 0, fontSize: '0.85rem' }}>No doctors yet</p>
                 </div>
               ) : filteredDoctors.map(d => {
-                const last = lastMsgs[d.id];
+                const last = newest(lastMsgs[d.id], previews[d.id]);
                 const isActive = activeDoctor?.id === d.id;
                 return (
                   <div key={d.id} onClick={() => { setActiveDoctor(d); setMessages([]); }}
@@ -2414,9 +2416,10 @@ function MedPatMessages({ profile }) {
                         {last && <span style={{ fontSize: '0.68rem', color: '#94a3b8', flexShrink: 0, marginLeft: 4 }}>{fmtConvTime(last.timestamp)}</span>}
                       </div>
                       <p style={{ margin: '0.1rem 0 0', fontSize: '0.75rem', color: '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {last ? (last.from === profile.id ? `You: ${last.type !== 'text' ? `📎 ${last.type === 'audio' ? 'Voice message' : last.fileName || 'File'}` : last.text}` : (last.type !== 'text' ? `📎 ${last.type === 'audio' ? 'Voice message' : last.fileName || 'File'}` : last.text)) : d.specialization || 'Tap to start a conversation'}
+                        {last ? previewLine(last, profile.id) : d.specialization || 'Tap to start a conversation'}
                       </p>
                     </div>
+                    {!isActive && previews[d.id]?.unread > 0 && <span aria-label={`${previews[d.id].unread} unread`} style={{ flexShrink: 0, minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, background: '#2563eb', color: '#fff', fontSize: '0.7rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>{previews[d.id].unread}</span>}
                   </div>
                 );
               })}

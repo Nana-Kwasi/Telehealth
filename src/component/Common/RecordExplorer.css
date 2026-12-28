@@ -1,7 +1,7 @@
 /* My Records / record explorer (RecordExplorer.js). */
 
 .rx-page { --rx-accent: #1e6bb8; --rx-accent-2: #155a9c; --rx-soft: #e8f1fb;
-  padding: 1.5rem; max-width: 960px; margin: 0 auto; box-sizing: border-box; color: #0f172a; }
+  padding: 1.5rem; max-width: none; margin: 0; box-sizing: border-box; color: #0f172a; }
 .rx-page *, .rx-page *::before, .rx-page *::after { box-sizing: border-box; }
 
 /* ── Header ── */

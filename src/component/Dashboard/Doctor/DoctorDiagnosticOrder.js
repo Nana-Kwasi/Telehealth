@@ -265,8 +265,8 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
         setBranches(withDist);
         setSearchRingKm(Infinity);
         setSearchPhase({
-          message: 'Patient location not on file',
-          sub: 'Enable browser location or save patient coordinates in profile for nearest-first results. Showing all active centers.',
+          message: 'We do not have this patient\'s location',
+          sub: 'Showing all centres. Allow location in your browser to see the nearest ones first.',
         });
         return;
       }
@@ -296,7 +296,7 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
             message: inTier.length > 0
               ? `Found ${inTier.length} center(s) within ${tier >= 100000 ? 'expanded search' : `${tier} km`}.`
               : withCoords.length === 0
-                ? 'Centers have no map coordinates — showing full list.'
+                ? 'These centres have no map location yet, so all of them are shown.'
                 : 'Showing every active center sorted by distance.',
             sub: null,
           });
@@ -674,7 +674,7 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
                 )}
                 {!patientAnchor && !userLoc && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: '0.25rem 0 0.75rem', fontSize: '0.8rem', color: '#94a3b8' }}>
-                    <AlertCircle size={13} /> Enable location or save patient coordinates for distance sorting
+                    <AlertCircle size={13} /> Allow location to sort centres by distance
                   </div>
                 )}
                 <div style={{ marginTop: '0.5rem' }}>
@@ -697,7 +697,7 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
                       {farBranches.length > 0 && (
                         <>
                           <p style={{ margin: '1rem 0 0.5rem', fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                            Further / no coordinates
+                            Other centres
                           </p>
                           {farBranches.map(b => renderBranch(b))}
                         </>
@@ -728,9 +728,9 @@ export default function DoctorDiagnosticOrder({ profile, clinician = 'doctor' })
                   ))}
                 </div>
                 <div className="doctor-form-group">
-                  <label>Clinical Notes / Special Instructions (optional)</label>
+                  <label>{orderType === 'scan' ? 'Which part of the body, and why' : 'Clinical notes (optional)'}</label>
                   <textarea className="doctor-form-textarea" rows={3}
-                    placeholder="Any specific instructions for the lab or imaging center…"
+                    placeholder={orderType === 'scan' ? 'For example: left knee, two views. Fall yesterday, check for a fracture.' : 'Anything the lab should know…'}
                     value={notes} onChange={e => setNotes(e.target.value)} />
                 </div>
               </div>

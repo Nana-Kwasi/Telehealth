@@ -261,14 +261,14 @@ export default function DoctorNotes({ profile }) {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
             <div className="doctor-form-group" style={{ marginBottom: 0 }}>
-              <label>Patient * <span style={{ color: '#ef4444', fontWeight: 400, fontSize: '0.75rem' }}>(required)</span></label>
+              <label>Patient *</label>
               <div
                 onClick={() => setShowPatientPicker(v => !v)}
                 style={{ cursor: 'pointer', padding: '0.55rem 0.85rem', border: '1.5px solid #e2e8f0', borderRadius: 8, background: 'white', fontSize: '0.875rem', color: form.patientIds.length ? '#0f172a' : '#94a3b8', userSelect: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
               >
                 <span>
                   {form.patientIds.length === 0
-                    ? '— General note (no patient) —'
+                    ? 'Choose a patient'
                     : form.patientIds.map(id => patients.find(p => p.id === id)?.name || id).join(', ')}
                 </span>
                 <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>{showPatientPicker ? '▲' : '▼'}</span>
@@ -282,11 +282,6 @@ export default function DoctorNotes({ profile }) {
                     </label>
                   ))}</Paged>
                 </div>
-              )}
-              {form.patientIds.length === 0 && (
-                <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#d97706' }}>
-                  ⚠ Without selecting patients, this note won't appear on any patient's screen.
-                </p>
               )}
               {form.patientIds.length > 1 && (
                 <p style={{ margin: '0.3rem 0 0', fontSize: '0.72rem', color: '#1e6bb8' }}>
@@ -330,7 +325,7 @@ export default function DoctorNotes({ profile }) {
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <button className="doctor-btn doctor-btn-primary" onClick={handleSave} disabled={!form.title.trim() || !form.content.trim()} style={{ minWidth: 150 }}>
+            <button className="doctor-btn doctor-btn-primary" onClick={handleSave} disabled={!form.title.trim() || !form.content.trim() || (!editingNote && form.patientIds.length === 0)} style={{ minWidth: 150 }}>
               <Save size={16} /> {editingNote ? 'Update Note' : 'Save Note'}
             </button>
             <button className="doctor-btn doctor-btn-outline" onClick={resetForm}>Cancel</button>

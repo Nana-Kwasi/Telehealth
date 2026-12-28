@@ -235,7 +235,7 @@ function ResultModal({ type, order, catalogItem, onClose, onDone }) {
           <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.dcm,application/pdf,image/*" onChange={e => setFile(e.target.files?.[0] || null)} />
           {file && <div className="dx-card-hint" style={{ color: '#065f46', fontWeight: 700 }}>{file.name}</div>}
         </div>
-        <div className="dx-field"><label>Internal note (not for the patient)</label><textarea rows={2} value={techNote} onChange={e => setTechNote(e.target.value)} placeholder="Analyser, QC lot, repeat run…" /></div>
+        <div className="dx-field"><label>Internal note (not for the patient)</label><textarea rows={2} value={techNote} onChange={e => setTechNote(e.target.value)} placeholder={type === 'lab' ? 'Analyser, QC lot, repeat run…' : 'Machine used, repeat views, image quality…'} /></div>
       </div>
       {err && <p style={{ color: '#b91c1c', margin: 0 }}>{err}</p>}
     </Modal>

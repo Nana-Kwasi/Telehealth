@@ -1,3 +1,4 @@
+import { lastVisitOf } from '../../../utils/visitDate';
 import React, { useState, useEffect } from 'react';
 import * as HI from '@healthicons/react';
 import { IconBubble } from '../../Common/EmptyState';
@@ -60,7 +61,8 @@ export default function DoctorPatientPanel({ profile }) {
           ...p,
           appointmentCount: p.appointments.length,
           completedCount: p.appointments.filter(a => a.status === 'completed').length,
-          lastVisit: sorted[0]?.date || null,
+          lastVisit: lastVisitOf(sorted) || null,
+          latestDate: sorted[0]?.date || '',
         };
       });
 
@@ -71,7 +73,7 @@ export default function DoctorPatientPanel({ profile }) {
       );
       const statusMap = Object.fromEntries(statusResults.map(r => [r.id, r.status]));
       const listWithStatus = list.map(p => ({ ...p, patientStatus: statusMap[p.id] || 'active' }));
-      listWithStatus.sort((a, b) => (b.lastVisit || '').localeCompare(a.lastVisit || ''));
+      listWithStatus.sort((a, b) => b.latestDate.localeCompare(a.latestDate));
       setPatients(listWithStatus);
     } catch (err) {
       console.error('Error loading patients:', err);

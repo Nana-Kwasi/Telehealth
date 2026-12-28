@@ -158,3 +158,24 @@
   .doctor-main:has(> .doctor-page) { padding-top: 26px; }
   body:has(.doctor-main > .doctor-page:not(.nd-home)) .nh-notif-floating { top: 10px; right: 24px; }
 }
+
+/* ── Doctor pages shared with other roles (Practice, Care plans, Documents, Transfers,
+   Earnings, Wellness…) fill the page and line up with the doctor's own pages. They came
+   with their own narrow width, and two of them had no margin at all. Layout only. ── */
+.doctor-main > div:first-child:not(.doctor-page):not(.nd-home):not(.staff-messaging-container) {
+  max-width: none !important; margin: 0 !important; padding: 2rem !important; box-sizing: border-box;
+}
+@media (min-width: 901px) {
+  .doctor-main:has(> div:first-child:not(.doctor-page):not(.nd-home):not(.staff-messaging-container)) { padding-top: 26px; }
+  body:has(.doctor-main > div:first-child:not(.nd-home):not(.staff-messaging-container)) .nh-notif-floating { top: 10px; right: 24px; }
+}
+@media (max-width: 768px) {
+  .doctor-main > div:first-child:not(.doctor-page):not(.nd-home):not(.staff-messaging-container) { padding: 1rem !important; }
+}
+.doctor-main > div:first-child:not(.doctor-page) > div[style*="max-width: 820px"], .doctor-main > div:first-child:not(.doctor-page) > div[style*="max-width: 780px"] { max-width: none !important; }
+/* Messages is one full-height panel: give the bell its own strip above it, or it covers the call buttons. */
+@media (min-width: 901px) {
+  .doctor-main:has(> .doctor-page[style*="100vh"]) { padding-top: 50px; }
+}
+/* The record inside a patient's page already has the page's own margin. */
+.doctor-page .rx-page { padding: 0; margin: 1.25rem 0; }
