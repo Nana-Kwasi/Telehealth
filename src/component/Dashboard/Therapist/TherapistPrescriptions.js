@@ -4,7 +4,7 @@
 // checks and approvals. Differences from the doctor copy are marked "Psychiatry:".
 // Keep fixes to the shared flow in step with Doctor/DoctorPrescriptions.js.
 import React, { useState, useEffect, useMemo } from 'react';
-import { doseTimes, DOSE_TIME_FIELDS } from '../../../utils/doseTimes';
+import { doseTimes, DOSE_TIME_FIELDS, retime } from '../../../utils/doseTimes';
 import * as HI from '@healthicons/react';
 import { IconBubble, EmptyLine } from '../../Common/EmptyState';
 import { parseCoords, attachDistance, formatDistanceKm } from '../../../utils/homeCareGeo';
@@ -384,7 +384,7 @@ export default function TherapistPrescriptions({ profile }) {
       instructions: rx.instructions || '',
       followUpDate: rx.followUpDate || '',
       status: rx.status || 'active',
-      medications: rx.medications?.length ? rx.medications.map(m => ({ ...EMPTY_MED, ...m })) : [{ ...EMPTY_MED }],
+      medications: rx.medications?.length ? retime(rx.medications.map(m => ({ ...EMPTY_MED, ...m })), rx.instructions) : [{ ...EMPTY_MED }],
     });
     setWarnings([]);
     setShowForm(true);
@@ -394,7 +394,7 @@ export default function TherapistPrescriptions({ profile }) {
     setForm(prev => {
       const meds = [...prev.medications];
       meds[i] = { ...meds[i], [field]: val };
-      if (DOSE_TIME_FIELDS.includes(field)) meds[i].schedule = doseTimes(meds[i]);
+      if (DOSE_TIME_FIELDS.includes(field)) meds[i].schedule = doseTimes(meds[i], meds.length === 1 ? prev.instructions : '');
       const updated = { ...prev, medications: meds };
       runSafetyChecks(updated.medications, patientAllergies);
       return updated;
@@ -707,6 +707,7 @@ export default function TherapistPrescriptions({ profile }) {
           <PrescriptionAssistant
             patientId={form.patientId}
             medications={form.medications}
+            editingId={editing?.id}
             allergies={patientAllergies}
             onAddOrders={(orders, patientText) => setForm((prev) => ({
               ...prev,
@@ -1135,7 +1136,7 @@ export default function TherapistPrescriptions({ profile }) {
           <div className="doctor-form-group">
             <label>General Instructions</label>
             <textarea className="doctor-form-textarea" rows={3} placeholder="Overall client instructions..."
-              value={form.instructions} onChange={e => setForm(p => ({ ...p, instructions: e.target.value }))} />
+              value={form.instructions} onChange={e => setForm(p => ({ ...p, instructions: e.target.value, medications: retime(p.medications, e.target.value) }))} />
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem' }}>

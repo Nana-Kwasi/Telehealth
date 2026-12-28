@@ -41,7 +41,7 @@ function medRows(m) {
     rxRow('Refill count', m.refill?.count),
     rxRow('Refill expiry', m.refill?.expiryDate),
     rxRow('Schedule', Array.isArray(m.schedule) && m.schedule.length ? m.schedule.join(', ') : ''),
-    rxRow('Partial fill reason', m.partialFillReasoning),
+    rxRow('Not in stock', m.drugStatus === 'not_available' ? m.partialFillReasoning : ''),
   ].filter(([, v]) => v && v.trim() !== '');
 }
 

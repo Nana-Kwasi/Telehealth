@@ -19,7 +19,7 @@ const SEVERITY = {
   moderate:        { bg: '#fff8e6', border: '#f6e6bd', text: '#7a5b06', label: 'Moderate' },
 };
 
-export default function PrescriptionAssistant({ patientId, medications = [], allergies = [], onAddOrders }) {
+export default function PrescriptionAssistant({ patientId, medications = [], allergies = [], editingId = null, onAddOrders }) {
   const [instructions, setInstructions] = useState('');
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ export default function PrescriptionAssistant({ patientId, medications = [], all
     if (!names.length) { setChecks(null); return undefined; }
     timer.current = setTimeout(async () => {
       const res = await api('/api/v1/ai/prescriptions/check', {
-        method: 'POST', body: { patientId: patientId || null, medications: names, allergies },
+        method: 'POST', body: { patientId: patientId || null, medications: names, allergies, editingId },
       }).catch(() => null);
       setChecks(res);
     }, 600);

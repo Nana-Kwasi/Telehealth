@@ -17,7 +17,7 @@ import { pickupLine, allCollected } from '../../utils/pharmacyTransfers';
  *   onChanged     called after a cancel / new code so the parent can reload
  */
 const LIFECYCLE_LABEL = {
-  ISSUED: 'Ready to collect',
+  ISSUED: 'Not collected yet',
   PARTIALLY_DISPENSED: 'Partly dispensed',
   DISPENSED: 'Fully dispensed',
   CANCELLED: 'Cancelled',
@@ -93,7 +93,7 @@ export default function PrescriptionCodeCard({ prescription, canManage = false, 
         <strong style={{ fontSize: '0.92rem', color: '#0f172a' }}>Collect at a pharmacy</strong>
         <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 20,
           background: closed ? '#f1f5f9' : '#ecfdf5', color: closed ? '#475569' : '#047857', border: `1px solid ${closed ? '#e2e8f0' : '#a7f3d0'}` }}>
-          {!canManage && allCollected(rx) ? 'Collected' : LIFECYCLE_LABEL[lifecycle] || lifecycle}
+          {!canManage && allCollected(rx) ? 'Collected' : lifecycle === 'ISSUED' && rx.pharmacyStatus === 'ready' ? 'Ready to collect' : LIFECYCLE_LABEL[lifecycle] || lifecycle}
         </span>
       </div>
 

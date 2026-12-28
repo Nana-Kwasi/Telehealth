@@ -505,7 +505,7 @@ export default function BranchPrescriptionOps({ profile }) {
       )}
       {isOwnerBranch && !isFinalized && !allPickupsSatisfied(meds) && (
         <div style={{ marginBottom: '0.75rem', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.65rem 0.85rem', color: '#92400e', fontSize: '0.82rem', lineHeight: 1.45 }}>
-          <b>Bottom checklist is hidden until all handovers are done.</b> Each branch that gives a drug must click <b>Deliver this drug</b> on its lines. Transferred lines are delivered at the other branch first. Then the routing branch fills the whole-Rx fields once and locks.
+          <b>Hand over each medicine first</b> with <b>Deliver this drug</b>. A medicine sent to another branch is handed over there. When all are done, the branch the prescription was sent to fills in a short checklist here to close it.
         </div>
       )}
 
@@ -572,18 +572,19 @@ export default function BranchPrescriptionOps({ profile }) {
                     Rejected by {med.transferFailedByBranchName || 'Branch B'} (did not get this drug)
                   </div>
                 )}
-                {med.partialFillReasoning && (
+                {med.partialFillReasoning && med.drugStatus === 'not_available' && (
                   <div style={{ fontSize: '0.8rem', color: '#92400e', marginTop: 4 }}>
-                    Partial fill reason: <b>{med.partialFillReasoning}</b>
+                    Not in stock: <b>{med.partialFillReasoning}</b>
                   </div>
                 )}
               </div>
               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: ds.color }}>{ds.icon} {ds.label}</span>
             </div>
+            {!isFinalized && !med.pickupDeliveredAt && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
               <button className="doctor-btn doctor-btn-sm doctor-btn-outline" disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor || alreadyAvailable} onClick={() => setDrugStatus(i, 'available')}>Available</button>
               <button
-                className="doctor-btn doctor-btn-sm doctor-btn-danger"
+                className={`doctor-btn doctor-btn-sm ${med.drugStatus === 'not_available' ? 'doctor-btn-danger' : 'doctor-btn-outline'}`}
                 disabled={saving || isFinalized || !!med.pickupDeliveredAt || !canManageDrugRow || lockedPendingDoctor || alreadyUnavailable}
                 onClick={() => {
                   const reason = (partialFillReasonDraft[i] || med.partialFillReasoning || '').trim();
@@ -605,6 +606,7 @@ export default function BranchPrescriptionOps({ profile }) {
                 Transfer
               </button>
             </div>
+            )}
             {canMarkPickupHere && (
               <div style={{ marginTop: 8 }}>
                 <button
@@ -713,6 +715,7 @@ export default function BranchPrescriptionOps({ profile }) {
                 })}</Paged>}
               </div>
             )}
+            {!isFinalized && !med.pickupDeliveredAt && (
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <input
                 value={altDraft[i] || ''}
@@ -729,6 +732,7 @@ export default function BranchPrescriptionOps({ profile }) {
                 Suggest
               </button>
             </div>
+            )}
             {(altDraft[i] || '').trim() && (
               <div style={{ marginTop: 6 }}>
                 <input

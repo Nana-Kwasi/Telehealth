@@ -21,3 +21,10 @@ test('unclear wording leaves the times out', () => {
   expect(once('morning or evening')).toEqual([]);
   expect(doseTimes({ frequency: 'BID (2x/day)', specialInstructions: 'second dose at bedtime' })).toEqual([]);
 });
+
+test('the overall instruction decides when the medicine itself says nothing', () => {
+  const med = { frequency: 'Once per Day' };
+  expect(doseTimes(med, 'Take one tablet once a day, at night.')).toEqual(['Night']);
+  expect(doseTimes({ ...med, specialInstructions: 'mane' }, 'at night')).toEqual(['Morning']);
+  expect(doseTimes(med, 'Drink water.')).toEqual(['Morning']);
+});
