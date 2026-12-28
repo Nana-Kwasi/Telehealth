@@ -19,6 +19,8 @@ const KINDS = [
 ];
 
 export default function AdminDocComposer({ role = 'DOCTOR' }) {
+  const who = role === 'THERAPIST' ? 'client' : 'patient';
+  const Who = role === 'THERAPIST' ? 'Client' : 'Patient';
   const [patients, setPatients] = useState([]);
   const [patientId, setPatientId] = useState('');
   const [kind, setKind] = useState('letter');
@@ -103,7 +105,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
               style={{ ...S.kind, ...(kind === k.kind ? S.kindOn : null) }}>{k.title}</button>
           ))}
         </div>
-        <label style={S.label}>Patient
+        <label style={S.label}>{Who}
           <select style={S.input} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
             <option value="">Choose…</option>
             {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -128,7 +130,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
             <button type="button" style={S.ghost} onClick={print}><Printer size={15} /> Print</button>
             <button type="button" style={{ ...S.primary, marginTop: 0, ...(busy ? S.off : null) }}
               disabled={!!busy} onClick={fileIt}>
-              <FolderInput size={15} /> File to patient's record
+              <FolderInput size={15} /> File to {who}&apos;s record
             </button>
           </div>
           <p style={S.hint}>AI-drafted from your details. You are the author — check every line.</p>

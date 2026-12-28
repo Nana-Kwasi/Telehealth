@@ -31,7 +31,8 @@ import {
 import { payForBooking } from '../../../services/paystack';
 import { FollowUpOffer } from '../../Common/FollowUpTime';
 import { api } from '../../../services/apiClient';
-import { therapistFee } from '../../../utils/therapistFee';
+import { therapistFee, hasFee, formatFee } from '../../../utils/therapistFee';
+import { notice } from '../../../utils/notice';
 import './Schedule.css';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
@@ -348,6 +349,7 @@ export default function ClientSchedule() {
         return;
       }
       
+      notice('Session request sent. Your therapist will review and confirm it.');
       setMessage({ type: 'success', text: 'Session request submitted successfully! Your therapist will review and confirm the appointment.' });
       setScheduleForm({ date: '', time: '', duration: '30', notes: '' });
       setShowScheduleForm(false);
@@ -667,12 +669,6 @@ export default function ClientSchedule() {
               </div>
             )}
             
-            {message.text && (
-              <div className={`client-schedule-message client-schedule-message-${message.type}`}>
-                {message.text}
-              </div>
-            )}
-            
             <form onSubmit={handleScheduleSubmit}>
               {/* Message Display in Schedule Modal */}
               {message.text && (
@@ -742,6 +738,7 @@ export default function ClientSchedule() {
                 />
               </div>
               
+              {hasFee(therapistData) && <p className="booking-fee">Session fee: <strong>{formatFee(therapistData)}</strong>. You pay before the request is sent.</p>}
               <FollowUpOffer clinicianId={therapistData?.id} />
               <div className="client-schedule-form-actions">
                 <button 
@@ -760,7 +757,7 @@ export default function ClientSchedule() {
                   className="client-schedule-btn-primary"
                   disabled={isSubmitting || !therapistData}
                 >
-                  {isSubmitting ? 'Submitting...' : 'Schedule Call'}
+                  {isSubmitting ? 'Submitting...' : hasFee(therapistData) ? `Pay ${formatFee(therapistData)} and book` : 'Schedule Call'}
                 </button>
               </div>
             </form>

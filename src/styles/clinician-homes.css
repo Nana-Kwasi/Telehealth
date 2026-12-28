@@ -228,3 +228,32 @@
 }
 .zc-provider .resources-dashboard .form-section h3, .zc-provider .modal .form-section h3 { padding: 0 0 0.5rem; border-bottom: 1px solid #e3ebe6; border-radius: 0; background: none; color: #14532d; font-size: 1rem; text-transform: none; letter-spacing: 0; }
 .zc-provider .client-section h3:has(+ .client-list:empty) { display: none; }
+
+/* Therapist: notes */
+.therapist-dashboard .notes-dashboard .notes-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.therapist-dashboard .notes-dashboard .header-content { flex: 1 1 320px; display: block; text-align: left; }
+.therapist-dashboard .notes-dashboard .header-content h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
+.therapist-dashboard .notes-dashboard .header-content .subtitle { margin: 0; text-align: left; }
+.therapist-dashboard .notes-dashboard .notes-controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.75rem; margin: 0 0 1.25rem; padding: 0; border: 0; background: none; box-shadow: none; }
+.therapist-dashboard .notes-dashboard .search-section { flex: 1 1 280px; max-width: none; margin: 0; }
+.therapist-dashboard .notes-dashboard .search-input { width: 100%; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.therapist-dashboard .notes-dashboard .search-input input { width: 100%; height: 48px; box-sizing: border-box; padding: 0 1rem 0 2.9rem; border-radius: 24px; background: #fff; }
+.therapist-dashboard .notes-dashboard .filter-section { flex: 0 1 260px; display: flex; flex-direction: row; align-items: center; min-width: 0; height: 48px; box-sizing: border-box; margin: 0; padding: 0 1rem; border-radius: 24px; background: #fff; }
+.therapist-dashboard .notes-dashboard .filter-section select { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; }
+.note-share { padding: 0.12rem 0.55rem; border-radius: 10px; background: #eef1f5; color: #334155; font-size: 0.74rem; font-weight: 700; }
+.note-share.is-shared { background: #e8f4ec; color: #14532d; }
+.therapist-dashboard .notes-dashboard .header-content h1.page-title { text-align: left; }
+
+/* Client: calendar booking form */
+.client-schedule-modal form { padding: 1rem 1.5rem 1.25rem; box-sizing: border-box; }
+.client-schedule-modal .client-schedule-form-group { margin: 0 0 1rem; text-align: left; }
+.client-schedule-modal .client-schedule-form-group label { display: block; margin: 0 0 0.35rem; text-align: left; }
+.client-schedule-modal .client-schedule-form-group label::after, .client-schedule-modal-header h3::before, .client-schedule-modal-header h3::after,
+.client-schedule-modal-header::after, .client-schedule-modal::before, .client-schedule-therapist-info::before,
+.client-schedule-therapist-details p::before, .client-schedule-modal .client-schedule-form-actions::before { display: none !important; }
+.client-schedule-modal .client-schedule-form-group input, .client-schedule-modal .client-schedule-form-group select, .client-schedule-modal .client-schedule-form-group textarea { width: 100%; box-sizing: border-box; }
+.client-schedule-modal .client-schedule-date-input-container { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.client-schedule-modal .client-schedule-date-input-container input { flex: 1 1 180px; }
+.client-schedule-modal .client-schedule-form-actions { margin: 1rem 0 0; padding: 0; border: 0; background: none; }
+.client-schedule-modal .client-schedule-therapist-info { margin: 1rem 1.5rem 0; }
+.booking-fee { margin: 0 0 0.6rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #eef7f1; color: #14532d; font-size: 0.92rem; }

@@ -281,7 +281,7 @@ const TherapistCalendar = () => {
     const days = [];
     
     for (let i = startingDay - 1; i >= 0; i--) {
-      days.push(new Date(year, month - 1, lastDay.getDate() - i));
+      days.push(new Date(year, month, -i)); // day 0 is the last day of the month before
     }
     
     for (let i = 1; i <= daysInMonth; i++) {
@@ -3475,7 +3475,7 @@ export default TherapistCalendar;
 //     const days = [];
     
 //     for (let i = startingDay - 1; i >= 0; i--) {
-//       days.push(new Date(year, month - 1, lastDay.getDate() - i));
+//       days.push(new Date(year, month, -i)); // day 0 is the last day of the month before
 //     }
     
 //     for (let i = 1; i <= daysInMonth; i++) {

@@ -3,7 +3,7 @@ import * as HI from '@healthicons/react';
 import { EmptyLine } from '../../Common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 import {
-  Plus, Search, Filter, FileText, Save, Edit, Eye, Upload, Calendar, CheckCircle, AlertCircle, Users, Settings,
+  Plus, Search, Filter, FileText, Save, Edit, Eye, Upload, Calendar, CheckCircle, AlertCircle, Users, Settings, Trash2,
 } from 'lucide-react';
 import { auth, db } from '../../../services/firestoreShim';
 import { 
@@ -23,6 +23,7 @@ import {
 import './Notes.css';
 import AiNoteDraft from '../../Common/AiNoteDraft';
 import Paged from '../../Common/Paged';
+import { getNoteSections } from '../../../utils/noteDisplayUtils';
 
 export default function TherapistNotes() {
   const navigate = useNavigate();
@@ -706,6 +707,7 @@ export default function TherapistNotes() {
                     )}
                     {note.isDraft ? 'Draft' : 'Completed'}
                   </span>
+                  <span className={`note-share ${note.visibleToClient ? 'is-shared' : ''}`}>{note.visibleToClient ? 'Shared with client' : 'Private'}</span>
                 </div>
               </div>
               <div className="note-actions">
@@ -729,8 +731,9 @@ export default function TherapistNotes() {
                   className="btn-icon danger"
                   onClick={() => handleDeleteNote(note.id)}
                   title="Delete Note"
+                  aria-label="Delete note"
                 >
-                  <FileText size={16} />
+                  <Trash2 size={16} />
                 </button>
               </div>
             </div>
@@ -755,21 +758,11 @@ export default function TherapistNotes() {
                             </>
                           ) : (
                             <>
-                              {note.subjective && (
-                                <div className="preview-section">
-                                  <strong>Subjective:</strong> {note.subjective.substring(0, 100)}...
+                              {getNoteSections(note).slice(0, 3).map((part) => (
+                                <div key={part.key} className="preview-section">
+                                  <strong>{part.label}:</strong> {part.value.length > 120 ? `${part.value.slice(0, 120)}…` : part.value}
                                 </div>
-                              )}
-                              {note.objective && (
-                                <div className="preview-section">
-                                  <strong>Objective:</strong> {note.objective.substring(0, 100)}...
-                                </div>
-                              )}
-                              {note.assessment && (
-                                <div className="preview-section">
-                                  <strong>Assessment:</strong> {note.assessment.substring(0, 100)}...
-                                </div>
-                              )}
+                              ))}
                             </>
                           )}
                         </div>

@@ -13,6 +13,8 @@ import { api, getStoredUserId } from '../../services/apiClient';
  * that regardless of what this sends.
  */
 export default function CarePlanComposer({ role = 'DOCTOR' }) {
+  const who = role === 'THERAPIST' ? 'client' : 'patient';
+  const Who = role === 'THERAPIST' ? 'Client' : 'Patient';
   const [patients, setPatients] = useState([]);
   const [patientId, setPatientId] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -53,7 +55,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
   }, [role]);
 
   const draft = async () => {
-    if (!instructions.trim()) { setError('Write what the patient should do first.'); return; }
+    if (!instructions.trim()) { setError(`Write what the ${who} should do first.`); return; }
     setBusy('Organising…'); setError(''); setSaved('');
     try {
       const res = await api('/api/v1/care-plans/draft', {
@@ -123,8 +125,8 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
         },
       });
       setSaved(res.status === 'active'
-        ? 'Approved. The patient can now see their plan.'
-        : 'Saved as a draft. The patient cannot see it yet.');
+        ? `Approved. The ${who} can now see their plan.`
+        : `Saved as a draft. The ${who} cannot see it yet.`);
     } catch (e) {
       setError(e?.message || 'That could not be saved.');
     } finally {
@@ -159,16 +161,16 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
         <div>
           <h1 style={S.h1}>Care plan</h1>
           <p style={S.lead}>
-            Write what the patient should do and this organises it. Nothing
+            Write what the {who} should do and this organises it. Nothing
             reaches them until you approve it.
           </p>
         </div>
       </header>
 
       <section style={S.card}>
-        <label style={S.label}>Patient</label>
+        <label style={S.label}>{Who}</label>
         <select style={S.input} value={patientId} onChange={(e) => setPatientId(e.target.value)}>
-          <option value="">Choose a patient…</option>
+          <option value="">Choose a {who}…</option>
           {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
 
@@ -248,7 +250,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
           </section>
 
           <section style={S.card}>
-            <h2 style={S.h2}><Eye size={15} style={{ verticalAlign: '-2px' }} /> What the patient will read</h2>
+            <h2 style={S.h2}><Eye size={15} style={{ verticalAlign: '-2px' }} /> What the {who} will read</h2>
             <textarea
               style={{ ...S.input, ...S.textarea }}
               rows={5}
@@ -256,7 +258,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
               onChange={(e) => setSummary(e.target.value)}
             />
             <p style={S.hint}>
-              This is the only part the patient sees. Read it as they will.
+              This is the only part the {who} sees. Read it as they will.
             </p>
 
             <div style={S.explainRow}>
@@ -281,7 +283,7 @@ export default function CarePlanComposer({ role = 'DOCTOR' }) {
               </button>
               <button type="button" style={{ ...S.primary, ...(busy ? S.off : null) }}
                 onClick={() => save(true)} disabled={!!busy}>
-                <Check size={15} /> Approve and share with patient
+                <Check size={15} /> Approve and share with {who}
               </button>
             </div>
           </section>

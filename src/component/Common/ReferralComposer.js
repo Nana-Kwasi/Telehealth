@@ -15,6 +15,8 @@ import Paged from './Paged';
  * someone needs a specialist is not a thing to generate.
  */
 export default function ReferralComposer({ role = 'DOCTOR' }) {
+  const who = role === 'THERAPIST' ? 'client' : 'patient';
+  const Who = role === 'THERAPIST' ? 'Client' : 'Patient';
   const [patients, setPatients] = useState([]);
   const [form, setForm] = useState({ patientId: '', specialty: '', reason: '' });
   const [packet, setPacket] = useState(null);
@@ -160,7 +162,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
       <header className="rf-hero">
         <span className="rf-hero-icon"><Share2 size={22} /></span>
         <div>
-          <h1>Refer a patient</h1>
+          <h1>Refer a {who}</h1>
           <p>
             You decide who and why. The packet the receiving clinician needs is
             gathered from the record and shown for you to check before it goes.
@@ -179,9 +181,9 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
       <section className="rf-card">
         <div className="rf-grid">
           <div>
-            <label className="rf-label"><User size={14} /> Patient</label>
+            <label className="rf-label"><User size={14} /> {Who}</label>
             <select className="rf-input" value={form.patientId} onChange={(e) => set('patientId', e.target.value)}>
-              <option value="">Choose a patient…</option>
+              <option value="">Choose a {who}…</option>
               {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
@@ -230,7 +232,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
           {auditId ? (
           <label className="rf-hint" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
             <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-            I have checked this AI draft against the patient&apos;s record, and I am responsible for what it says.
+            I have checked this AI draft against the {who}&apos;s record, and I am responsible for what it says.
           </label>
           ) : null}
 
@@ -307,7 +309,7 @@ export default function ReferralComposer({ role = 'DOCTOR' }) {
           <div className="rf-empty">
             <span><span style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.6rem' }}><IconBubble icon={HI.Hospital} tone="blue" size={26} /></span></span>
             <strong>{listTab === 'sent' ? 'No referrals yet' : 'Nothing referred to you yet'}</strong>
-            <p>{listTab === 'sent' ? 'Referrals you save or submit will be listed here.' : 'When a colleague refers a patient to you, it appears here.'}</p>
+            <p>{listTab === 'sent' ? 'Referrals you save or submit will be listed here.' : `When a colleague refers a ${who} to you, it appears here.`}</p>
           </div>
         ) : null}
         {listTab === 'sent' ? (history || []).map((r) => (

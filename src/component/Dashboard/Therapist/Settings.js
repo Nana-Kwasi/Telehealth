@@ -54,6 +54,7 @@ import {
   fetchSignInMethodsForEmail,
 } from '../../../services/authShim';
 import { auth, db, storage } from '../../../services/firestoreShim';
+import { notice } from '../../../utils/notice';
 import { 
   collection, 
   doc, 
@@ -84,6 +85,8 @@ export default function TherapistSettings() {
   const [settings, setSettings] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  // The banner is at the top of the page, out of sight of the Save buttons.
+  useEffect(() => { notice(saveMessage); }, [saveMessage]);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showBackupModal, setShowBackupModal] = useState(false);
   const [selectedImage, setSelectedImage] = useState(null);

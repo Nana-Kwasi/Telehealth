@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { isBookedSession } from '../../../utils/sessionStatus';
+import { isBookedSession, nextUpFirst } from '../../../utils/sessionStatus';
 import { localYmd } from '../../../utils/localDate';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../../services/firestoreShim';
@@ -39,7 +39,7 @@ import {
 } from 'lucide-react';
 import { payForBooking } from '../../../services/paystack';
 import { FollowUpOffer } from '../../Common/FollowUpTime';
-import { therapistFee } from '../../../utils/therapistFee';
+import { therapistFee, hasFee, formatFee } from '../../../utils/therapistFee';
 import './VideoCall.css';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 import Paged from '../../Common/Paged';
@@ -212,14 +212,7 @@ const ClientVideoCall = ({ profile }) => {
           const calls = callsSnapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
-          })).sort((a, b) => {
-            // Newest first. The two reload paths already sorted; this one — the
-            // list rendered on first paint — did not, so a new booking appeared
-            // at the bottom until something else refreshed the screen.
-            const timeA = a.scheduledTime?.toDate ? a.scheduledTime.toDate() : new Date(a.scheduledTime || 0);
-            const timeB = b.scheduledTime?.toDate ? b.scheduledTime.toDate() : new Date(b.scheduledTime || 0);
-            return timeB - timeA;
-          });
+          })).sort(nextUpFirst);
           console.log('📅 Scheduled calls found:', calls.length);
           setScheduledCalls(calls);
         } else {
@@ -363,11 +356,7 @@ const ClientVideoCall = ({ profile }) => {
       const calls = callsSnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
-      })).sort((a, b) => {
-        const timeA = a.scheduledTime?.toDate ? a.scheduledTime.toDate() : new Date(a.scheduledTime);
-        const timeB = b.scheduledTime?.toDate ? b.scheduledTime.toDate() : new Date(b.scheduledTime);
-        return timeB - timeA; // desc order
-      });
+      })).sort(nextUpFirst);
       setScheduledCalls(calls);
       
     } catch (error) {
@@ -786,11 +775,7 @@ const ClientVideoCall = ({ profile }) => {
       const calls = callsSnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
-      })).sort((a, b) => {
-        const timeA = a.scheduledTime?.toDate ? a.scheduledTime.toDate() : new Date(a.scheduledTime);
-        const timeB = b.scheduledTime?.toDate ? b.scheduledTime.toDate() : new Date(b.scheduledTime);
-        return timeB - timeA;
-      });
+      })).sort(nextUpFirst);
       setScheduledCalls(calls);
       
     } catch (error) {
@@ -1172,6 +1157,7 @@ const ClientVideoCall = ({ profile }) => {
                 />
               </div>
               
+              {hasFee(therapistData) && <p className="booking-fee">Session fee: <strong>{formatFee(therapistData)}</strong>. You pay before the request is sent.</p>}
               <FollowUpOffer clinicianId={therapistData?.id} />
               <div className="form-actions">
                 <button 
@@ -1190,7 +1176,7 @@ const ClientVideoCall = ({ profile }) => {
                   className="btn-primary"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Submitting...' : 'Schedule Call'}
+                  {isSubmitting ? 'Submitting...' : hasFee(therapistData) ? `Pay ${formatFee(therapistData)} and book` : 'Schedule Call'}
                 </button>
               </div>
             </form>
