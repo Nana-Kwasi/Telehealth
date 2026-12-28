@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { doseTimes, DOSE_TIME_FIELDS } from '../../../utils/doseTimes';
 import * as HI from '@healthicons/react';
 import { EmptyLine, IconBubble } from '../../Common/EmptyState';
 import { parseCoords, attachDistance, formatDistanceKm } from '../../../utils/homeCareGeo';
@@ -76,19 +77,6 @@ const INTERACTION_PAIRS = [
   ['warfarin', 'aspirin'], ['metformin', 'alcohol'], ['ssri', 'maoi'],
   ['ciprofloxacin', 'antacid'], ['digoxin', 'amiodarone'],
 ];
-
-function autoSchedule(frequency) {
-  switch (frequency) {
-    case 'BID (2x/day)':   return ['Morning', 'Evening'];
-    case 'TID (3x/day)':   return ['Morning', 'Afternoon', 'Night'];
-    case 'Q4H (every 4h)': return ['6:00', '10:00', '14:00', '18:00', '22:00', '02:00'];
-    case 'Q6H (every 6h)': return ['6:00', '12:00', '18:00', '00:00'];
-    case 'Q8H (every 8h)': return ['8:00', '16:00', '00:00'];
-    case 'Q12H (every 12h)': return ['8:00', '20:00'];
-    case 'Once per Day':   return ['Morning'];
-    default: return [];
-  }
-}
 
 function generatePrescriptionRef() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -406,7 +394,7 @@ export default function DoctorPrescriptions({ profile }) {
     setForm(prev => {
       const meds = [...prev.medications];
       meds[i] = { ...meds[i], [field]: val };
-      if (field === 'frequency' && !meds[i].schedule?.length) meds[i].schedule = autoSchedule(val);
+      if (DOSE_TIME_FIELDS.includes(field)) meds[i].schedule = doseTimes(meds[i]);
       const updated = { ...prev, medications: meds };
       runSafetyChecks(updated.medications, patientAllergies);
       return updated;
@@ -724,7 +712,7 @@ export default function DoctorPrescriptions({ profile }) {
               ...prev,
               medications: [
                 ...prev.medications.filter((m) => m.name && m.name.trim()),
-                ...orders.map((o) => ({ ...EMPTY_MED, ...o, schedule: o.frequency ? autoSchedule(o.frequency) : [] })),
+                ...orders.map((o) => ({ ...EMPTY_MED, ...o, schedule: doseTimes(o) })),
               ],
               instructions: prev.instructions || patientText || '',
             }))}
