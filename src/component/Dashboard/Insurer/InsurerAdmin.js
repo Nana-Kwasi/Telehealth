@@ -30,7 +30,7 @@ export function InsFinance({ me }) {
         {can && (pay.data || []).length > 0 && <button type="button" className="dx-btn dx-btn--primary" onClick={create}>Create payment file{chosen.length ? ` (${chosen.length})` : ' (all)'}</button>}
       </>}>
       <div className="dx-today">
-        <Kpi label="Owed to providers" value={money(total)} color="#0f766e" sub={`${(pay.data || []).length} providers`} />
+        <Kpi label="Owed to providers" value={money(total)} color="#0f766e" sub={`${(pay.data || []).length} provider${(pay.data || []).length === 1 ? "" : "s"}`} />
         <Kpi label="Files awaiting payment" value={(runs.data || []).filter(r => r.status === 'DRAFT').length} color="#f59e0b" />
         <Kpi label="Recorded as paid (all time)" value={money((runs.data || []).filter(r => r.status === 'PAID').reduce((s, r) => s + Number(r.totalAmount), 0))} color="#16a34a" />
       </div>

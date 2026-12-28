@@ -9,6 +9,18 @@ import Paged from '../../Common/Paged';
 
 // ── Overview ─────────────────────────────────────────────────────────────────
 
+// Proof arrives as raw fields; show the ones that have a value, in plain words.
+const PROOF_LABEL = {
+  prescriptionId: 'Prescription record', prescriberId: 'Prescriber record', accessCodeRef: 'Patient code used',
+  dispensedBy: 'Given out by (record)', dispensingIds: 'Handovers recorded', place: 'Place', recordedAt: 'Recorded',
+};
+const proofLines = (evidence) => Object.entries(evidence || {})
+  .filter(([k, v]) => k !== 'eligibility' && k !== 'attachments' && v != null && v !== '' && !(Array.isArray(v) && !v.length))
+  .map(([k, v]) => [
+    PROOF_LABEL[k] || k.replace(/([A-Z])/g, ' $1').replace(/^./, (x) => x.toUpperCase()).replace(/ Id\b/, ' record'),
+    Array.isArray(v) ? String(v.length) : typeof v === 'object' ? JSON.stringify(v) : /At$/.test(k) ? when(v) : /Id$|By$/.test(k) ? String(v).slice(0, 8).toUpperCase() : String(v),
+  ]);
+
 export function InsOverview({ me }) {
   const navigate = useNavigate();
   const [days, setDays] = useState(30);
@@ -120,7 +132,7 @@ function ClaimDrawer({ id, me, onClose, onChanged }) {
       <div className="dx-two">
         <div><div className="dx-kpi-label" style={{ marginBottom: 6 }}>Proof</div>
           {Array.isArray(c.evidence?.attachments) && c.evidence.attachments.length > 0 && <div style={{ marginBottom: 6 }}><AttachmentLinks list={c.evidence.attachments} /></div>}
-          {Object.entries(c.evidence || {}).filter(([k]) => k !== 'eligibility' && k !== 'attachments').map(([k, v]) => <div key={k} style={{ fontSize: '0.8rem', marginBottom: 3 }}><span className="dx-card-hint">{k}:</span> <code>{Array.isArray(v) ? `${v.length} record(s)` : typeof v === 'object' ? JSON.stringify(v) : String(v)}</code></div>)}</div>
+          {proofLines(c.evidence).map(([label, value]) => <div key={label} style={{ fontSize: '0.8rem', marginBottom: 3 }}><span className="dx-card-hint">{label}:</span> <b style={{ fontWeight: 600, wordBreak: 'break-word' }}>{value}</b></div>)}</div>
         <div><div className="dx-kpi-label" style={{ marginBottom: 6 }}>History</div>
           {(c.events || []).map((e, i) => <div key={i} style={{ fontSize: '0.8rem', borderLeft: '3px solid #1d4ed8', paddingLeft: 8, marginBottom: 6 }}><b>{e.eventType.replace(/_/g, ' ').toLowerCase()}</b>{e.detail ? ` — ${e.detail}` : ''}<div className="dx-card-hint">{when(e.createdAt)}</div></div>)}</div>
       </div>
