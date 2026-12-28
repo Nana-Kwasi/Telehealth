@@ -123,7 +123,7 @@ export default function ParentGuardianInfo() {
             {field('lastName', 'Last Name', { required: true, placeholder: 'Last name' })}
           </div>
           {field('email', 'Email', { required: true, type: 'email', placeholder: 'you@email.com' })}
-          {field('phone', 'Phone Number', { required: true, placeholder: '(555) 123-4567' })}
+          {field('phone', 'Phone Number', { required: true, placeholder: '+233 20 000 0000' })}
           <div className="teen-field">
             <label>
               Relationship to Child <span className="req">*</span>

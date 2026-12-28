@@ -32,7 +32,8 @@ export default function AppointmentRiskPanel() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  // Accepting or moving an appointment changes the reasons, so look again now and then.
+  useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [load]);
 
   const markMissed = async (id) => {
     setMarking(id);
@@ -73,15 +74,15 @@ export default function AppointmentRiskPanel() {
             </ul>
             <div style={S.actionRow}>
               <span style={S.action}>{r.suggestedAction}</span>
-              <button
+              {/* Nobody can have missed an appointment that has not happened yet. */}
+              {new Date(r.scheduledAt) < new Date() ? <button
                 type="button"
                 style={{ ...S.mark, ...(marking === r.appointmentId ? S.off : null) }}
                 onClick={() => markMissed(r.appointmentId)}
                 disabled={marking === r.appointmentId}
-                title="Only for appointments that have already passed"
               >
                 <Check size={12} /> Mark as missed
-              </button>
+              </button> : null}
             </div>
           </div>
         );

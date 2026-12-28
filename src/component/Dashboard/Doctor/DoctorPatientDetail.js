@@ -905,7 +905,7 @@ export default function DoctorPatientDetail({ profile }) {
                 </div>
                 <div className="doctor-form-group" style={{ marginBottom: 0 }}>
                   <label>Phone</label>
-                  <input className="doctor-form-input" placeholder="e.g., +1 (555) 123-4567" value={pharmacyForm.phone} onChange={e => setPharmacyForm(f => ({ ...f, phone: e.target.value }))} />
+                  <input className="doctor-form-input" placeholder="e.g., +233 20 000 0000" value={pharmacyForm.phone} onChange={e => setPharmacyForm(f => ({ ...f, phone: e.target.value }))} />
                 </div>
                 <div className="doctor-form-group" style={{ marginBottom: 0 }}>
                   <label>Address</label>

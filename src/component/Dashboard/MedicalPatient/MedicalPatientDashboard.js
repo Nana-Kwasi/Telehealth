@@ -518,7 +518,7 @@ function MedPatHome({ profile }) {
                 <Plus size={16} /> Find a doctor
               </button>
             ) : (
-              <button className="mp-hero-primary" onClick={() => navigate('/dashboard/appointments')}>
+              <button className="mp-hero-primary" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>
                 <Calendar size={16} /> Book appointment
               </button>
             )}
@@ -614,7 +614,7 @@ function MedPatHome({ profile }) {
                 <p className="mp-yd-spec">{primaryDoctor.spec}</p>
               </div>
               <div className="mp-yd-actions">
-                <button className="mp-btn mp-btn-primary mp-btn-sm" onClick={() => navigate('/dashboard/appointments')}>
+                <button className="mp-btn mp-btn-primary mp-btn-sm" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>
                   <Calendar size={13} /> Schedule
                 </button>
                 <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => navigate('/dashboard/messages')}>
@@ -645,7 +645,7 @@ function MedPatHome({ profile }) {
         <div className="mp-quick-actions-grid">
           {[
             primaryDoctor
-              ? { icon: Calendar, label: 'Book Appointment', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/dashboard/appointments') }
+              ? { icon: Calendar, label: 'Book Appointment', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/dashboard/appointments', { state: { book: true } }) }
               : { icon: Plus, label: 'Find a Doctor', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/doctors') },
             { icon: Video, label: 'Video Calls', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/video') },
             { icon: MessageSquare, label: 'Messages', color: '#0891b2', bg: '#ecfeff', action: () => navigate('/dashboard/messages') },
@@ -735,7 +735,7 @@ function MedPatHome({ profile }) {
               <Calendar size={32} />
               <p>No upcoming appointments</p>
               {!primaryDoctor && <button className="mp-btn mp-btn-primary" onClick={() => navigate('/doctors')}>Find a Doctor</button>}
-              {primaryDoctor && <button className="mp-btn mp-btn-primary" onClick={() => navigate('/dashboard/appointments')}>Book Appointment</button>}
+              {primaryDoctor && <button className="mp-btn mp-btn-primary" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>Book Appointment</button>}
             </div>
           ) : (
             <div className="mp-appt-list">
@@ -1293,10 +1293,27 @@ function MedPatAppointments({ profile }) {
     setScheduleDay(dateStr); setConflict(null); setSForm(f => ({...f}));
   };
 
+  // The Book button: the form on tomorrow's date, which the patient can change in it.
+  const openBooking = () => {
+    if (myDoctors.length === 0) { navigate('/doctors'); return; }
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    const day = ymdLocal(d);
+    const only = myDoctors.length === 1 ? myDoctors[0] : null;
+    setSError(''); setConflict(null);
+    setSForm({ doctorId: only?.id || '', doctorName: only?.name || '', time: '09:00', type: 'video', reason: '' });
+    setScheduleDay(day);
+    if (only) checkConflict(only.id, day);
+  };
+
   // Arrived from a day tapped on the home calendar: open it here once appointments and
   // doctors have loaded, then drop the request so a refresh does not reopen it.
   const location = useLocation();
   useEffect(() => {
+    if (location.state?.book && !loading) {
+      navigate(location.pathname, { replace: true, state: {} });
+      openBooking();
+      return;
+    }
     const ds = location.state?.focusDate;
     if (!ds || loading) return;
     navigate(location.pathname, { replace: true, state: {} });
@@ -1458,6 +1475,7 @@ function MedPatAppointments({ profile }) {
         <p>Track and manage your medical appointments</p>
       </div>
 
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', flexWrap: 'wrap' }}>
       <div className="mp-view-toggle">
         <button className={`mp-toggle-btn ${view === 'list' ? 'active' : ''}`} onClick={() => setView('list')}>
           <FileText size={16} /> List
@@ -1465,6 +1483,10 @@ function MedPatAppointments({ profile }) {
         <button className={`mp-toggle-btn ${view === 'calendar' ? 'active' : ''}`} onClick={() => setView('calendar')}>
           <Calendar size={16} /> Calendar
         </button>
+      </div>
+      <button className="mp-btn mp-btn-primary" onClick={openBooking} disabled={loading}>
+        <Calendar size={16} /> Book appointment
+      </button>
       </div>
 
       {/* ══ BEAUTIFUL CALENDAR VIEW ══ */}
@@ -1710,8 +1732,12 @@ function MedPatAppointments({ profile }) {
                 </div>
               )}
 
-              {/* Time + Type */}
-              <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0.75rem' }}>
+              {/* Date, time and type */}
+              <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(130px, 1fr))',gap:'0.75rem' }}>
+                <div style={{ display:'flex',flexDirection:'column',gap:'0.4rem' }}>
+                  <label htmlFor="mp-book-date" style={{ fontSize:'0.83rem',fontWeight:700,color:'#374151' }}>Date</label>
+                  <input id="mp-book-date" type="date" min={ymdLocal(new Date())} value={scheduleDay} onChange={e => { if (!e.target.value) return; setScheduleDay(e.target.value); setSError(''); checkConflict(sForm.doctorId, e.target.value); }} style={{ padding:'0.7rem 0.9rem',border:'1.5px solid #e2e8f0',borderRadius:10,fontSize:'0.9rem',outline:'none' }} />
+                </div>
                 <div style={{ display:'flex',flexDirection:'column',gap:'0.4rem' }}>
                   <label style={{ fontSize:'0.83rem',fontWeight:700,color:'#374151' }}>Time</label>
                   <input type="time" value={sForm.time} onChange={e => setSForm(f => ({...f,time:e.target.value}))} style={{ padding:'0.7rem 0.9rem',border:'1.5px solid #e2e8f0',borderRadius:10,fontSize:'0.9rem',outline:'none' }} />
@@ -2986,7 +3012,7 @@ function MedPatEmergencyContacts({ profile }) {
               </div>
               <div className="mp-field-group">
                 <label className="mp-label">Phone Number *</label>
-                <input className="mp-input" placeholder="+1 (555) 000-0000" type="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
+                <input className="mp-input" placeholder="+233 20 000 0000" type="tel" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
               </div>
               <div className="mp-field-group">
                 <label className="mp-label">Email Address</label>

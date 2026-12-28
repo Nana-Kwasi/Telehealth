@@ -277,7 +277,7 @@ export default function OnboardDoctor({ profile }) {
           </div>
           <div className="doctor-form-group">
             <label>Phone *</label>
-            <input className="doctor-form-input" placeholder="+1 (555) 000-0000" value={form.phone}
+            <input className="doctor-form-input" placeholder="+233 20 000 0000" value={form.phone}
               onChange={e => handleChange('phone', e.target.value)} />
           </div>
           <div className="doctor-form-group">
@@ -290,7 +290,7 @@ export default function OnboardDoctor({ profile }) {
           </div>
           <div className="doctor-form-group">
             <label>Location</label>
-            <input className="doctor-form-input" placeholder="City, State" value={form.location}
+            <input className="doctor-form-input" placeholder="City, Region" value={form.location}
               onChange={e => handleChange('location', e.target.value)} />
             <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => detectAddress((loc) => {

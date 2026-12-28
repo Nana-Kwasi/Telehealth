@@ -614,7 +614,7 @@ export default function TherapistSettings() {
                     type="text"
                     value={profileForm.location}
                     onChange={(e) => setProfileForm(prev => ({ ...prev, location: e.target.value }))}
-                    placeholder="City, State"
+                    placeholder="City, Region"
                   />
                   <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <button

@@ -39,6 +39,7 @@ export default function DoctorSettings({ profile }) {
   const [activeTab, setActiveTab] = useState('profile');
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [saveError, setSaveError] = useState('');
   const { detectAddress, loading: locating, message: locationMsg } = useAddressAutofill();
 
   // Profile state
@@ -103,6 +104,7 @@ export default function DoctorSettings({ profile }) {
 
   const handleProfileSave = async () => {
     setSaving(true);
+    setSaveError('');
     try {
       const data = {
         name: profileForm.name.trim(),
@@ -140,6 +142,7 @@ export default function DoctorSettings({ profile }) {
       showSuccess('Profile updated successfully!');
     } catch (error) {
       console.error('Error saving profile:', error);
+      setSaveError(error?.message || 'Your profile was not saved. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -277,12 +280,12 @@ export default function DoctorSettings({ profile }) {
             </div>
             <div className="doctor-form-group">
               <label>Phone</label>
-              <input className="doctor-form-input" placeholder="+1 (555) 000-0000" value={profileForm.phone}
+              <input className="doctor-form-input" placeholder="+233 20 000 0000" value={profileForm.phone}
                 onChange={e => setProfileForm(prev => ({ ...prev, phone: e.target.value }))} />
             </div>
             <div className="doctor-form-group">
               <label>Location</label>
-              <input className="doctor-form-input" placeholder="City, State" value={profileForm.location}
+              <input className="doctor-form-input" placeholder="City, Region" value={profileForm.location}
                 onChange={e => setProfileForm(prev => ({ ...prev, location: e.target.value }))} />
               <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                 <button
@@ -361,6 +364,12 @@ export default function DoctorSettings({ profile }) {
           <button className="doctor-btn doctor-btn-primary" onClick={handleProfileSave} disabled={saving}>
             <Save size={16} /> {saving ? 'Saving...' : 'Save Profile'}
           </button>
+          {/* Beside the button: the message at the top is out of sight from here. */}
+          {(successMsg || saveError) && (
+            <span role="status" style={{ marginLeft: '0.75rem', fontSize: '0.875rem', fontWeight: 600, color: saveError ? '#b91c1c' : '#166534' }}>
+              {saveError || successMsg}
+            </span>
+          )}
         </div>
       )}
 
