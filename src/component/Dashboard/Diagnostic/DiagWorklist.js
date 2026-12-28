@@ -603,7 +603,7 @@ export function DiagOrderDetail({ type = 'lab' }) {
           {events.length ? (
             <ul className="dx-list"><Paged items={events}>{(events) => events.map(e => (
               <li key={e.id} style={{ fontSize: '0.8rem', borderLeft: '3px solid var(--dx-accent)', paddingLeft: 8 }}>
-                <b>{eventLabel(e)}</b>{e.fromStatus || e.toStatus ? <span className="dx-card-hint"> · {(STAGES[e.fromStatus]?.short || e.fromStatus || '—')} → {(STAGES[e.toStatus]?.short || e.toStatus || '—')}</span> : null}
+                <b>{eventLabel(e)}</b>{(e.fromStatus || e.toStatus) && e.fromStatus !== e.toStatus ? <span className="dx-card-hint"> · {(STAGES[e.fromStatus]?.short || e.fromStatus || '—')} → {(STAGES[e.toStatus]?.short || e.toStatus || '—')}</span> : null}
                 {e.notes && <div className="dx-card-hint">{e.notes}</div>}
                 <div className="dx-card-hint">{fmtDateTime(e.createdAt)}</div>
               </li>
