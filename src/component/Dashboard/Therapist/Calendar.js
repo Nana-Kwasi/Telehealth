@@ -698,7 +698,9 @@ const TherapistCalendar = () => {
       }
     }
     
-    const averageMoodRating = totalNotes > 0 ? Math.round((totalMoodRating / totalNotes) * 10) / 10 : 0;
+    // Only notes that carry a score count; an unscored note is not a zero.
+    const scored = allNotes.map((n) => n.moodRating).filter((n) => n > 0);
+    const averageMoodRating = scored.length ? Math.round((scored.reduce((x, y) => x + y, 0) / scored.length) * 10) / 10 : null;
     
     return {
       type: 'My Therapy Notes Report',
@@ -809,7 +811,9 @@ const TherapistCalendar = () => {
       }
     }
     
-    const averageMoodRating = totalNotes > 0 ? Math.round((totalMoodRating / totalNotes) * 10) / 10 : 0;
+    // Only notes that carry a score count; an unscored note is not a zero.
+    const scored = allNotes.map((n) => n.moodRating).filter((n) => n > 0);
+    const averageMoodRating = scored.length ? Math.round((scored.reduce((x, y) => x + y, 0) / scored.length) * 10) / 10 : null;
     
     return {
       type: 'All Therapy Notes Report',
@@ -1782,7 +1786,7 @@ const TherapistCalendar = () => {
         case 'My Therapy Notes Report':
         case 'All Therapy Notes Report':
           pdf.text(`Total Notes: ${reportData.totalNotes}`, 20, yPosition);
-          pdf.text(`Average Mood Rating: ${reportData.averageMoodRating}/10`, 120, yPosition);
+          pdf.text(`Average Mood Rating: ${reportData.averageMoodRating == null ? 'not scored' : `${reportData.averageMoodRating}/10`}`, 120, yPosition);
           yPosition += 15;
           break;
           
@@ -1852,7 +1856,7 @@ const TherapistCalendar = () => {
             note.clientName || `Client ${note.clientId}`,
             note.sessionDate || 'N/A',
             note.sessionFocus || 'N/A',
-            `${note.moodRating || 0}/10`,
+            note.moodRating ? `${note.moodRating}/10` : '—',
             note.interventionsUsed || 'N/A',
             `${note.progressPercentage || 0}%`,
             note.therapistName || 'Unknown'
@@ -2057,14 +2061,14 @@ const TherapistCalendar = () => {
       case 'Therapy Notes Report':
         reportText += `THERAPY NOTES REPORT\n`;
         reportText += `Total Notes: ${reportData.totalNotes}\n`;
-        reportText += `Average Mood Rating: ${reportData.averageMoodRating}/10\n\n`;
+        reportText += `Average Mood Rating: ${reportData.averageMoodRating == null ? 'not scored' : `${reportData.averageMoodRating}/10`}\n\n`;
         
         reportText += `NOTES DETAILS:\n`;
         reportData.notes.forEach(note => {
           reportText += `- Client: ${note.clientName}\n`;
           reportText += `  Date: ${note.sessionDate}\n`;
           reportText += `  Focus: ${note.sessionFocus}\n`;
-          reportText += `  Mood Rating: ${note.moodRating}/10\n`;
+          reportText += `  Mood Rating: ${note.moodRating ? `${note.moodRating}/10` : 'not scored'}\n`;
           reportText += `  Interventions: ${note.interventionsUsed}\n`;
           reportText += `  Progress: ${note.progressAssessment}\n\n`;
         });
@@ -2370,7 +2374,7 @@ const TherapistCalendar = () => {
                     <div className="note-mood">
                       <div className="mood-rating">
                         <span className="mood-emoji">{getMoodEmoji(note.moodRating)}</span>
-                        <span className="rating-text">Rating: {note.moodRating}/10</span>
+                        <span className="rating-text">{note.moodRating ? `Rating: ${note.moodRating}/10` : 'Not scored'}</span>
                       </div>
                       <div className="mood-state">
                         <Heart size={14} />
@@ -2526,7 +2530,7 @@ const TherapistCalendar = () => {
                       </div>
                       <div className="summary-card">
                         <h5>Average Mood Rating</h5>
-                        <span className="summary-number">{reportData.averageMoodRating}/10</span>
+                        <span className="summary-number">{reportData.averageMoodRating == null ? '—' : `${reportData.averageMoodRating}/10`}</span>
                       </div>
                     </>
                   )}

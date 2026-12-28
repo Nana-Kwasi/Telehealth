@@ -44,7 +44,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
   const current = KINDS.find((k) => k.kind === kind);
 
   const draft = async () => {
-    if (!patientId) { setNote('Choose a patient first.'); return; }
+    if (!patientId) { setNote(`Choose a ${who} first.`); return; }
     if (!details.trim()) { setNote('Write the details first — the draft only uses what you write.'); return; }
     setBusy('draft'); setNote('');
     try {
@@ -53,7 +53,7 @@ export default function AdminDocComposer({ role = 'DOCTOR' }) {
       });
       if (!res?.ok) { setNote(res?.message || 'The draft could not be prepared.'); return; }
       setText(res.text);
-      setNote(/\[[A-Za-z ]{3,}\]/.test(res.text)
+      setNote(/\[[A-Za-z][^[\]\n]{2,60}\]/.test(res.text)
         ? 'Fill in the [BRACKETED] parts — they were not in your details.'
         : 'Read it through and edit before printing or filing.');
     } catch (e) {
