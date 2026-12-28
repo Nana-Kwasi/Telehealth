@@ -549,6 +549,23 @@ function BranchTransfers({ profile }) {
   );
 }
 
+const EVENT_LABELS = {
+  OPEN_RX_TAKEN: 'Open prescription taken',
+  OPEN_RX_HOLD_EXTENDED: 'More time given to prepare',
+  OPEN_RX_RELEASED: 'Prescription given back to all pharmacies',
+  OPEN_RX_HOLD_LAPSED: 'Time to prepare ran out',
+  PRESCRIPTION_CANCELLED: 'Prescription cancelled',
+  PRESCRIPTION_CODE_VERIFIED: 'Patient code checked',
+  PRESCRIPTION_DISPENSED: 'Medicine given out',
+  PRESCRIPTION_PARTIALLY_DISPENSED: 'Part of the medicine given out',
+  PRESCRIPTION_DELIVERED: 'Prescription delivered',
+  PRESCRIPTION_DELIVERED_WALKIN: 'Prescription delivered to a walk-in patient',
+  ALTERNATIVE_SUGGESTED: 'Alternative medicine suggested',
+  DRUG_STATUS_UPDATED: 'Medicine status changed',
+};
+const plainWords = (v) => String(v || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
+const eventLabel = (action) => EVENT_LABELS[action] || plainWords(action) || 'Activity';
+
 function BranchActivity({ profile }) {
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState([]);
@@ -573,13 +590,13 @@ function BranchActivity({ profile }) {
           <Paged items={events}>{(events) => events.map(e => (
             <div key={e.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '0.75rem 0.9rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-                <b style={{ fontSize: '0.82rem', color: '#0f172a' }}>{e.action}</b>
+                <b style={{ fontSize: '0.82rem', color: '#0f172a' }}>{eventLabel(e.action || e.eventType)}</b>
                 <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
                   {e.createdAt?.seconds ? new Date(e.createdAt.seconds * 1000).toLocaleString() : '—'}
                 </span>
               </div>
               <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-                Rx: {e.rxId || '—'} · {e.fromStatus || '—'} → {e.toStatus || '—'}
+                {[e.rxId && `Prescription ${String(e.rxId).slice(0, 8)}`, (e.fromStatus || e.toStatus) && [e.fromStatus, e.toStatus].filter(Boolean).map(plainWords).join(' → ')].filter(Boolean).join(' · ')}
               </div>
               {e.note ? <div style={{ fontSize: '0.78rem', color: '#475569' }}>{e.note}</div> : null}
             </div>
