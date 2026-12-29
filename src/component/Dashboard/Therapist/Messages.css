@@ -608,6 +608,12 @@
 }
 
 @media (max-width: 768px) {
+  /* The list, or the open conversation, never half of each. */
+  .staff-messaging-container { grid-template-rows: 1fr; height: calc(100vh - 70px); }
+  .conversations-panel { max-height: none; }
+  .staff-messaging-container .chat-panel { display: none; }
+  .staff-messaging-container--open .conversations-panel { display: none; }
+  .staff-messaging-container--open .chat-panel { display: flex; }
   .message-content { max-width: 84%; }
 }
 

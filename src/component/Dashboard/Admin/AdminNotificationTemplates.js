@@ -189,7 +189,7 @@ export default function AdminNotificationTemplates() {
       {loading ? (
         <div className="admin-table-card" style={{ padding: '2rem', textAlign: 'center' }}>Loading…</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.25rem', alignItems: 'start' }}>
+        <div className="msg-editor-cols" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 320px) minmax(0, 1fr)', gap: '1.25rem', alignItems: 'start' }}>
 
           {/* ── Template list, grouped by category ── */}
           <div className="admin-table-card" style={{ padding: '0.75rem', position: 'sticky', top: '1rem' }}>
@@ -233,7 +233,7 @@ export default function AdminNotificationTemplates() {
           {/* ── Editor ── */}
           {!current || !form ? (
             <div className="admin-table-card" style={{ padding: '2rem', color: '#64748b' }}>
-              Choose a notification on the left to edit what it says.
+              Choose a notification from the list to edit what it says.
             </div>
           ) : (
             <div className="admin-table-card" style={{ padding: '1.5rem' }}>

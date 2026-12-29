@@ -46,7 +46,9 @@ export default function MedPsychBooking() {
 
   const [day, setDay] = useState(flow.booking?.scheduledAt?.slice(0, 10) || days[0].ymd);
   const [time, setTime] = useState(flow.booking?.scheduledAt?.slice(11, 16) || '');
-  const [reason, setReason] = useState(flow.booking?.reasonForVisit || '');
+  const [reason, setReason] = useState(flow.booking?.reasonForVisit
+    // Already typed on the second-opinion form: do not ask for it twice.
+    || (flow.serviceType === 'second_opinion' ? flow.intake?.reason : '') || '');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [openTimes, setOpenTimes] = useState(null);   // null while checking

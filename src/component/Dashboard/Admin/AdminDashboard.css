@@ -401,3 +401,10 @@
   .sc-nav { position: static; display: flex; gap: 4px; overflow-x: auto; }
   .sc-nav-item { width: auto; white-space: nowrap; }
 }
+
+/* Phone width: a setting's words above its box, and the message editor under its list. */
+@media (max-width: 640px) {
+  .toggle-row { flex-wrap: wrap; }
+  .toggle-row .toggle-info { flex: 1 1 200px; }
+  .msg-editor-cols { grid-template-columns: minmax(0, 1fr) !important; }
+}

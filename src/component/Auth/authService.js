@@ -278,12 +278,23 @@ export async function logUserLogout(userId, userRole, profile) {
   }).catch(() => {});
 }
 
+/**
+ * Questionnaire answers and sign-up drafts typed on this browser. They are
+ * health details: the next person to use it was shown the last person's age,
+ * gender and orientation already filled in.
+ */
+export function clearIntakeAnswers() {
+  ['th.onboard', 'th.clientIntake', 'th.subscription', 'th.match', 'th.parentInfo', 'th.childInfo', 'th.parentConsent']
+    .forEach((k) => { try { localStorage.removeItem(k); } catch { /* storage unavailable */ } });
+}
+
 let signedOutAt = 0;
 /** True just after someone chose to sign out, so the next person to sign in starts at Home. */
 export const justSignedOut = () => Date.now() - signedOutAt < 5000;
 
 export async function performLogout({ userId, role, profile } = {}) {
   clearDrafts();
+  clearIntakeAnswers();
   const uid = userId || getStoredUserId();
   clearPreviousUserIds();
 

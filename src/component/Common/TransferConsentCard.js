@@ -67,7 +67,7 @@ function ConsentRequest({ t, onDone }) {
       <h3 id={`ct-consent-${t.id}`}>Your {role} would like to transfer your care</h3>
       <p>
         <strong>{t.fromName}</strong> has asked to transfer your {t.kind === 'MEDICAL' ? 'medical care' : 'therapy'} to{' '}
-        <strong>{t.toName}</strong>. Reason: {t.reasonLabel}{t.reasonDetails ? ` — ${t.reasonDetails}` : ''}.
+        <strong>{t.toName}</strong>. Reason: {t.reasonLabel}{t.reasonDetails ? ` — ${t.reasonDetails.trim().replace(/\.+$/, '')}` : ''}.
       </p>
       <p>Nothing changes unless you agree.</p>
       {t.consentText ? <blockquote>{t.consentText}</blockquote> : null}

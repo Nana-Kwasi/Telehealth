@@ -1150,3 +1150,20 @@
     min-width: auto;
   }
 }
+
+/* Messages on a phone: the list, or the open conversation, never half of each. */
+.dm-back { display: none; }
+@media (max-width: 760px) {
+  .dm-split .dm-list { width: 100% !important; border-right: 0 !important; }
+  .dm-split .dm-chat { display: none !important; }
+  .dm-split--open .dm-list { display: none !important; }
+  .dm-split--open .dm-chat { display: flex !important; }
+  .dm-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #f1f5f9; color: #1e6bb8; font-size: 1.5rem; line-height: 1; cursor: pointer; flex-shrink: 0; }
+}
+
+/* Tables scroll sideways on a phone; without a floor a date broke over four lines. */
+@media (max-width: 640px) {
+  .dx-table td, .aa-table td, .doctor-table td, .admin-table td, .pharmacy-table td, .report-table td { min-width: 92px; }
+  .pharmacy-branches-toolbar { margin-bottom: 1rem; }
+  .mp-btn.mp-btn-primary { margin-bottom: 0.75rem; }
+}

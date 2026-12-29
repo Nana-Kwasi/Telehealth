@@ -396,7 +396,7 @@ export default function TherapistMessages() {
   };
 
   return (
-    <div className="staff-messaging-container">
+    <div className={`staff-messaging-container${selectedTherapist ? ' staff-messaging-container--open' : ''}`}>
 
       {/* Middle Panel - Conversation List */}
       <div className="conversations-panel">
@@ -511,6 +511,7 @@ export default function TherapistMessages() {
           <>
             <div className="chat-header">
               <div className="chat-user-info">
+                <button type="button" className="dm-back" onClick={() => setSelectedTherapist(null)} aria-label="Back to the list">‹</button>
                 <div className="chat-avatar">
                   {selectedTherapist.photoURL ? (
                     <img src={resolveFileUrl(selectedTherapist.photoURL)} alt={selectedTherapist.name} />

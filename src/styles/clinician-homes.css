@@ -257,3 +257,8 @@
 .client-schedule-modal .client-schedule-form-actions { margin: 1rem 0 0; padding: 0; border: 0; background: none; }
 .client-schedule-modal .client-schedule-therapist-info { margin: 1rem 1.5rem 0; }
 .booking-fee { margin: 0 0 0.6rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #eef7f1; color: #14532d; font-size: 0.92rem; }
+
+/* Stacked on a phone the 320px above became a height: a large empty gap. */
+@media (max-width: 768px) {
+  .therapist-dashboard .notes-dashboard .header-content { flex: none; padding: 0; }
+}

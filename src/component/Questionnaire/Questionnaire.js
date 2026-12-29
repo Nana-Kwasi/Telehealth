@@ -59,6 +59,8 @@ export default function Questionnaire() {
    */
   const location = useLocation();
   const medpsychMode = new URLSearchParams(location.search).get('flow') === 'medpsych';
+  // Just became a member: they already have a therapist, so go home afterwards.
+  const afterMember = new URLSearchParams(location.search).get('after') === 'member';
   const [data, setData] = useState(getInitial());
   const isTeen = data.therapyType === 'teen';
   const childInfo = data.childInfo || loadJson(TEEN_STORAGE_KEYS.child);
@@ -249,7 +251,8 @@ export default function Questionnaire() {
         localStorage.setItem('th.clientId', signedInUid);
         chooseService(signedInUid, 'therapy');
         refreshSession();
-        navigate('/match-therapist');
+        if (afterMember) localStorage.removeItem(storageKey);
+        navigate(afterMember ? '/dashboard' : '/match-therapist');
         return;
       }
 

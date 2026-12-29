@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
-import { api } from '../../services/apiClient';
+import { api, getStoredProfile, storeSession } from '../../services/apiClient';
+import { refreshSession, clearIntakeAnswers } from '../Auth/authService';
 import { payForBooking } from '../../services/paystack';
 import '../../styles/zencare.css';
 import '../MedPsych/MedPsych.css';
@@ -42,6 +43,8 @@ export default function BecomeMember({ profile }) {
   const [track, setTrack] = useState('');
   const [keepTherapist, setKeepTherapist] = useState(true);
   const [currentTherapist, setCurrentTherapist] = useState(null);
+  const [therapists, setTherapists] = useState([]);
+  const [chosenId, setChosenId] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -54,14 +57,22 @@ export default function BecomeMember({ profile }) {
       const assignments = await api(
         `/api/v1/therapy-management/assignments?clientId=${clientId}`,
       ).catch(() => []);
-      const first = Array.isArray(assignments) ? assignments[0] : null;
-      if (first) setCurrentTherapist(first);
+      const first = Array.isArray(assignments)
+        ? assignments.find((a) => String(a.status || 'active').toLowerCase() === 'active') || assignments[0] : null;
+      const all = await api('/api/v1/therapists', { authenticated: false }).catch(() => []);
+      const list = (Array.isArray(all) ? all : []).map((t) => ({
+        id: t.id || t.uid, name: t.name || t.fullName || 'Therapist', focus: t.specialization || t.specialty || '',
+      }));
+      const mine = first?.therapistId;
+      setCurrentTherapist(first ? { ...first, therapistName: first.therapistName || list.find((t) => t.id === mine)?.name } : null);
+      setTherapists(list.filter((t) => t.id !== mine));
     })();
   }, [clientId]);
 
   const submit = async () => {
     setError('');
     if (!track) { setError('Choose which kind of care you would like.'); return; }
+    if (!keepTherapist && !chosenId) { setError('Choose who you would like to see.'); return; }
     setBusy(true);
     try {
       const paid = await payForBooking({
@@ -80,15 +91,17 @@ export default function BecomeMember({ profile }) {
           amountPaid: paid.amount,
           currency: paid.currency,
           careTrack: track,
-          // null means "keep whoever handled my case" — the server treats it
-          // that way rather than clearing the assignment.
-          therapistId: keepTherapist ? null : undefined,
+          // null means "keep whoever handled my case".
+          therapistId: keepTherapist ? null : chosenId,
         },
       });
 
       // The questionnaire comes after conversion: it is what builds the
       // programme, and it differs by track.
-      navigate('/questionnaire');
+      storeSession({ profile: { ...(getStoredProfile() || {}), membershipTier: 'member' } });
+      refreshSession();
+      clearIntakeAnswers(); // start with this person's own answers
+      navigate('/questionnaire?after=member');
     } catch (e) {
       setError(e?.message || 'We could not complete the upgrade.');
       setBusy(false);
@@ -96,7 +109,7 @@ export default function BecomeMember({ profile }) {
   };
 
   return (
-    <div className="zc zc-container">
+    <div className="zc zc-container so-page">
       <h1 className="zc-display">Continue your care with us</h1>
       <p className="zc-body">
         Membership turns a one-off review into ongoing therapy — with a
@@ -141,6 +154,21 @@ export default function BecomeMember({ profile }) {
             Choose someone new
           </button>
         </div>
+        {!keepTherapist ? (
+          <div className="mp-slot-grid mp-slot-grid--labels" style={{ marginTop: '0.75rem' }}>
+            {therapists.length ? therapists.map((t) => (
+              <button
+                type="button"
+                key={t.id}
+                className={`mp-slot${chosenId === t.id ? ' mp-slot--on' : ''}`}
+                onClick={() => setChosenId(t.id)}
+                aria-pressed={chosenId === t.id}
+              >
+                {t.name}{t.focus ? ` · ${t.focus}` : ''}
+              </button>
+            )) : <p className="zc-meta">No other therapists are available right now.</p>}
+          </div>
+        ) : null}
       </div>
 
       {error ? <p className="mp-error">{error}</p> : null}

@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from '../Common/EmptyState';
 import { useNavigate } from 'react-router-dom';
-import { FileText, Clock, CheckCircle, Video, ArrowRight, Sparkles } from 'lucide-react';
+import { FileText, Clock, CheckCircle, Video, ArrowRight, Sparkles, MessageSquare } from 'lucide-react';
 import { api } from '../../services/apiClient';
-import { describeReviewAreas } from '../../utils/secondOpinionIntake';
+import { describeReviewAreas, caseConsultation } from '../../utils/secondOpinionIntake';
 import '../../styles/zencare.css';
 import '../MedPsych/MedPsych.css';
 
@@ -46,24 +46,19 @@ export default function SecondOpinionHome({ profile }) {
         setIntake(prof?.preferencesJson ? JSON.parse(prof.preferencesJson) : null);
       } catch { setIntake(null); }
 
-      // The soonest consultation that has not happened yet.
-      const upcoming = (Array.isArray(calls) ? calls : [])
-        .map((c) => ({ ...c, when: new Date(c.scheduledTime || c.scheduledAt || NaN) }))
-        .filter((c) => !Number.isNaN(c.when.getTime()) && c.when.getTime() > Date.now() - 60 * 60 * 1000)
-        .sort((a, b) => a.when - b.when)[0] || null;
-      setSession(upcoming);
+      setSession(caseConsultation(calls));
       setLoading(false);
     })();
   }, [profile]);
 
   // Stage is derived from what actually exists rather than stored separately,
   // so it cannot fall out of step with reality.
-  const stageIndex = session ? (session.status === 'completed' ? 3 : 2) : 1;
+  const stageIndex = session ? (session.finished ? 3 : 2) : 1;
 
   if (loading) return <div className="zc-container"><p className="zc-meta">Loading your case…</p></div>;
 
   return (
-    <div className="zc zc-container">
+    <div className="zc zc-container so-page">
       <h1 className="zc-display">Your case</h1>
       <p className="zc-body">An independent review of the care you are already receiving.</p>
 
@@ -94,13 +89,26 @@ export default function SecondOpinionHome({ profile }) {
                 weekday: 'long', month: 'long', day: 'numeric',
               })} at {session.when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
             </p>
-            <button
-              type="button"
-              className="zc-btn zc-btn--primary"
-              onClick={() => navigate('/dashboard/video')}
-            >
-              <Video size={16} /> Go to consultation
-            </button>
+            {session.past ? (
+              <>
+                <p className="zc-meta">
+                  {session.finished
+                    ? 'Your consultation has taken place. Message your specialist if you have questions about their opinion.'
+                    : 'This time has passed. Message your specialist if you still need to be seen.'}
+                </p>
+                <button type="button" className="zc-btn zc-btn--primary" onClick={() => navigate('/dashboard/messages')}>
+                  <MessageSquare size={16} /> Message your specialist
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="zc-btn zc-btn--primary"
+                onClick={() => navigate('/dashboard/video')}
+              >
+                <Video size={16} /> Go to consultation
+              </button>
+            )}
           </>
         ) : (
           <p className="zc-meta"><EmptyLine icon={HI.Calendar} tone="sky">No consultation scheduled yet.</EmptyLine></p>

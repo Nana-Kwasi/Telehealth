@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, ChevronRight } from 'lucide-react';
+import { clearIntakeAnswers } from '../Auth/authService';
 import {
   REQUIRED_POLICIES, allPoliciesAccepted, getFlow, updateFlow,
 } from '../../utils/medpsychFlow';
@@ -62,6 +63,14 @@ export default function MedPsychSignUp({ service = 'medpsych' }) {
     if (!policiesDone) { setError('Every policy must be accepted before you can continue.'); return; }
 
     setError('');
+    // Someone else signing up on this browser: keep only the kind of therapy they
+    // just picked, never the last person's answers.
+    if (String(getFlow().details?.email || '').toLowerCase() !== form.email.trim().toLowerCase()) {
+      let therapyType = '';
+      try { therapyType = JSON.parse(localStorage.getItem('th.onboard') || '{}').therapyType || ''; } catch { /* unreadable */ }
+      clearIntakeAnswers();
+      if (therapyType) localStorage.setItem('th.onboard', JSON.stringify({ therapyType }));
+    }
     updateFlow({
       step: 'therapist',
       details: {

@@ -2417,9 +2417,9 @@ function MedPatMessages({ profile }) {
 
   return (
     <div className="mp-page" style={{ padding: 0, height: 'calc(100vh - 60px)', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+      <div className={`dm-split${activeDoctor ? ' dm-split--open' : ''}`} style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* ── Sidebar ── */}
-        <div style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'white', borderRight: '1px solid #e2e8f0' }}>
+        <div className="dm-list" style={{ width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', background: 'white', borderRight: '1px solid #e2e8f0' }}>
           <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid #e2e8f0' }}>
             <h2 style={{ margin: '0 0 0.75rem', fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>Messages</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#f1f5f9', borderRadius: 10, padding: '0.45rem 0.85rem' }}>
@@ -2461,7 +2461,7 @@ function MedPatMessages({ profile }) {
         </div>
 
         {/* ── Chat area ── */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#f0f4f8' }}>
+        <div className="dm-chat" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#f0f4f8' }}>
           {!activeDoctor ? (
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', background: 'white' }}>
               <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -2474,6 +2474,7 @@ function MedPatMessages({ profile }) {
             <>
               {/* Header */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.85rem 1.25rem', background: 'white', borderBottom: '1px solid #e2e8f0', flexShrink: 0 }}>
+                <button type="button" className="dm-back" onClick={() => setActiveDoctor(null)} aria-label="Back to the list">‹</button>
                 <div style={{ width: 40, height: 40, borderRadius: '50%', background: '#2563eb', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.875rem' }}>
                   {getInitials(activeDoctor.name)}
                 </div>

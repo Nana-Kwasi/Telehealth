@@ -288,6 +288,11 @@
   .navbar-logo-text {
     display: none;
   }
+
+  /* Dashboard, Sign out and the menu do not fit side by side; Sign out is in the menu. */
+  .navbar:not(.navbar--onboarding) .navbar-container > .navbar-auth .logout {
+    display: none;
+  }
 }
 
 /* ── Onboarding (logged-in intake — no marketing chrome) ── */
