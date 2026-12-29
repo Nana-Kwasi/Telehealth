@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.9a57ead3.css",
-    "main.js": "/static/js/main.cb081fdb.js",
+    "main.css": "/static/css/main.ccac999d.css",
+    "main.js": "/static/js/main.20531821.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
     "static/js/455.bad2450b.chunk.js": "/static/js/455.bad2450b.chunk.js",
@@ -9,23 +9,26 @@
     "static/media/login-doctor.webp": "/static/media/login-doctor.227132abfaa666c9ecf2.webp",
     "static/media/patient-hero.jpg": "/static/media/patient-hero.c293e2b6282f05eff67a.jpg",
     "static/media/clinician-hero.jpg": "/static/media/clinician-hero.efc1f8233866a454398f.jpg",
-    "static/media/home-patient-screen.webp": "/static/media/home-patient-screen.c38080f7022f8d7297cd.webp",
     "static/media/nessahub-logo.png": "/static/media/nessahub-logo.1d04feeff72dd34298ac.png",
-    "static/media/home-doctor-screen.webp": "/static/media/home-doctor-screen.a15c25a0f4478ce84e32.webp",
+    "static/media/phone-client.webp": "/static/media/phone-client.22a067b0af2340bf6ab6.webp",
+    "static/media/phone-therapist.webp": "/static/media/phone-therapist.2d9307a4e09b74932d93.webp",
     "static/media/therapy-home-banner.jpg": "/static/media/therapy-home-banner.1e32c4f52ee853d879eb.jpg",
+    "static/media/phone-patient.webp": "/static/media/phone-patient.733d455c54442700134c.webp",
+    "static/media/phone-call.webp": "/static/media/phone-call.8fa94a1c08a102560a6c.webp",
     "static/media/nessahub-logo-white.png": "/static/media/nessahub-logo-white.56e89d91b32ab7a1c770.png",
+    "static/media/phone-doctor.webp": "/static/media/phone-doctor.73f5091dce7f47e1e475.webp",
     "static/media/home-call.webp": "/static/media/home-call.9d1329d3fd8725a0bb97.webp",
     "static/media/login-waves.webp": "/static/media/login-waves.c1b1c86d8519b297cd99.webp",
     "static/media/therapy-drawer.jpg": "/static/media/therapy-drawer.321a1e4765cc1367f758.jpg",
     "index.html": "/index.html",
-    "main.9a57ead3.css.map": "/static/css/main.9a57ead3.css.map",
-    "main.cb081fdb.js.map": "/static/js/main.cb081fdb.js.map",
+    "main.ccac999d.css.map": "/static/css/main.ccac999d.css.map",
+    "main.20531821.js.map": "/static/js/main.20531821.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
     "455.bad2450b.chunk.js.map": "/static/js/455.bad2450b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.9a57ead3.css",
-    "static/js/main.cb081fdb.js"
+    "static/css/main.ccac999d.css",
+    "static/js/main.20531821.js"
   ]
 }
