@@ -5,6 +5,7 @@ import {
 } from '../../../services/homeCareService';
 import { parseCoords } from '../../../utils/homeCareGeo';
 import { isNurseProfileComplete } from '../../../utils/homeCareProfileComplete';
+import { licenceExpired } from '../../../utils/homeCareUtils';
 import NursePhotoPicker from './NursePhotoPicker';
 import './HomeCareNurseDashboard.css';
 
@@ -31,12 +32,14 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
   const [yearsExperience, setYearsExperience] = useState(String(nurse?.yearsExperience ?? ''));
   const [phone, setPhone] = useState(nurse?.phone || '');
   const [licenseNumber, setLicenseNumber] = useState(nurse?.licenseNumber || '');
+  const [licenseExpiryDate, setLicenseExpiryDate] = useState(nurse?.licenseExpiryDate || '');
   const [feesDaily, setFeesDaily] = useState(String(nurse?.fees?.daily ?? ''));
   const [feesWeekly, setFeesWeekly] = useState(String(nurse?.fees?.weekly ?? ''));
   const [feesMonthly, setFeesMonthly] = useState(String(nurse?.fees?.monthly ?? ''));
   const [feesYearly, setFeesYearly] = useState(String(nurse?.fees?.yearly ?? ''));
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [locMsg, setLocMsg] = useState('');
   const hasLocation = parseCoords(nurse);
 
@@ -48,16 +51,18 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
     setYearsExperience(String(nurse.yearsExperience ?? ''));
     setPhone(nurse.phone || '');
     setLicenseNumber(nurse.licenseNumber || '');
+    setLicenseExpiryDate(nurse.licenseExpiryDate || '');
     setFeesDaily(String(nurse.fees?.daily ?? ''));
     setFeesWeekly(String(nurse.fees?.weekly ?? ''));
     setFeesMonthly(String(nurse.fees?.monthly ?? ''));
     setFeesYearly(String(nurse.fees?.yearly ?? ''));
-  }, [nurse?.id, nurse?.bio, nurse?.specialty, nurse?.languages, nurse?.yearsExperience, nurse?.phone, nurse?.licenseNumber, nurse?.fees]);
+  }, [nurse?.id, nurse?.bio, nurse?.specialty, nurse?.languages, nurse?.yearsExperience, nurse?.phone, nurse?.licenseNumber, nurse?.licenseExpiryDate, nurse?.fees]);
 
   const save = async (ev) => {
     ev.preventDefault();
     setSaving(true);
     setSavedMsg('');
+    setSaveError('');
     try {
       const patch = {
         bio: bio.trim(),
@@ -66,6 +71,7 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
         yearsExperience: Number(yearsExperience) || 0,
         phone: phone.trim(),
         licenseNumber: licenseNumber.trim(),
+        ...(licenseExpiryDate || nurse?.licenseExpiryDate ? { licenseExpiryDate } : {}),
         fees: {
           daily: Number(feesDaily) || 0,
           weekly: Number(feesWeekly) || 0,
@@ -79,6 +85,8 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
       const fresh = await fetchNurseProfile(profile.id);
       if (fresh) setNurse(fresh);
       setSavedMsg(patch.profileComplete ? 'Profile complete.' : 'Saved — finish missing fields (including service location in the sidebar).');
+    } catch (e) {
+      setSaveError(e?.message || 'Could not save. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -126,6 +134,9 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
         <input value={phone} onChange={(e) => setPhone(e.target.value)} />
         <label>License number</label>
         <input value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} />
+        <label htmlFor="nurse-licence-expiry">License expiry date</label>
+        <input id="nurse-licence-expiry" type="date" value={licenseExpiryDate} onChange={(e) => setLicenseExpiryDate(e.target.value)} />
+        {licenceExpired({ licenseExpiryDate }) ? <p className="hcn-card-meta" style={{ color: '#b91c1c' }}>This license has expired. Patients cannot book you until you enter a renewed date.</p> : null}
         <label>Languages (comma-separated)</label>
         <input value={languages} onChange={(e) => setLanguages(e.target.value)} />
         <label>Fees (GHS) — daily / weekly / monthly / yearly</label>
@@ -136,6 +147,7 @@ export default function HomeCareNurseManageProfile({ embedded = false }) {
           <input placeholder="Yearly" value={feesYearly} onChange={(e) => setFeesYearly(e.target.value)} />
         </div>
         {savedMsg ? <p className="hcn-card-meta" style={{ color: '#047857' }}>{savedMsg}</p> : null}
+        {saveError ? <p className="hcn-card-meta" role="alert" style={{ color: '#b91c1c' }}>{saveError}</p> : null}
         <button type="submit" className="hcn-btn" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button>
       </form>
     </>

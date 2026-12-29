@@ -8,6 +8,7 @@ import {
   NURSE_PRESENCE,
   HOME_CARE_SPECIALTIES,
 } from '../../../constants/homeCareConstants';
+import { licenceExpired } from '../../../utils/homeCareUtils';
 import './AdminOnboardHomeCareNurse.css';
 
 const _firebaseConfig = {
@@ -37,6 +38,7 @@ const INITIAL = {
   phone: '',
   specialty: 'General Nursing',
   licenseNumber: '',
+  licenseExpiryDate: '',
   gender: '',
   feesDaily: '150',
   feesWeekly: '900',
@@ -59,6 +61,10 @@ export default function AdminOnboardHomeCareNurse() {
       setErrorMsg('Full name, email, and username are required.');
       return;
     }
+    if (!form.licenseExpiryDate || licenceExpired(form)) {
+      setErrorMsg(form.licenseExpiryDate ? 'This license has expired. Enter the renewed date.' : 'Enter the date the license expires.');
+      return;
+    }
     setSaving(true);
     setErrorMsg('');
     setSuccessMsg('');
@@ -76,6 +82,7 @@ export default function AdminOnboardHomeCareNurse() {
         specialty: form.specialty.trim(),
         specialties: [form.specialty.trim()],
         licenseNumber: form.licenseNumber.trim(),
+        licenseExpiryDate: form.licenseExpiryDate,
         gender: form.gender,
         languages: ['English'],
         bio: '',
@@ -222,13 +229,24 @@ export default function AdminOnboardHomeCareNurse() {
                   <option value="other">Other</option>
                 </select>
               </div>
-              <div className="hc-onboard-field hc-onboard-field--full">
+              <div className="hc-onboard-field">
                 <label>License number</label>
                 <input
                   placeholder="Nursing council license ID"
                   value={form.licenseNumber}
                   onChange={(e) => set('licenseNumber', e.target.value)}
                 />
+              </div>
+              <div className="hc-onboard-field">
+                <label htmlFor="onboard-licence-expiry">License expiry date <span className="req">*</span></label>
+                <input
+                  id="onboard-licence-expiry"
+                  type="date"
+                  value={form.licenseExpiryDate}
+                  onChange={(e) => set('licenseExpiryDate', e.target.value)}
+                  required
+                />
+                <span className="hc-onboard-hint">After this date patients can no longer book the nurse</span>
               </div>
             </div>
           </section>

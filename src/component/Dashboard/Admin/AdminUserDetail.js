@@ -35,7 +35,7 @@ const EDITABLE_FIELDS = {
   pharmacies:  ['pharmacyName', 'email', 'phone', 'address', 'country', 'businessReg'],
   labs:        ['labName', 'email', 'phone', 'address', 'country'],
   scanCenters: ['scanCenterName', 'email', 'phone', 'address', 'country'],
-  homeCareNurses: ['fullName', 'email', 'phone', 'specialty', 'licenseNumber', 'bio'],
+  homeCareNurses: ['fullName', 'email', 'phone', 'specialty', 'licenseNumber', 'licenseExpiryDate', 'bio'],
 };
 
 const COL_LABELS = {
@@ -59,7 +59,7 @@ const FIELD_LABELS = {
   name: 'Full Name', email: 'Email', phone: 'Phone', nationalId: 'National ID',
   ghanaCard: 'Ghana Card', dateOfBirth: 'Date of Birth', gender: 'Gender', address: 'Address',
   bloodGroup: 'Blood Group', specialization: 'Specialization', specialties: 'Specialties',
-  licenseNumber: 'License Number', consultationFee: 'Consultation Fee',
+  licenseNumber: 'License Number', licenseExpiryDate: 'License Expiry Date', consultationFee: 'Consultation Fee',
   sessionRate: 'Session Fee', yearsExperience: 'Years Exp.',
   bio: 'Bio', fullName: 'Full Name', specialty: 'Specialty',
   pharmacyName: 'Pharmacy Name', labName: 'Lab Name', scanCenterName: 'Center Name',
@@ -805,7 +805,7 @@ export default function AdminUserDetail() {
             <InfoRow label="Must Change PW"value={user.mustChangePassword ? 'Yes' : undefined} />
           </SectionCard>
 
-          {(user.specialization || user.specialties || user.licenseNumber) && (
+          {(user.specialization || user.specialties || user.licenseNumber || user.licenseExpiryDate) && (
             <SectionCard title="Professional Details" icon="🩺">
               <InfoRow label="Specialization"    value={user.specialization} />
               <InfoRow label="Specialties"       value={Array.isArray(user.specialties) ? user.specialties.join(', ') : user.specialties} />
@@ -893,7 +893,7 @@ export default function AdminUserDetail() {
                     onChange={e => setEditForm(f => ({ ...f, [field]: e.target.value }))}
                     style={{ width: '100%', padding: '0.6rem 0.85rem', borderRadius: 8, border: '1.5px solid #d1d5db', fontSize: '0.875rem', boxSizing: 'border-box', resize: 'vertical', gridColumn: '1 / -1' }} />
                 ) : (
-                  <input value={asEditableText(editForm[field])}
+                  <input type={field === 'licenseExpiryDate' ? 'date' : 'text'} value={asEditableText(editForm[field])}
                     onChange={e => setEditForm(f => ({ ...f, [field]: e.target.value }))}
                     style={{ width: '100%', padding: '0.6rem 0.85rem', borderRadius: 8, border: '1.5px solid #d1d5db', fontSize: '0.875rem', boxSizing: 'border-box' }} />
                 )}
