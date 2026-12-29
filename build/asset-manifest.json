@@ -1,29 +1,31 @@
 {
   "files": {
-    "main.css": "/static/css/main.30c07415.css",
-    "main.js": "/static/js/main.e52b3ed0.js",
+    "main.css": "/static/css/main.9a57ead3.css",
+    "main.js": "/static/js/main.cb081fdb.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
     "static/js/455.bad2450b.chunk.js": "/static/js/455.bad2450b.chunk.js",
-    "static/media/main.png": "/static/media/main.d5297e50aa932d9b46e5.png",
     "static/media/zencare-emblem.png": "/static/media/zencare-emblem.f97998a0a75351fd4dee.png",
+    "static/media/login-doctor.webp": "/static/media/login-doctor.227132abfaa666c9ecf2.webp",
     "static/media/patient-hero.jpg": "/static/media/patient-hero.c293e2b6282f05eff67a.jpg",
-    "static/media/login-doctor.webp": "/static/media/login-doctor.0294df3f6b70fb99ffeb.webp",
     "static/media/clinician-hero.jpg": "/static/media/clinician-hero.efc1f8233866a454398f.jpg",
+    "static/media/home-patient-screen.webp": "/static/media/home-patient-screen.c38080f7022f8d7297cd.webp",
     "static/media/nessahub-logo.png": "/static/media/nessahub-logo.1d04feeff72dd34298ac.png",
-    "static/media/login-hero-bg.jpg": "/static/media/login-hero-bg.98b699cdde8e085a69b5.jpg",
+    "static/media/home-doctor-screen.webp": "/static/media/home-doctor-screen.a15c25a0f4478ce84e32.webp",
     "static/media/therapy-home-banner.jpg": "/static/media/therapy-home-banner.1e32c4f52ee853d879eb.jpg",
     "static/media/nessahub-logo-white.png": "/static/media/nessahub-logo-white.56e89d91b32ab7a1c770.png",
+    "static/media/home-call.webp": "/static/media/home-call.9d1329d3fd8725a0bb97.webp",
+    "static/media/login-waves.webp": "/static/media/login-waves.c1b1c86d8519b297cd99.webp",
     "static/media/therapy-drawer.jpg": "/static/media/therapy-drawer.321a1e4765cc1367f758.jpg",
     "index.html": "/index.html",
-    "main.30c07415.css.map": "/static/css/main.30c07415.css.map",
-    "main.e52b3ed0.js.map": "/static/js/main.e52b3ed0.js.map",
+    "main.9a57ead3.css.map": "/static/css/main.9a57ead3.css.map",
+    "main.cb081fdb.js.map": "/static/js/main.cb081fdb.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
     "455.bad2450b.chunk.js.map": "/static/js/455.bad2450b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.30c07415.css",
-    "static/js/main.e52b3ed0.js"
+    "static/css/main.9a57ead3.css",
+    "static/js/main.cb081fdb.js"
   ]
 }
