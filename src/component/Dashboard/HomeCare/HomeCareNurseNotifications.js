@@ -7,8 +7,9 @@ import './HomeCareNurseDashboard.css';
 import Paged from '../../Common/Paged';
 
 function fmtWhen(ts) {
-  if (!ts?.seconds) return '';
-  return new Date(ts.seconds * 1000).toLocaleString(undefined, {
+  const when = ts?.seconds ? new Date(ts.seconds * 1000) : new Date(ts || NaN);
+  if (Number.isNaN(when.getTime())) return '';
+  return when.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',

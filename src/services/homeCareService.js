@@ -10,12 +10,11 @@ import {
   where,
   serverTimestamp,
   limit,
-  orderBy,
   arrayUnion,
-  increment,
 } from './firestoreShim';
+import { api } from './apiClient';
 import { ref, uploadBytes, getDownloadURL } from './firestoreShim';
-import { auth, db, storage, functions, httpsCallable } from './firestoreShim';
+import { auth, db, storage } from './firestoreShim';
 import {
   NURSE_ACCOUNT_STATUS,
   BOOKING_STATUS,
@@ -23,7 +22,7 @@ import {
   EMERGENCY_RADIUS_KM,
   DEFAULT_SEARCH_RADIUS_KM,
 } from '../constants/homeCareConstants';
-import { nurseIsBookable, formatProfileLocation, resolvePatientDisplayName, isValidEmergencyPhone, collapseActivePatientBookingsByNurse } from '../utils/homeCareUtils';
+import { nurseIsBookable, formatProfileLocation, resolvePatientDisplayName, isValidEmergencyPhone, sortActivePatientBookings } from '../utils/homeCareUtils';
 import {
   isPackageDuration,
   isValidBookingYmd,
@@ -32,14 +31,13 @@ import {
   packageSpanDaysInclusive,
   localTodayYmd,
 } from '../utils/homeCarePackage';
-import { attachDistance, withinRadiusKm, parseCoords } from '../utils/homeCareGeo';
+import { attachDistance, withinRadiusKm } from '../utils/homeCareGeo';
 import { geocodeAddressMobile, getCurrentLocationMobile, reverseGeocodeMobile } from './homeCareGeoServiceWeb';
 
 const NURSES = 'homeCareNurses';
 const BOOKINGS = 'homeCareBookings';
 const COMPLAINTS = 'homeCareComplaints';
 const EARNINGS = 'homeCareNurseEarnings';
-const NOTIFICATIONS = 'notifications';
 
 export { getCurrentLocationMobile, geocodeAddressMobile, reverseGeocodeMobile };
 
@@ -70,6 +68,9 @@ export function hydrateNurse(nurse) {
     ...nurse,
     languages: parseJsonField(nurse.languages, []),
     specialties: parseJsonField(nurse.specialties, []),
+    photoURL: nurse.photoURL || nurse.profilePhotoUrl || '',
+    licenseDocUrl: nurse.licenseUrl || meta.licenseDocUrl || '',
+    idDocUrl: nurse.idDocumentUrl || meta.idDocUrl || '',
     fees: parseJsonField(nurse.fees, {}),
     availability: parseJsonField(nurse.availability, {}),
   };
@@ -223,12 +224,6 @@ export async function maybeCloseExpiredHomeCarePackage(booking) {
     completedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  if (booking.nurseId) {
-    await updateDoc(doc(db, NURSES, booking.nurseId), {
-      presenceStatus: NURSE_PRESENCE.ONLINE,
-      updatedAt: serverTimestamp(),
-    }).catch(() => {});
-  }
   return { ...booking, status: BOOKING_STATUS.COMPLETED, packageClosureReason: 'period_end' };
 }
 
@@ -262,28 +257,16 @@ export async function fetchPendingRequestsForNurse(nurseId) {
 
 export async function nurseAcceptBooking(bookingId, nurse) {
   const booking = await fetchBooking(bookingId);
-  const nextStatus =
-    booking && isPackageDuration(booking.durationType)
-      ? BOOKING_STATUS.ONGOING
-      : BOOKING_STATUS.ACCEPTED;
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    status: nextStatus,
-    nursePhone: nurse.phone || '',
-    nurseWhatsapp: nurse.whatsapp || nurse.phone || '',
-    acceptedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/bookings/${bookingId}/accept`, {
+    method: 'POST',
+    body: { nursePhone: nurse.phone || '', nurseWhatsapp: nurse.whatsapp || nurse.phone || '' },
   });
-  await updateDoc(doc(db, NURSES, nurse.id), {
-    presenceStatus: NURSE_PRESENCE.BUSY,
-    updatedAt: serverTimestamp(),
-  });
+  // A plan over several days starts straight away.
+  if (booking && isPackageDuration(booking.durationType)) await markBookingOngoing(bookingId);
 }
 
 export async function nurseDeclineBooking(bookingId) {
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    status: BOOKING_STATUS.DECLINED,
-    updatedAt: serverTimestamp(),
-  });
+  await api(`/api/v1/homecare/bookings/${bookingId}/decline`, { method: 'POST', body: {} });
 }
 
 export async function updateBookingStatus(bookingId, status, extra = {}) {
@@ -385,16 +368,6 @@ export async function submitVisitReport(bookingId, report) {
     completedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  if (booking?.nurseId) {
-    const nurseRef = doc(db, NURSES, booking.nurseId);
-    const n = await getDoc(nurseRef);
-    const count = (n.exists() ? n.data().completedVisits || 0 : 0) + 1;
-    await updateDoc(nurseRef, {
-      completedVisits: count,
-      presenceStatus: NURSE_PRESENCE.ONLINE,
-      updatedAt: serverTimestamp(),
-    });
-  }
 }
 
 export async function submitComplaint({ bookingId, nurseId, nature, description, evidenceUrls = [] }) {
@@ -412,23 +385,10 @@ export async function submitComplaint({ bookingId, nurseId, nature, description,
 }
 
 export async function cancelBooking(bookingId, { cancelledBy, reason = '' }) {
-  const booking = await fetchBooking(bookingId);
-  if (!booking) throw new Error('Booking not found.');
-  const terminal = [BOOKING_STATUS.COMPLETED, BOOKING_STATUS.CANCELLED];
-  if (terminal.includes(booking.status)) throw new Error('Cannot cancel this booking.');
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    status: BOOKING_STATUS.CANCELLED,
-    cancelledBy,
-    cancelReason: reason,
-    cancelledAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/bookings/${bookingId}/cancel`, {
+    method: 'PATCH',
+    body: { cancelledBy, cancelReason: reason },
   });
-  if (booking.nurseId) {
-    await updateDoc(doc(db, NURSES, booking.nurseId), {
-      presenceStatus: NURSE_PRESENCE.ONLINE,
-      updatedAt: serverTimestamp(),
-    });
-  }
 }
 
 export async function updateNurseAvailability(uid, availability) {
@@ -501,17 +461,8 @@ export async function createEmergencyBooking(payload) {
 }
 
 export async function fetchOpenEmergencyRequests(nurseAnchor = null, radiusKm = EMERGENCY_RADIUS_KM) {
-  const snap = await getDocs(
-    query(
-      collection(db, BOOKINGS),
-      where('bookingType', '==', 'emergency'),
-      where('status', '==', BOOKING_STATUS.PENDING),
-      limit(40),
-    ),
-  );
-  let list = snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }))
-    .filter((b) => !b.nurseId);
+  const data = await api('/api/v1/homecare/bookings/emergency/open').catch(() => []);
+  let list = (Array.isArray(data) ? data : []).filter((b) => !b.nurseId);
   if (nurseAnchor) {
     list = list.filter((b) => withinRadiusKm(b, nurseAnchor, radiusKm));
     list = attachDistance(list, nurseAnchor);
@@ -520,21 +471,9 @@ export async function fetchOpenEmergencyRequests(nurseAnchor = null, radiusKm = 
 }
 
 export async function claimEmergencyBooking(bookingId, nurse) {
-  const snap = await getDoc(doc(db, BOOKINGS, bookingId));
-  if (!snap.exists()) throw new Error('Request not found.');
-  const data = snap.data();
-  if (data.nurseId) throw new Error('Already claimed by another nurse.');
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    nurseId: nurse.id,
-    nurseName: nurse.fullName,
-    nursePhone: nurse.phone || '',
-    status: BOOKING_STATUS.ACCEPTED,
-    acceptedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  await updateDoc(doc(db, NURSES, nurse.id), {
-    presenceStatus: NURSE_PRESENCE.BUSY,
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/bookings/${bookingId}/claim-emergency`, {
+    method: 'POST',
+    body: { nurseId: nurse.id, nurseName: nurse.fullName, nursePhone: nurse.phone || '' },
   });
 }
 
@@ -552,23 +491,10 @@ export async function markBookingOngoing(bookingId) {
 }
 
 export async function submitPatientFeedback(bookingId, feedback) {
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    patientFeedback: feedback,
-    updatedAt: serverTimestamp(),
-  });
-  const booking = await fetchBooking(bookingId);
-  if (!booking?.nurseId || !feedback?.rating) return;
-
-  const nurseRef = doc(db, NURSES, booking.nurseId);
-  const n = await getDoc(nurseRef);
-  if (!n.exists()) return;
-  const prev = n.data();
-  const count = (prev.ratingCount || 0) + 1;
-  const avg = ((prev.ratingAvg || 0) * (prev.ratingCount || 0) + Number(feedback.rating)) / count;
-  await updateDoc(nurseRef, {
-    ratingAvg: Math.round(avg * 10) / 10,
-    ratingCount: count,
-    updatedAt: serverTimestamp(),
+  if (!feedback?.rating) return;
+  await api(`/api/v1/homecare/bookings/${bookingId}/feedback`, {
+    method: 'PATCH',
+    body: { rating: Number(feedback.rating), comment: feedback.comment || feedback.review || feedback.text || '' },
   });
 }
 
@@ -609,33 +535,36 @@ export async function fetchAllComplaintsAdmin() {
 }
 
 export async function updateComplaintStatus(complaintId, status, adminNote = '') {
-  await updateDoc(doc(db, COMPLAINTS, complaintId), {
-    status,
-    adminNote,
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/admin/complaints/${complaintId}`, {
+    method: 'PATCH',
+    body: { status, ...(adminNote ? { adminNote } : {}) },
   });
 }
 
 // ── Visit logs (weekly/monthly) ─────────────────────────────────────────────
 export async function addVisitLog(bookingId, log) {
-  const user = auth.currentUser;
-  await addDoc(collection(db, BOOKINGS, bookingId, 'visitLogs'), {
-    ...log,
-    createdBy: user?.uid || null,
-    createdAt: serverTimestamp(),
-  });
-  await updateDoc(doc(db, BOOKINGS, bookingId), {
-    visitLogCount: increment(1),
-    lastVisitAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/bookings/${bookingId}/visit-logs`, {
+    method: 'POST',
+    body: {
+      vitals: typeof log.vitals === 'string' ? log.vitals : JSON.stringify(log.vitals || {}),
+      careProvided: log.careSummary || log.careProvided || '',
+      medicationsGiven: log.medicationsGiven || '',
+      concerns: log.concerns || '',
+      incidentFlag: !!log.incidentFlag,
+      incidentDescription: log.incidentDescription || '',
+      visitDate: log.visitDate || null,
+      planCycleNotes: log.planCycleNotes || null,
+    },
   });
 }
 
 export async function fetchVisitLogs(bookingId) {
-  const snap = await getDocs(
-    query(collection(db, BOOKINGS, bookingId, 'visitLogs'), orderBy('createdAt', 'desc'), limit(50)),
-  );
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const data = await api(`/api/v1/homecare/bookings/${bookingId}/visit-logs`);
+  return (Array.isArray(data) ? data : []).map((l) => ({
+    ...l,
+    vitals: parseJsonField(l.vitals, {}),
+    careSummary: l.careSummary || l.careProvided || '',
+  }));
 }
 
 export async function fetchPatientOngoingBookings(patientId) {
@@ -660,15 +589,11 @@ export async function fetchPatientOngoingBookings(patientId) {
   );
 }
 
-const extendHcPackageCallable = httpsCallable(functions, 'extendHomeCarePackage');
-
 export async function extendHomeCarePackage(bookingId, newEndDate, durationTypeOpt) {
-  const res = await extendHcPackageCallable({
-    bookingId,
-    newEndDate,
-    durationType: durationTypeOpt ?? null,
+  return api(`/api/v1/homecare/bookings/${bookingId}/extend-package`, {
+    method: 'POST',
+    body: { newEndDate, durationType: durationTypeOpt ?? null },
   });
-  return res.data;
 }
 
 const ACTIVE_PATIENT_STATUSES = [
@@ -698,7 +623,7 @@ export async function fetchPatientActiveBookings(patientId) {
       if (n) nurseById[id] = n;
     }),
   );
-  return collapseActivePatientBookingsByNurse(
+  return sortActivePatientBookings(
     active.map((b) => ({
       ...b,
       nursePhotoURL: nurseById[b.nurseId]?.photoURL || b.nursePhotoURL || null,
@@ -765,11 +690,9 @@ export async function uploadNurseDocument(uid, type, fileOrUri, mimeType = 'imag
   const storageRef = ref(storage, path);
   await uploadBytes(storageRef, blob, { contentType: mimeType });
   const url = await getDownloadURL(storageRef);
-  const field = type === 'license' ? 'licenseDocUrl' : 'idDocUrl';
-  await updateDoc(doc(db, NURSES, nurseId), {
-    [field]: url,
-    documentsStatus: 'pending_review',
-    updatedAt: serverTimestamp(),
+  await api(`/api/v1/homecare/nurses/${nurseId}/documents`, {
+    method: 'POST',
+    body: { type, fileUrl: url, mimeType: contentType },
   });
   return url;
 }
@@ -795,26 +718,18 @@ export async function addNurseEarning(nurseId, { amount, note, bookingId }) {
 }
 
 export async function fetchNurseEarnings(nurseId, limitCount = 50) {
-  const snap = await getDocs(
-    query(collection(db, EARNINGS), where('nurseId', '==', nurseId), limit(limitCount)),
-  );
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const data = await api(`/api/v1/homecare/nurses/${nurseId}/earnings`);
+  return (Array.isArray(data) ? data : data?.earnings || []).slice(0, limitCount);
 }
 
 // ── Notifications inbox ───────────────────────────────────────────────────────
 export async function fetchUserNotifications(targetId, limitCount = 40) {
-  const snap = await getDocs(
-    query(collection(db, NOTIFICATIONS), where('targetId', '==', targetId), limit(limitCount)),
-  );
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const data = await api(`/api/v1/homecare/notifications?targetId=${targetId}`);
+  return (data?.notifications || []).slice(0, limitCount);
 }
 
 export async function markNotificationRead(notifId) {
-  await updateDoc(doc(db, NOTIFICATIONS, notifId), { read: true });
+  await api(`/api/v1/homecare/notifications/${notifId}/read`, { method: 'PATCH' });
 }
 
 export async function registerPushToken(uid, token, collectionName = 'homeCareNurses') {

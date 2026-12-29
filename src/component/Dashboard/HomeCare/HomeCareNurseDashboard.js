@@ -72,7 +72,7 @@ function NurseDashboardShell({ profile }) {
               <p className="hcn-user-role">{nurse?.specialty || 'Home Care Nurse'}</p>
               <span className={`hcn-presence-pill ${online ? 'online' : 'offline'}`}>
                 <span className="hcn-presence-dot" />
-                {online ? 'Online' : 'Offline'}
+                {online ? 'Online' : nurse?.presenceStatus === NURSE_PRESENCE.BUSY ? 'On a visit' : 'Offline'}
               </span>
               <SidebarSavedLocation profile={profile} />
             </div>

@@ -391,7 +391,7 @@ export default function PharmacyBranchDetail({ profile }) {
       <div className="branch-admin-sheet">
         <section className="branch-admin-block">
           <h2 className="branch-admin-h2">Operator access</h2>
-          <p className="branch-admin-lead">How this branch signs in to NessaHub. Email matches the Firebase login for branch staff.</p>
+          <p className="branch-admin-lead">How this branch signs in to NessaHub. The email below is the one branch staff sign in with.</p>
           <div className="branch-admin-table-wrap">
             <table className="branch-admin-data-table">
               <tbody>

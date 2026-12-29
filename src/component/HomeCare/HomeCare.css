@@ -152,7 +152,18 @@
   margin: 0.75rem 0 0.35rem;
 }
 
-.hc-form input,
+.hc-form label:has(> input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hc-form input[type='checkbox'] {
+  width: auto;
+  flex: none;
+}
+
+.hc-form input:not([type='checkbox']),
 .hc-form select,
 .hc-form textarea {
   width: 100%;

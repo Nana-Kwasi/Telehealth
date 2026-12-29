@@ -5,7 +5,7 @@ import { Star, Inbox, ClipboardList } from 'lucide-react';
 import { useHomeCareNurse } from './HomeCareNurseContext';
 import { updateNursePresence } from '../../../services/homeCareService';
 import { NURSE_PRESENCE } from '../../../constants/homeCareConstants';
-import { statusLabel } from '../../../utils/homeCareUtils';
+import { careTypeLabel, statusLabel } from '../../../utils/homeCareUtils';
 import NursePhotoPicker from './NursePhotoPicker';
 import LocationSummaryCard from '../../Common/LocationSummaryCard';
 import { mergeLocationProfile } from '../../../utils/locationProfile';
@@ -75,7 +75,7 @@ export default function HomeCareNurseHome() {
           </div>
           <div>
             <p className="hcn-stat-value">★ {(nurse?.ratingAvg || 0).toFixed(1)}</p>
-            <p className="hcn-stat-label">{nurse?.ratingCount || 0} reviews</p>
+            <p className="hcn-stat-label">{nurse?.ratingCount || 0} {nurse?.ratingCount === 1 ? 'review' : 'reviews'}</p>
           </div>
         </div>
         <div className="hcn-stat-card">
@@ -125,7 +125,7 @@ export default function HomeCareNurseHome() {
         active.map((b) => (
           <div key={b.id} className="hcn-card">
             <h3>{b.patientName}</h3>
-            <p className="hcn-card-meta">{statusLabel(b.status)} · {b.careType}</p>
+            <p className="hcn-card-meta">{statusLabel(b.status)} · {careTypeLabel(b.careType)}</p>
             <p className="hcn-card-meta">{b.address}</p>
             <div className="hcn-actions">
               <button type="button" className="hcn-btn" onClick={() => navigate(`/dashboard/visit/${b.id}`)}>

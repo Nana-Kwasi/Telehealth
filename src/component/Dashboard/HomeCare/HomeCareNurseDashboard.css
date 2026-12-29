@@ -379,8 +379,7 @@
 }
 
 .hcn-page {
-  padding: 2rem;
-  max-width: 960px;
+  padding: 3.75rem 2rem 2rem;
 }
 
 .hcn-page-header {
@@ -434,7 +433,7 @@
 
 .hcn-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
@@ -661,7 +660,7 @@
 
 .hcn-quick-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
 }

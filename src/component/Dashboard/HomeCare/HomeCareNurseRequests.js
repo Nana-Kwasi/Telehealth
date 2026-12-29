@@ -1,7 +1,7 @@
 import React from 'react';
 import { useHomeCareNurse } from './HomeCareNurseContext';
 import { nurseAcceptBooking, nurseDeclineBooking } from '../../../services/homeCareService';
-import { maskPatientName, formatGhs } from '../../../utils/homeCareUtils';
+import { careTypeLabel, maskPatientName, formatGhs } from '../../../utils/homeCareUtils';
 import './HomeCareNurseDashboard.css';
 
 export default function HomeCareNurseRequests({ embedded = false }) {
@@ -25,7 +25,7 @@ export default function HomeCareNurseRequests({ embedded = false }) {
         pending.map((b) => (
           <div key={b.id} className="hcn-card">
             <h3>{maskPatientName(b.patientName)}</h3>
-            <p className="hcn-card-meta">{b.careType} · {b.durationType}</p>
+            <p className="hcn-card-meta">{careTypeLabel(b.careType)} · {b.durationType}</p>
             <p className="hcn-card-meta">{b.address}</p>
             <p className="hcn-card-meta">Start: {b.startDate} · Ref. {formatGhs(b.referenceFeeAmount)}</p>
             {b.specialNotes ? <p className="hcn-card-meta">{b.specialNotes}</p> : null}

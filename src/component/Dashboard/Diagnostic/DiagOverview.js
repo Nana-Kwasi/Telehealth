@@ -258,7 +258,7 @@ export default function DiagOverview({ type = 'lab', profile, mode = 'branch' })
             <Kpi label="Completed today" value={data.today?.completed ?? 0} color="#22c55e" sub={`${t.completedInRange ?? 0} in ${days} days`} />
             <Kpi label="Open queue" value={t.open ?? 0} color="#f59e0b" sub={t.urgentOpen ? `${t.urgentOpen} urgent / STAT` : 'No urgent orders'} onClick={() => navigate(ordersPath)} />
             <Kpi label="Overdue" value={t.overdue ?? 0} color="#dc2626" sub="Past turnaround target" onClick={() => navigate(ordersPath, { state: { tab: 'overdue' } })} />
-            <Kpi label="Avg turnaround" value={fmtHours(data.tat?.avgHours)} color="#8b5cf6" sub={`${data.tat?.withinTargetPct ?? 0}% within target`} />
+            <Kpi label="Avg turnaround" value={fmtHours(data.tat?.avgHours)} color="#8b5cf6" sub={data.tat?.avgHours ? `${data.tat.withinTargetPct ?? 0}% within target` : 'Nothing finished yet'} />
             <Kpi label={`Revenue (${days}d)`} value={money(data.revenue?.completedValue, currency)} color="#0f766e" sub="Completed tests at catalog price" />
             <Kpi label="Rejection rate" value={`${data.rejectionRatePct ?? 0}%`} color="#be123c" sub={`${t.rejectedInRange ?? 0} rejected`} />
             {isParent

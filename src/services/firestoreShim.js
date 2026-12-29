@@ -395,6 +395,17 @@ const _NURSE_COLUMNS = new Set([
   'licenseVerified', 'adminNote', 'metadataJson', 'updatedAt',
 ]);
 
+/** A branch's phone and address parts; the server keeps them beside its columns. */
+function _branchDetails(data = {}) {
+  const details = {};
+  ['area', 'region', 'street', 'ghanaDigitalAddress'].forEach((k) => {
+    if (typeof data[k] === 'string') details[k] = data[k];
+  });
+  const phone = data.contactNumber ?? data.contact;
+  if (typeof phone === 'string') details.contactNumber = phone;
+  return Object.keys(details).length ? { details } : {};
+}
+
 function _nursePatchBody(data = {}) {
   const j = (v) => (v != null && typeof v === 'object' ? JSON.stringify(v) : v);
   // Anything the table has no column for (yearsExperience, licenseNumber,
@@ -415,6 +426,7 @@ function _nursePatchBody(data = {}) {
     availability: j(data.availability),
     fees: j(data.fees),
     profilePhotoUrl: data.profilePhotoUrl || data.photoURL,
+    ...(data.presenceStatus !== undefined ? { presenceStatus: data.presenceStatus } : {}),
     // Admin review fields — the API ignores these unless the caller is an admin.
     ...(data.accountStatus !== undefined ? { accountStatus: data.accountStatus } : {}),
     ...(data.documentsStatus !== undefined ? { documentsStatus: data.documentsStatus } : {}),
@@ -1895,13 +1907,19 @@ export async function addDoc(colRef, data) {
         };
         // If a branch login account was created (createUserWithEmailAndPassword →
         // data.uid), tie the branch to it (branch id == uid) so it can log in.
-        if (data.uid) {
-          return api('/api/v1/registrations/branches/for-user', {
+        const made = data.uid
+          ? await api('/api/v1/registrations/branches/for-user', {
             method: 'POST',
             body: { userId: data.uid, organizationId: orgId, type, email: data.email || null, ...branchBody },
-          });
+          })
+          : await api(`/api/v1/registrations/organizations/${orgId}/branches`, { method: 'POST', body: branchBody });
+        const extra = _branchDetails(data);
+        const branchId = made?.id || data.uid;
+        if (extra.details && branchId) {
+          const prefix = type === 'PHARMACY' ? 'pharmacy-branches' : type === 'LAB' ? 'lab-branches' : 'scan-branches';
+          await api(`/api/v1/${prefix}/${branchId}`, { method: 'PATCH', body: extra });
         }
-        return api(`/api/v1/registrations/organizations/${orgId}/branches`, { method: 'POST', body: branchBody });
+        return made;
       }
       case 'doctorAppointments': {
         const apptType = data.consultationType || data.type;
@@ -1948,7 +1966,10 @@ export async function addDoc(colRef, data) {
           nurseName: data.nurseName || null,
           patientId: data.patientId,
           patientPhone: data.patientPhone || null,
-          serviceType: data.serviceType || data.service || null,
+          serviceType: data.serviceType || data.careType || data.service || null,
+          notes: data.notes || data.specialNotes || data.note || null,
+          referenceFeeAmount: data.referenceFeeAmount ?? null,
+          referenceFeeLabel: data.referenceFeeLabel || null,
           address: typeof data.address === 'string' ? data.address : (data.address?.address || null),
           latitude: (coordinate(data.latitude) ?? data.location?.latitude ?? null),
           longitude: (coordinate(data.longitude) ?? data.location?.longitude ?? null),
@@ -1966,7 +1987,6 @@ export async function addDoc(colRef, data) {
           durationType: data.durationType || null,
           startDate: data.startDate || null,
           endDate: data.endDate || null,
-          notes: data.notes || data.note || null,
         } });
       }
       case 'homeCareNurseEarnings':
@@ -2429,6 +2449,9 @@ export async function updateDoc(docRef, data) {
             ...(data.city !== undefined ? { city: data.city } : {}),
             ...(data.country !== undefined ? { country: data.country } : {}),
             ...(data.address !== undefined ? { address: data.address } : {}),
+            ...(coordinate(data.latitude) != null && coordinate(data.longitude) != null
+              ? { latitude: coordinate(data.latitude), longitude: coordinate(data.longitude) } : {}),
+            ..._branchDetails(data),
             ...(data.mustChangePassword !== undefined ? { mustChangePassword: data.mustChangePassword } : {}),
           },
         });
@@ -2874,10 +2897,16 @@ export async function setDoc(docRef, data, _opts = {}) {
         // prefer the path id since that is what the caller reads back).
         const branchUid = asUuid(id) || asUuid(data.uid);
         if (branchUid) {
-          return api('/api/v1/registrations/branches/for-user', {
+          const made = await api('/api/v1/registrations/branches/for-user', {
             method: 'POST',
             body: { userId: branchUid, organizationId: orgId, type: branchType, email: data.email || null, ...branchBody },
           });
+          const extra = _branchDetails(data);
+          if (extra.details) {
+            const prefix = branchType === 'PHARMACY' ? 'pharmacy-branches' : branchType === 'LAB' ? 'lab-branches' : 'scan-branches';
+            await api(`/api/v1/${prefix}/${made?.id || branchUid}`, { method: 'PATCH', body: extra });
+          }
+          return made;
         }
         // No login account behind this branch → plain branch under the org.
         return api(`/api/v1/registrations/organizations/${orgId}/branches`, { method: 'POST', body: branchBody });

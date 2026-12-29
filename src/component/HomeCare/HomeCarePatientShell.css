@@ -16,9 +16,9 @@
 }
 
 .hcp-main .hc-page {
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 3rem;
+  max-width: none;
+  margin: 0;
+  padding: 3.75rem 1.5rem 3rem;
 }
 
 .hcp-sidebar-location {

@@ -1548,7 +1548,7 @@ const TherapistCalendar = () => {
         callStatusData.push({
           status: call.status || 'scheduled',
           date: callDate,
-          duration: call.duration || 30
+          duration: call.durationMinutes || call.duration || 30
         });
       }
     });

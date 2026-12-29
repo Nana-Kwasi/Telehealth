@@ -8,7 +8,7 @@ import {
   fetchPatientActiveBookings,
   fetchHomeCarePatientProfile,
 } from '../../services/homeCareService';
-import { statusLabel, formatGhs, bookingStatusTone } from '../../utils/homeCareUtils';
+import { statusLabel, bookingFeeText, bookingStatusTone } from '../../utils/homeCareUtils';
 import NurseAvatar from '../Dashboard/HomeCare/NurseAvatar';
 import './HomeCare.css';
 import Paged from '../Common/Paged';
@@ -37,7 +37,7 @@ function BookingCard({ booking, onOpen }) {
           <strong className="hc-dash-booking-name">{booking.nurseName || 'Awaiting nurse'}</strong>
           <p className="hc-card-meta">📅 {booking.startDate || 'Date TBC'}</p>
           <p className="hc-dash-booking-fee">
-            {formatGhs(booking.referenceFeeAmount)} <span>{booking.referenceFeeLabel || ''}</span>
+            {bookingFeeText(booking)}
           </p>
         </div>
       </div>

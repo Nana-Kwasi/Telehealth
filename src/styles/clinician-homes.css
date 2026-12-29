@@ -262,3 +262,8 @@
 @media (max-width: 768px) {
   .therapist-dashboard .notes-dashboard .header-content { flex: none; padding: 0; }
 }
+
+/* Home care: the bell sits in the strip above the page, not on its header. */
+@media (min-width: 901px) {
+  body:has(.hcn-main) .nh-notif-floating { top: 12px; right: 24px; }
+}

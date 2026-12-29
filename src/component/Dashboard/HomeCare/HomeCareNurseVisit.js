@@ -15,7 +15,7 @@ import {
   packageSpanDaysInclusive,
   packageWeekOrdinal,
 } from '../../../utils/homeCarePackage';
-import { statusLabel, contactRevealed } from '../../../utils/homeCareUtils';
+import { careTypeLabel, statusLabel, contactRevealed } from '../../../utils/homeCareUtils';
 import './HomeCareNurseDashboard.css';
 
 export default function HomeCareNurseVisit() {
@@ -128,7 +128,7 @@ export default function HomeCareNurseVisit() {
       </header>
 
       <div className="hcn-card">
-        <p className="hcn-card-meta">{booking.careType} · {booking.durationType}</p>
+        <p className="hcn-card-meta">{careTypeLabel(booking.careType)} · {booking.durationType}</p>
         <p className="hcn-card-meta">{booking.address}</p>
         {booking.specialNotes ? <p className="hcn-card-meta">{booking.specialNotes}</p> : null}
       </div>

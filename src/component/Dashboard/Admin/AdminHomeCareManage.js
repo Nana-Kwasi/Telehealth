@@ -11,7 +11,7 @@ import {
   verifyNurseDocumentsAdmin,
   fetchHomeCareAnalyticsAdmin,
 } from '../../../services/homeCareService';
-import { formatGhs } from '../../../utils/homeCareUtils';
+import { careTypeLabel, formatGhs } from '../../../utils/homeCareUtils';
 import './AdminOnboardHomeCareNurse.css';
 import './AdminHomeCareManage.css';
 import Paged from '../../Common/Paged';
@@ -20,7 +20,10 @@ const TABS = ['analytics', 'nurses', 'bookings', 'complaints'];
 
 function formatHcAdminTimestamp(v) {
   if (v == null || v === '') return null;
-  if (typeof v === 'string') return v;
+  if (typeof v === 'string') {
+    const at = new Date(v);
+    return Number.isNaN(at.getTime()) ? v : at.toLocaleString();
+  }
   if (v instanceof Date && !Number.isNaN(v.getTime())) return v.toLocaleString();
   if (typeof v.toDate === 'function') {
     const d = v.toDate();
@@ -30,6 +33,16 @@ function formatHcAdminTimestamp(v) {
     return new Date(v.seconds * 1000).toLocaleString();
   }
   return null;
+}
+
+/** { careSummary: 'x', vitals: { pulse: 72 } } as label and value pairs. */
+function readableRows(record) {
+  const label = (k) => k.replace(/([A-Z])/g, (c) => ` ${c.toLowerCase()}`).replace(/^./, (c) => c.toUpperCase());
+  return Object.entries(record || {}).flatMap(([k, v]) => {
+    if (v == null || v === '') return [];
+    if (typeof v === 'object') return readableRows(v);
+    return [[label(k), typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)]];
+  });
 }
 
 function BookingDetailModal({ booking, loading, onClose }) {
@@ -44,7 +57,7 @@ function BookingDetailModal({ booking, loading, onClose }) {
     ['Nurse ID', booking.nurseId],
     ['Nurse phone', booking.nursePhone],
     ['Booking type', booking.bookingType || (booking.isEmergency ? 'emergency' : '')],
-    ['Care type', booking.careType],
+    ['Care type', careTypeLabel(booking.careType)],
     ['Duration', booking.durationType],
     ['Status', booking.status],
     ['Reference fee', formatGhs(booking.referenceFeeAmount || 0)],
@@ -145,13 +158,20 @@ function BookingDetailModal({ booking, loading, onClose }) {
         {summary && typeof summary === 'object' ? (
           <section className="ahcm-modal-section">
             <h3>Patient visit summary</h3>
-            <pre className="ahcm-modal-pre">{JSON.stringify(summary, null, 2)}</pre>
+            <dl className="ahcm-detail-dl ahcm-detail-dl--compact">
+              {readableRows(summary).map(([label, val]) => (
+                <React.Fragment key={label}>
+                  <dt>{label}</dt>
+                  <dd>{val}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
           </section>
         ) : null}
         {feedback && typeof feedback === 'object' ? (
           <section className="ahcm-modal-section">
             <h3>Patient feedback</h3>
-            <pre className="ahcm-modal-pre">{JSON.stringify(feedback, null, 2)}</pre>
+            <p>{'★'.repeat(Number(feedback.rating) || 0)} {feedback.comment || 'No comment left.'}</p>
           </section>
         ) : null}
       </div>
@@ -412,6 +432,10 @@ export default function AdminHomeCareManage() {
             <div key={c.id} className="hc-card" style={{ marginBottom: 12 }}>
               <h3>{c.nature}</h3>
               <p className="hc-card-meta">Status: {c.status || 'open'}</p>
+              <p className="hc-card-meta">
+                Nurse: {nurses.find((n) => n.id === c.nurseId)?.fullName || '—'}
+                {' · '}Patient: {bookings.find((b) => b.id === c.bookingId)?.patientName || '—'}
+              </p>
               <p>{c.description}</p>
               <div className="hc-actions">
                 <button type="button" className="hc-btn" onClick={() => resolveComplaint(c.id, 'reviewing')}>Reviewing</button>

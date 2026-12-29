@@ -498,3 +498,7 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+.admin-onboard-hc--wide {
+  padding: 1.5rem;
+}

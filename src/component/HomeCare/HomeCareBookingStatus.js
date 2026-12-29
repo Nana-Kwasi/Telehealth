@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchBooking, extendHomeCarePackage } from '../../services/homeCareService';
-import { statusLabel, contactRevealed, formatGhs } from '../../utils/homeCareUtils';
+import { fetchBooking, cancelBooking, extendHomeCarePackage } from '../../services/homeCareService';
+import { careTypeLabel, statusLabel, contactRevealed, bookingFeeText } from '../../utils/homeCareUtils';
 import { PACKAGE_DURATION_TYPES } from '../../constants/homeCareConstants';
 import './HomeCare.css';
 
@@ -20,6 +20,9 @@ export default function HomeCareBookingStatus() {
   const [extDur, setExtDur] = useState('');
   const [extBusy, setExtBusy] = useState(false);
   const [extErr, setExtErr] = useState('');
+  const [askCancel, setAskCancel] = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelErr, setCancelErr] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -40,6 +43,21 @@ export default function HomeCareBookingStatus() {
     booking.status === 'completed' &&
     PACKAGE_DURATION_TYPES.includes(booking.durationType) &&
     !!booking.nurseId;
+
+  const canCancel = ['pending', 'accepted'].includes(booking.status);
+  const cancel = async () => {
+    setCancelBusy(true);
+    setCancelErr('');
+    try {
+      await cancelBooking(bookingId, { cancelledBy: 'patient' });
+      setBooking(await fetchBooking(bookingId));
+      setAskCancel(false);
+    } catch (err) {
+      setCancelErr(err.message || 'Could not cancel. Please try again.');
+    } finally {
+      setCancelBusy(false);
+    }
+  };
 
   const extendSubmit = async (e) => {
     e.preventDefault();
@@ -70,15 +88,15 @@ export default function HomeCareBookingStatus() {
       <p><Link to="/home-care">← My Home Care</Link></p>
       <div className="hc-card">
         <span className="hc-status">{statusLabel(booking.status)}</span>
-        <h1 style={{ marginTop: '0.5rem' }}>{booking.nurseName}</h1>
-        <p className="hc-card-meta">{booking.careType} · {booking.durationType}</p>
+        <h1 style={{ marginTop: '0.5rem' }}>{booking.nurseName || (booking.status === 'pending' ? 'Finding a nurse near you' : 'Home care visit')}</h1>
+        <p className="hc-card-meta">{careTypeLabel(booking.careType)}{booking.durationType ? ` · ${booking.durationType}` : ''}</p>
         <p className="hc-card-meta">{booking.address}</p>
-        <p className="hc-card-meta">Start: {booking.startDate}</p>
+        {booking.startDate ? <p className="hc-card-meta">Start: {booking.startDate}</p> : null}
         {booking.endDate ? <p className="hc-card-meta">Expected end: {booking.endDate}</p> : null}
         {booking.packageClosureReason === 'period_end' ? (
           <p className="hc-disclaimer">This package closed because the scheduled period ended.</p>
         ) : null}
-        <p><strong>Reference fee:</strong> {formatGhs(booking.referenceFeeAmount)} {booking.referenceFeeLabel}</p>
+        <p><strong>Reference fee:</strong> {bookingFeeText(booking)}</p>
 
         {contactRevealed(booking) ? (
           <div style={{ marginTop: '1rem', padding: '0.75rem', background: '#f0fdfa', borderRadius: 8 }}>
@@ -124,6 +142,17 @@ export default function HomeCareBookingStatus() {
           {booking.status === 'completed' && !booking.patientFeedback ? (
             <Link to={`/home-care/feedback/${bookingId}`} className="hc-btn">Leave feedback</Link>
           ) : null}
+          {canCancel && !askCancel ? (
+            <button type="button" className="hc-btn hc-btn-outline" onClick={() => setAskCancel(true)}>Cancel booking</button>
+          ) : null}
+          {canCancel && askCancel ? (
+            <>
+              <span>Cancel this booking? {booking?.nurseId ? 'Your nurse will be told.' : 'We will stop looking for a nurse.'}</span>
+              <button type="button" className="hc-btn" disabled={cancelBusy} onClick={cancel}>{cancelBusy ? 'Cancelling…' : 'Yes, cancel'}</button>
+              <button type="button" className="hc-btn hc-btn-outline" onClick={() => setAskCancel(false)}>Keep it</button>
+            </>
+          ) : null}
+          {cancelErr ? <p role="alert" style={{ color: '#dc2626' }}>{cancelErr}</p> : null}
           {booking.nurseId ? (
             <Link to={`/home-care/report/${bookingId}?nurseId=${booking.nurseId}`} className="hc-btn hc-btn-outline">Report issue</Link>
           ) : null}
