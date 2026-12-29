@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { MessageCircle, X, Sparkles, HelpCircle, ArrowUp } from 'lucide-react';
 import { api } from '../../services/apiClient';
 import FaqSection from './FaqSection';
@@ -21,20 +20,18 @@ const SUGGESTIONS = [
 
 const SPOT_KEY = 'nessa.loginHelpSpot';
 
-/** On the login page the help button can be dragged clear of the form; it stays where it is left. */
-function useDraggable(enabled) {
+/** The help button can be dragged anywhere on every public page; it stays where it is left, on all of them. */
+function useDraggable() {
   const ref = useRef(null);
   const drag = useRef(null);
   const moved = useRef(false);
   const [spot, setSpot] = useState(() => { try { return JSON.parse(localStorage.getItem(SPOT_KEY)); } catch { return null; } });
   const [, resized] = useState(0);
   useEffect(() => {
-    if (!enabled) return undefined;
     const on = () => resized((n) => n + 1);
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
-  }, [enabled]);
-  if (!enabled) return { ref, moved, props: {} };
+  }, []);
   const inside = ({ x, y }) => ({
     x: Math.min(window.innerWidth - (ref.current?.offsetWidth || 160) - 8, Math.max(8, x)),
     y: Math.min(window.innerHeight - (ref.current?.offsetHeight || 58) - 8, Math.max(8, y)),
@@ -70,8 +67,7 @@ function useDraggable(enabled) {
 }
 
 export default function PublicHelp() {
-  const { pathname } = useLocation();
-  const spot = useDraggable(pathname === '/login');
+  const spot = useDraggable();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState('ask');
   const [q, setQ] = useState('');

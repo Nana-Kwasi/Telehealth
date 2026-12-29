@@ -341,7 +341,7 @@ export default function SignUp() {
             Start your<br />wellness journey.
           </h2>
           <p className="signup-brand-sub">
-            Join thousands of people who found the right therapist or doctor through NessaHub.
+            Find the right therapist or doctor for you, and keep all your care in one place.
           </p>
           <div className="signup-checklist">
             {['Matched with a licensed professional in minutes', 'Private & secure sessions', 'Flexible scheduling on your terms', 'Therapy & medical care in one app'].map(item => (
