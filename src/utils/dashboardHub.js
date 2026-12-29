@@ -38,6 +38,8 @@ export function isNavbarHiddenPath(pathname = '') {
   const path = pathname || '';
   if (path === '/dashboard' || path.startsWith('/dashboard/')) return true;
   if (path.startsWith('/home-care') && path !== '/home-care/sign-up') return true;
+  // The sign-in page is full-screen and has its own logo, which leads home.
+  if (path === '/login') return true;
   return false;
 }
 

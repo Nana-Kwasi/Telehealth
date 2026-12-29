@@ -44,7 +44,7 @@ function AskNess({ audience, onOpen }) {
   };
 
   return (
-    <div style={S.ask}>
+    <div style={S.ask} className="faq-ask">
       <form onSubmit={ask} style={S.askRow}>
         <span style={S.askBadge} aria-hidden>✦</span>
         <input
@@ -122,8 +122,8 @@ export default function FaqSection({ audience, compact = false, limit = 6, title
   });
 
   return (
-    <section style={bare ? S.bare : S.wrap} aria-labelledby="faq-title">
-      <div style={S.head}>
+    <section className="faq" style={bare ? S.bare : S.wrap} aria-labelledby="faq-title">
+      <div style={S.head} className="faq-head">
         <h2 id="faq-title" style={S.title}>{title}</h2>
         {compact ? <Link to={`/faqs?for=${who}`} style={S.all}>See all FAQs →</Link> : null}
       </div>
@@ -135,15 +135,16 @@ export default function FaqSection({ audience, compact = false, limit = 6, title
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         style={S.search}
+        className="faq-search"
       />
       {items === null ? <p style={S.muted}>Loading…</p> : null}
       {failed ? <p style={S.muted}>The FAQ could not be loaded right now. Please try again shortly.</p> : null}
       {items && !failed && shown.length === 0 ? <p style={S.muted}>No matches — try another word.</p> : null}
       {groups.map(([category, list]) => (
         <div key={category || 'all'}>
-          {category ? <h3 style={S.cat}>{category}</h3> : null}
+          {category ? <h3 style={S.cat} className="faq-cat">{category}</h3> : null}
           <Paged items={list}>{(list) => list.map((f) => (
-            <div key={f.id} id={`faq-${f.id}`} style={S.item}>
+            <div key={f.id} id={`faq-${f.id}`} style={S.item} className="faq-item">
               <button type="button" style={S.q} onClick={() => toggle(f.id)} aria-expanded={open.has(f.id)}>
                 <span>{f.question}</span>
                 <span aria-hidden style={S.sign}>{open.has(f.id) ? '−' : '+'}</span>

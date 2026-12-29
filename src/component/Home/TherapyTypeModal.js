@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { User, Smile, Heart, ChevronRight, X } from 'lucide-react';
+import './TherapyTypeModal.css';
 
 /**
  * "Which kind?" — asked before a sign-up that branches.

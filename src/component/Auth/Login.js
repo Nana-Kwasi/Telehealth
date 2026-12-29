@@ -7,15 +7,28 @@ import { getStoredUserIntent, setUserIntent } from '../../utils/patientSessionIn
 import { resolveCoupleLandingPath } from '../../services/coupleTherapyService';
 import './Login.css';
 import './LoginGlass.css';
-import { Mail, Lock, Eye, EyeOff, Heart } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, Video, HeartHandshake, Pill, FlaskConical, MessageCircle, ShieldCheck, KeyRound, BadgeCheck, Users } from 'lucide-react';
 import HeartLogo from '../Common/HeartLogo';
-import clinic from '../../assets/login-hero-bg.jpg';
+import waves from '../../assets/login-waves.webp';
 import doctor from '../../assets/login-doctor.webp';
+
+const EMAIL_KEY = 'nessa.rememberedEmail';
+const rememberedEmail = () => { try { return localStorage.getItem(EMAIL_KEY) || ''; } catch { return ''; } };
+
+const POINTS = [
+  [Video, 'See a licensed doctor', 'by video, audio or chat'],
+  [HeartHandshake, 'Talk to a therapist', 'on your own, as a couple or for your teen'],
+  [Pill, 'Get your prescription', 'sent straight to a pharmacy'],
+  [FlaskConical, 'Lab and scan results', 'in your own health record'],
+  [MessageCircle, 'Ask Ness, our AI assistant', 'whenever you have a question'],
+];
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [id, setId] = useState('');
+  const [id, setId] = useState(rememberedEmail);
+  // Only the email is kept on this device, never the password.
+  const [remember, setRemember] = useState(true);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [challenge, setChallenge] = useState(null); // { challengeId, email } while a two-step code is awaited
@@ -73,6 +86,7 @@ export default function Login() {
     setLoading(true);
     try {
       const result = await signInWithEmailOrUsername(id, password);
+      try { if (remember) localStorage.setItem(EMAIL_KEY, id.trim()); else localStorage.removeItem(EMAIL_KEY); } catch { /* private mode */ }
       if (result?.twoFactorRequired) {
         setChallenge(result);
         setCode('');
@@ -102,20 +116,30 @@ export default function Login() {
   };
 
   return (
-    <div className="lg-page">
-
-      {/* The clinic and the doctor: beside the form on a computer, above it on a phone. */}
-      <div className="lg-hero" style={{ backgroundImage: `url(${clinic})` }}>
-        <div className="lg-hero-text">
-          <HeartLogo width={250} />
-          <h1>Welcome Back!</h1>
-          <p>Sign in to access your health services <Heart size={17} aria-hidden="true" /></p>
+    <main className="lg-page" style={{ backgroundImage: `url(${waves})` }}>
+      <div className="lg-copy">
+        <Link to="/" className="lg-logo" aria-label="NessaHub home"><HeartLogo width={250} /></Link>
+        <div className="lg-title">
+          <h1>Welcome <span>Back!</span></h1>
+          <p>Your doctor, therapist, pharmacy and lab, all in one place.</p>
         </div>
-        <img src={doctor} alt="" className="lg-doctor" />
+        <ul className="lg-points">
+          {POINTS.map(([Icon, title, sub]) => (
+            <li key={title}><i><Icon size={21} aria-hidden="true" /></i><span><strong>{title}</strong> {sub}</span></li>
+          ))}
+        </ul>
+        <div className="lg-badge">
+          <Users size={30} aria-hidden="true" />
+          <span><strong>Your Health, Our Priority</strong>Connected care for all of Ghana</span>
+        </div>
       </div>
 
-      <div className="lg-form">
+      <img src={doctor} alt="" className="lg-doctor" />
+
+      <div className="lg-side">
           <div className="lg-card">
+            <div className="lg-brand"><HeartLogo width={210} tagline={false} /></div>
+            <p className="lg-lead">{challenge ? 'One more step to keep your account safe' : 'Sign in to continue to your account'}</p>
             {challenge ? (
               <form onSubmit={submitCode}>
                 <p style={{ margin: '0 0 1rem', color: '#36454f', lineHeight: 1.5 }}>
@@ -148,11 +172,12 @@ export default function Login() {
               </form>
             ) : (
             <form onSubmit={submit}>
-              <div className="lg-group">
-                <label className="lg-label" htmlFor="login-id"><i><Mail size={16} /></i>Email</label>
+              <div className="lg-field">
+                <Mail size={20} aria-hidden="true" />
                 <input
                   id="login-id"
                   className="lg-input"
+                  aria-label="Email"
                   placeholder="you@example.com"
                   value={id}
                   onChange={e => setId(e.target.value)}
@@ -160,37 +185,43 @@ export default function Login() {
                   required
                 />
               </div>
-              <div className="lg-group">
-                <div className="lg-label-row">
-                  <label className="lg-label" htmlFor="login-password"><i><Lock size={16} /></i>Password</label>
-                  <Link to="/reset-password" className="lg-link">Forgot password?</Link>
-                </div>
-                <div className="lg-password">
+              <div className="lg-field">
+                <Lock size={20} aria-hidden="true" />
                 <input
                   id="login-password"
-                  className="lg-input"
+                  className="lg-input has-eye"
+                  aria-label="Password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   autoComplete="current-password"
                   required
                 />
-                <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                <button type="button" className="lg-eye" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
-                </div>
+              </div>
+              <div className="lg-row">
+                <label className="lg-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember my email</label>
+                <Link to="/reset-password" className="lg-link">Forgot password?</Link>
               </div>
 
               {error && <div className="error-message">{error}</div>}
 
               <button className="lg-submit" type="submit" disabled={loading}>
-                {loading ? 'Signing in…' : 'Sign in'}
+                {loading ? 'Signing in…' : <><LogIn size={20} aria-hidden="true" /> Sign In</>}
               </button>
+              <p className="lg-new">New to NessaHub? <Link to="/#care" className="lg-link">Create account</Link></p>
             </form>
             )}
           </div>
+          <ul className="lg-trust">
+            <li><ShieldCheck size={24} aria-hidden="true" /> Private</li>
+            <li><KeyRound size={24} aria-hidden="true" /> Two-step sign-in</li>
+            <li><BadgeCheck size={24} aria-hidden="true" /> Verified professionals</li>
+          </ul>
       </div>
-    </div>
+    </main>
   );
 }

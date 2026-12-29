@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { onAuthStateChanged } from '../../services/authShim';
 import { auth } from '../../services/firestoreShim';
 import { performLogout } from '../Auth/authService';
+import HeartLogo from '../Common/HeartLogo';
 import './Navbar.css';
 import { clearPatientSessionIntent } from '../../utils/patientSessionIntent';
 import {
@@ -81,9 +82,10 @@ export default function Navbar({ session }) {
         <NavLink className="auth-button login" to="/login">
           Log in
         </NavLink>
-        <NavLink className="auth-button signup" to="/login">
+        {/* Starting care begins with choosing it; a new visitor has nothing to log in to. */}
+        <Link className="auth-button signup" to="/#care" onClick={() => setMobileMenuOpen(false)}>
           Get Started
-        </NavLink>
+        </Link>
       </>
     );
   };
@@ -98,8 +100,7 @@ export default function Navbar({ session }) {
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && navigate('/')}
         >
-          <div className="navbar-logo-mark">N</div>
-          <span className="navbar-logo-text">NessaHub</span>
+          <HeartLogo width={176} tagline={false} />
         </div>
 
         {showMarketingLinks ? (
@@ -114,18 +115,6 @@ export default function Navbar({ session }) {
           <p className="navbar-onboarding-hint">Complete your intake — your progress is saved.</p>
         ) : null}
 
-        {showMarketingLinks ? (
-          <div className="navbar-services">
-            <span className="navbar-service-pill therapy">
-              <span className="navbar-service-dot" />
-              Therapy
-            </span>
-            <span className="navbar-service-pill medical">
-              <span className="navbar-service-dot" />
-              Medical
-            </span>
-          </div>
-        ) : null}
 
         <div className="navbar-auth">{authButtons()}</div>
 
@@ -152,16 +141,6 @@ export default function Navbar({ session }) {
             ))}
           </nav>
           <div className="navbar-auth">{authButtons()}</div>
-          <div className="navbar-services">
-            <span className="navbar-service-pill therapy">
-              <span className="navbar-service-dot" />
-              Therapy
-            </span>
-            <span className="navbar-service-pill medical">
-              <span className="navbar-service-dot" />
-              Medical
-            </span>
-          </div>
         </div>
       ) : null}
     </header>

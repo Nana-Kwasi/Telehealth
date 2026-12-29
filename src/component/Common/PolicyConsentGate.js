@@ -100,7 +100,7 @@ export default function PolicyConsentGate() {
             and what to do in an emergency.
           </p>
         )}
-        <p style={S.links}>
+        <p style={S.links} className="policy-links">
           <a href={NESSA_HUB_POLICY_LINKS.policiesHome} target="_blank" rel="noreferrer">Read the NessaHub policies</a>
           {' · '}
           <a href={NESSA_HUB_POLICY_LINKS.terms} target="_blank" rel="noreferrer">Terms of Service</a>
@@ -118,13 +118,13 @@ export default function PolicyConsentGate() {
 }
 
 const S = {
-  backdrop: { position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 },
-  card: { background: '#fff', borderRadius: 18, maxWidth: 480, width: '100%', padding: '1.6rem 1.5rem', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', boxSizing: 'border-box' },
+  backdrop: { position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(11,44,27,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 },
+  card: { background: '#fff', borderRadius: 26, fontFamily: "'Outfit', 'Poppins', -apple-system, sans-serif", maxWidth: 480, width: '100%', padding: '1.6rem 1.5rem', boxShadow: '0 20px 60px rgba(0,0,0,0.3)', boxSizing: 'border-box' },
   title: { margin: '0 0 0.6rem', fontSize: '1.35rem', fontWeight: 800, color: '#0f172a' },
   body: { margin: '0 0 0.8rem', color: '#334155', lineHeight: 1.55, fontSize: '0.95rem' },
   links: { margin: '0 0 1rem', fontSize: '0.92rem', fontWeight: 600 },
   list: { margin: '0 0 0.9rem', paddingLeft: '1.2rem', color: '#334155', lineHeight: 1.5, fontSize: '0.9rem' },
   error: { color: '#b91c1c', fontSize: '0.9rem', margin: '0 0 0.75rem' },
-  btn: { width: '100%', padding: '0.85rem', border: 'none', borderRadius: 12, background: '#2b5ce6', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: 'pointer' },
+  btn: { width: '100%', padding: '0.85rem', border: 'none', borderRadius: 26, minHeight: 52, fontFamily: 'inherit', background: '#2f7d43', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: 'pointer' },
   foot: { margin: '0.8rem 0 0', fontSize: '0.8rem', color: '#64748b', textAlign: 'center' },
 };
