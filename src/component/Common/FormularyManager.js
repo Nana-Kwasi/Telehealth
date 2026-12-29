@@ -14,7 +14,8 @@ import Paged from './Paged';
  *
  * One list serves every doctor, so only an appointed reviewer (a doctor or
  * pharmacist) changes it. Everyone else, administrators included, sends
- * suggestions. Administrators choose the reviewers.
+ * suggestions. Administrators choose the reviewers. The reviewer also has an AI
+ * helper that points things out; it never approves, declines or edits.
  */
 const EMPTY_DRUG = { genericName: '', brandNames: '', drugClass: '', allergyTerms: '', crossReactiveTerms: '', referenceDosing: '', notes: '' };
 const EMPTY_RULE = { subjectA: '', subjectB: '', severity: 'major', effect: '', advice: '' };
@@ -30,6 +31,7 @@ export default function FormularyManager({ isAdmin = false }) {
   const [canReview, setCanReview] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const form = useRef(null);
+  const ai = useAiHelper(canReview);
 
   const load = useCallback(async () => {
     const [d, a, s] = await Promise.all(['', '/access', '/suggestions'].map((p) => api(`/api/v1/ai/prescriptions/formulary${p}`).catch(() => null)));
@@ -38,6 +40,10 @@ export default function FormularyManager({ isAdmin = false }) {
     if (Array.isArray(s)) setSuggestions(s);
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  // The reviewer can bring what the AI helper questioned to the top.
+  const [concernsFirst, setConcernsFirst] = useState(false);
+  const ordered = (list) => (concernsFirst ? [...list].sort((a, b) => rankOf(ai.notes[b.id]) - rankOf(ai.notes[a.id])) : list);
 
   const say = (text, bad = false) => { setMsg(text); setFailed(bad); };
   const open = (setter, value) => {
@@ -61,8 +67,8 @@ export default function FormularyManager({ isAdmin = false }) {
   };
 
   const q = filter.trim().toLowerCase();
-  const drugs = data.drugs.filter((d) => !q || `${d.generic_name} ${d.brand_names} ${d.drug_class}`.toLowerCase().includes(q));
-  const rules = data.interactions.filter((r) => !q || `${r.subject_a} ${r.subject_b} ${r.effect}`.toLowerCase().includes(q));
+  const drugs = ordered(data.drugs.filter((d) => !q || `${d.generic_name} ${d.brand_names} ${d.drug_class}`.toLowerCase().includes(q)));
+  const rules = ordered(data.interactions.filter((r) => !q || `${r.subject_a} ${r.subject_b} ${r.effect}`.toLowerCase().includes(q)));
   const pending = data.drugs.filter((d) => d.status === 'draft').length + data.interactions.filter((r) => r.status === 'draft').length;
 
   const waiting = suggestions.filter((x) => x.status === 'pending').length;
@@ -83,6 +89,15 @@ export default function FormularyManager({ isAdmin = false }) {
           : 'You can suggest additions, changes and removals. A medical reviewer checks each one, and doctors see no change until it is approved.'}
       </p>
       {isAdmin ? <Reviewers /> : null}
+      {canReview ? (
+        <AiHelper ai={ai} concernsFirst={concernsFirst} setConcernsFirst={setConcernsFirst}
+          entries={[
+            ...suggestions.filter((x) => x.status === 'pending').map((x) => ['suggestions', x.id]),
+            ...data.drugs.filter((d) => d.status === 'draft').map((d) => ['drugs', d.id]),
+            ...data.interactions.filter((r) => r.status === 'draft').map((r) => ['interactions', r.id]),
+          ]}
+          onAdd={(m) => { setTab('drugs'); open(setDrug, { ...EMPTY_DRUG, ...m }); }} />
+      ) : null}
       <div style={S.bar}>
         {['drugs', 'interactions', 'suggestions'].map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)} style={{ ...S.tab, ...(tab === t ? S.tabOn : null) }}>
@@ -131,13 +146,14 @@ export default function FormularyManager({ isAdmin = false }) {
       ) : null}
 
       {tab === 'suggestions' ? (
-        <Suggestions items={suggestions} canReview={canReview} seesAll={seesAll} onDone={(text, bad) => { say(text, bad); load(); }} />
+        <Suggestions items={suggestions} canReview={canReview} ai={ai} seesAll={seesAll} onDone={(text, bad) => { say(text, bad); load(); }} />
       ) : tab === 'drugs' ? <Paged items={drugs}>{(drugs) => drugs.map((d) => (
         <div key={d.id} style={S.item}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div><b>{d.generic_name}</b> <span style={S.muted}>{d.drug_class}{d.brand_names ? ` · ${d.brand_names}` : ''}</span></div>
             <div style={S.muted}>Allergy words: {d.allergy_terms || '—'}{d.cross_reactive_terms ? ` · cross: ${d.cross_reactive_terms}` : ''}</div>
             <div style={S.muted}>Reference dosing: {d.reference_dosing || <i>not written yet</i>}</div>
+            <AiNote ai={ai} kind="drugs" id={d.id} show={canReview && d.status !== 'retired'} />
           </div>
           <Status s={d.status} by={d.reviewed_by} />
           <button type="button" style={S.ghost} onClick={() => open(setDrug, { genericName: d.generic_name, brandNames: d.brand_names || '', drugClass: d.drug_class || '',
@@ -150,6 +166,7 @@ export default function FormularyManager({ isAdmin = false }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div><b>{r.subject_a}</b> + <b>{r.subject_b}</b> · <span style={{ color: r.severity === 'moderate' ? '#7a5b06' : '#8f1d17', fontWeight: 700 }}>{r.severity}</span></div>
             <div style={S.muted}>{r.effect}{r.advice ? ` — ${r.advice}` : ''}</div>
+            <AiNote ai={ai} kind="interactions" id={r.id} show={canReview && r.status !== 'retired'} />
           </div>
           <Status s={r.status} by={r.reviewed_by} />
           <button type="button" style={S.ghost} onClick={() => open(setRule, { subjectA: r.subject_a, subjectB: r.subject_b, severity: r.severity,
@@ -169,7 +186,7 @@ const FIELDS = {
 const OUTCOME = { pending: ['Waiting for review', '#8a4b09'], approved: ['Approved', '#12602f'], rejected: ['Not accepted', '#8f1d17'] };
 
 /** What a suggestion would change, old beside new, and the reviewer's decision. */
-function Suggestions({ items, canReview, seesAll, onDone }) {
+function Suggestions({ items, canReview, ai, seesAll, onDone }) {
   const [notes, setNotes] = useState({});
   const [busy, setBusy] = useState('');
   const decide = async (id, approve) => {
@@ -198,6 +215,7 @@ function Suggestions({ items, canReview, seesAll, onDone }) {
           ))}
           {x.action !== 'remove' && !changes.length ? <div style={S.muted}>{x.current ? 'Same content as now.' : 'Name only.'}</div> : null}
           {x.note ? <div style={S.muted}>Reviewer: {x.note}</div> : null}
+          <AiNote ai={ai} kind="suggestions" id={x.id} show={canReview && x.status === 'pending'} />
         </div>
         {canReview && x.status === 'pending' ? (
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -210,6 +228,126 @@ function Suggestions({ items, canReview, seesAll, onDone }) {
       </div>
     );
   })}</Paged>;
+}
+
+// ── The AI helper (reviewers only). It advises; the buttons beside it decide. ──
+
+const rankOf = (n) => (n ? { careful: 3, unsure: 2, ok: 0 }[n.verdict] ?? 1 : 1);
+const AI_LOOK = {
+  ok: ['Looks right', '#12602f', '#ecfdf3', '#bbf7d0'],
+  careful: ['Check this', '#8a4b09', '#fff7ed', '#fed7aa'],
+  unsure: ['Not sure', '#475569', '#f8fafc', '#e2e8f0'],
+};
+
+function useAiHelper(on) {
+  const [notes, setNotes] = useState({});
+  const [checking, setChecking] = useState({});
+  const [progress, setProgress] = useState(null);
+  const stop = useRef(false);
+  useEffect(() => {
+    if (!on) return undefined;
+    api('/api/v1/ai/prescriptions/formulary/ai-notes').then((n) => setNotes(n || {})).catch(() => {});
+    return () => { stop.current = true; };
+  }, [on]);
+
+  const check = async (kind, id) => {
+    setChecking((c) => ({ ...c, [id]: true }));
+    let note;
+    try { note = await api(`/api/v1/ai/prescriptions/formulary/${kind}/${id}/ai-check`, { method: 'POST' }); }
+    catch (e) { note = { verdict: 'unsure', note: e?.message || 'The AI helper could not check this one.' }; }
+    setNotes((n) => ({ ...n, [id]: note }));
+    setChecking((c) => ({ ...c, [id]: false }));
+  };
+  // Four at a time, so 71 entries take seconds without flooding the server.
+  const checkAll = async (entries) => {
+    const queue = [...entries];
+    const total = queue.length;
+    let done = 0;
+    stop.current = false;
+    setProgress({ done, total });
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      while (queue.length && !stop.current) {
+        const [kind, id] = queue.shift();
+        await check(kind, id);
+        done += 1;
+        setProgress({ done, total });
+      }
+    }));
+    setProgress(null);
+  };
+  return { notes, checking, progress, check, checkAll, cancel: () => { stop.current = true; } };
+}
+
+function AiNote({ ai, kind, id, show }) {
+  if (!show) return null;
+  const n = ai.notes[id];
+  if (!n) {
+    return <button type="button" style={S.aiAsk} disabled={ai.checking[id]} onClick={() => ai.check(kind, id)}>✦ {ai.checking[id] ? 'Checking…' : 'Ask the AI helper'}</button>;
+  }
+  const [label, color, bg, border] = AI_LOOK[n.verdict] || AI_LOOK.unsure;
+  return (
+    <div style={{ ...S.aiNote, background: bg, borderColor: border }}>
+      <b style={{ color }}>✦ AI: {label}.</b> {n.note}{' '}
+      <button type="button" style={S.aiAgain} disabled={ai.checking[id]} onClick={() => ai.check(kind, id)}>{ai.checking[id] ? 'Checking…' : 'Check again'}</button>
+    </div>
+  );
+}
+
+function AiHelper({ ai, entries, concernsFirst, setConcernsFirst, onAdd }) {
+  const [missing, setMissing] = useState(null);
+  const [looking, setLooking] = useState(false);
+  const left = entries.filter(([, id]) => !ai.notes[id]);
+  const concerns = entries.filter(([, id]) => ai.notes[id]?.verdict === 'careful').length;
+  const look = async () => {
+    setLooking(true);
+    setMissing(await api('/api/v1/ai/prescriptions/formulary/ai-missing', { method: 'POST' }).catch((e) => ({ error: e?.message || 'Could not look for missing medicines.' })));
+    setLooking(false);
+  };
+  return (
+    <div style={{ ...S.card, borderColor: '#c7dcf3', background: '#f7fbff' }}>
+      <b>✦ AI helper</b>
+      <div style={S.muted}>
+        It points out what to look at before you decide. It can be wrong, and “looks right” is not an approval: only your Approve or Decline changes anything.
+      </div>
+      <div style={{ ...S.row, flexWrap: 'wrap', alignItems: 'center' }}>
+        {ai.progress ? <>
+          <span role="status" style={{ fontSize: '0.82rem', fontWeight: 700 }}>Checked {ai.progress.done} of {ai.progress.total}…</span>
+          <button type="button" style={S.ghost} onClick={ai.cancel}>Stop</button>
+        </> : left.length ? (
+          <button type="button" style={S.primary} onClick={() => ai.checkAll(left)}>Check {left.length === entries.length ? 'everything' : 'the other'} {left.length} waiting</button>
+        ) : <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#12602f' }}>Everything waiting has a note.</span>}
+        <button type="button" style={S.ghost} disabled={looking} onClick={look}>{looking ? 'Looking…' : 'What is missing from the list?'}</button>
+        {Object.keys(ai.notes).length ? (
+          <label style={{ fontSize: '0.82rem', display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+            <input type="checkbox" checked={concernsFirst} onChange={(e) => setConcernsFirst(e.target.checked)} /> Show “check this” first{concerns ? ` (${concerns})` : ''}
+          </label>
+        ) : null}
+      </div>
+      {missing?.error ? <p role="alert" style={{ ...S.msg, color: '#b91c1c' }}>{missing.error}</p> : null}
+      {missing && !missing.error ? (
+        <div style={{ marginTop: '0.7rem' }}>
+          <div style={{ fontSize: '0.84rem', fontWeight: 700 }}>Prescribed on NessaHub this year but not in the list</div>
+          {missing.prescribed.length === 0 ? <div style={S.muted}>None. Every medicine prescribed here is known.</div> : missing.prescribed.map((m) => (
+            <Idea key={m.name} name={m.name} text={`prescribed ${m.times} time${m.times === 1 ? '' : 's'}`} onAdd={() => onAdd({ genericName: m.name })} />
+          ))}
+          <div style={{ fontSize: '0.84rem', fontWeight: 700, marginTop: '0.6rem' }}>AI ideas: often prescribed in Ghana</div>
+          {!missing.aiAnswered ? <div style={S.muted}>The AI helper could not answer. Try again.</div> : missing.ideas.map((m) => (
+            <Idea key={m.genericName} name={m.genericName} text={`${m.drugClass} · ${m.why}`}
+              onAdd={() => onAdd({ genericName: m.genericName, drugClass: m.drugClass, allergyTerms: m.allergyTerms })} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Idea({ name, text, onAdd }) {
+  return (
+    <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', padding: '0.35rem 0', borderTop: '1px solid #e2ecf6' }}>
+      <span style={{ flex: 1, minWidth: 0, fontSize: '0.84rem' }}><b>{name}</b> <span style={S.muted}>{text}</span></span>
+      <button type="button" style={S.ghost} onClick={onAdd}>Fill in the form</button>
+    </div>
+  );
 }
 
 /** Administrators appoint the medical people who decide; they do not decide themselves. */
@@ -273,5 +411,8 @@ const S = {
   row: { display: 'flex', gap: '0.5rem', marginTop: '0.6rem' },
   primary: { padding: '0.4rem 0.8rem', borderRadius: 8, border: 'none', background: '#1e6bb8', color: '#fff', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' },
   ghost: { padding: '0.4rem 0.8rem', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer' },
+  aiAsk: { marginTop: 6, padding: '0.2rem 0.55rem', borderRadius: 999, border: '1px solid #c7dcf3', background: '#f7fbff', color: '#1e6bb8', fontWeight: 700, fontSize: '0.74rem', cursor: 'pointer' },
+  aiNote: { marginTop: 6, padding: '0.4rem 0.6rem', borderRadius: 8, border: '1px solid', fontSize: '0.79rem', lineHeight: 1.5, color: '#334155' },
+  aiAgain: { border: 'none', background: 'none', padding: 0, color: '#1e6bb8', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' },
   msg: { fontSize: '0.84rem', color: '#166534' },
 };

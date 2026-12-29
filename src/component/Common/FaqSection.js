@@ -21,8 +21,8 @@ export function faqAudience(role = getStoredRole()) {
 }
 
 /**
- * "Ask Ness": a question in your own words, answered from this FAQ and the app
- * guide only (POST /api/v1/help/ask). Public, so visitors can use it too; the
+ * "Ask Ness": a question in your own words, answered from this FAQ, the
+ * guide, the policies and the onboarding documents only (POST /api/v1/help/ask). Public, so visitors can use it too; the
  * server caps how often. Related questions open the matching FAQ entry below.
  */
 function AskNess({ audience, onOpen }) {
@@ -63,6 +63,11 @@ function AskNess({ audience, onOpen }) {
         <div style={S.answer} aria-live="polite">
           <p style={S.answerQ}>“{reply.question}”</p>
           <p style={S.answerText}>{reply.answer}</p>
+          {reply.sources?.length ? (
+            <p style={S.answerNote}>Read more: {reply.sources.map((x, n) => (
+              <React.Fragment key={x.url}>{n ? ', ' : ''}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a></React.Fragment>
+            ))}</p>
+          ) : null}
           {reply.related?.length ? (
             <div style={S.related}>
               {reply.related.map((r) => (
@@ -71,8 +76,8 @@ function AskNess({ audience, onOpen }) {
             </div>
           ) : null}
           <p style={S.answerNote}>
-            {reply.limited ? 'You have asked a lot today, so this is the closest FAQ answer. ' : ''}
-            Ness answers from our help pages only. It cannot see your account or give medical advice.
+            {reply.limited ? 'You have asked a lot today, so this is the closest answer. ' : ''}
+            Ness answers from our help pages and policies only. It cannot see your account or give medical advice.
           </p>
         </div>
       ) : null}
@@ -161,7 +166,7 @@ const S = {
   search: { width: '100%', maxWidth: 420, margin: '0.75rem 0 0.5rem', padding: '0.6rem 0.85rem', borderRadius: 10, border: '1.5px solid #e2e8f0', fontSize: '0.9rem', boxSizing: 'border-box' },
   cat: { margin: '1rem 0 0.35rem', fontSize: '0.78rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748b' },
   item: { borderBottom: '1px solid #f1f5f9' },
-  q: { width: '100%', display: 'flex', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'center', textAlign: 'left', background: 'none', border: 'none', padding: '0.75rem 0', fontSize: '0.95rem', fontWeight: 650, color: '#0f172a', cursor: 'pointer' },
+  q: { width: '100%', display: 'flex', flexWrap: 'nowrap', justifyContent: 'space-between', gap: '0.75rem', alignItems: 'center', textAlign: 'left', background: 'none', border: 'none', padding: '0.75rem 0', fontSize: '0.95rem', fontWeight: 650, color: '#0f172a', cursor: 'pointer' },
   sign: { fontSize: '1.15rem', color: '#2b5ce6', flex: '0 0 auto' },
   a: { padding: '0 0 0.85rem', fontSize: '0.92rem', lineHeight: 1.55, color: '#334155' },
   muted: { color: '#64748b', fontSize: '0.9rem' },

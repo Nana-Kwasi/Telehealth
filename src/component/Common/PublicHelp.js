@@ -8,12 +8,13 @@ import './PublicHelp.css';
 /**
  * Floating help for visitors: a button on every public page until someone signs
  * in or signs up (App renders it only without a session), opening a window
- * with two tabs — "Ask Ness" (answers from the FAQ and app guide only, POST
- * /api/v1/help/ask) and the FAQ. Matches the app's PublicHelpFab.
+ * with two tabs — "Ask Ness" (answers from the FAQ, guide, policies and
+ * provider onboarding documents only, POST /api/v1/help/ask) and the FAQ. Matches the app's PublicHelpFab.
  */
 const SUGGESTIONS = [
   'How do I book a doctor?',
-  'How does therapy matching work?',
+  'How do I join as a doctor or therapist?',
+  'What is your refund policy?',
   'Is my information private?',
   'Can teenagers use NessaHub?',
 ];
@@ -92,10 +93,12 @@ export default function PublicHelp() {
     if (!question || busy) return;
     setQ('');
     setBusy(true);
+    // The last few turns, so a follow-up like "and for a pharmacy?" is understood.
+    const history = thread.slice(-6).map((m) => ({ role: m.role === 'me' ? 'user' : 'assistant', text: m.text }));
     setThread((t) => [...t, { role: 'me', text: question }]);
     try {
-      const d = await api('/api/v1/help/ask', { method: 'POST', body: { question, audience: 'visitor' }, authenticated: false });
-      setThread((t) => [...t, { role: 'ness', text: d.answer, related: d.related || [], limited: d.limited }]);
+      const d = await api('/api/v1/help/ask', { method: 'POST', body: { question, audience: 'visitor', history }, authenticated: false });
+      setThread((t) => [...t, { role: 'ness', text: d.answer, related: d.related || [], sources: d.sources || [], limited: d.limited }]);
     } catch (err) {
       setThread((t) => [...t, { role: 'ness', text: err?.message || 'Ness could not answer right now. Please try again shortly.', related: [] }]);
     } finally { setBusy(false); }
@@ -141,8 +144,8 @@ export default function PublicHelp() {
             <>
               <div className="ph-body ph-thread" aria-live="polite">
                 <div className="ph-bubble ness">
-                  Hi, I'm Ness. Ask me anything about using NessaHub — booking, therapy, payments, privacy.
-                  I answer from our help pages only and can't see accounts or give medical advice.
+                  Hi, I'm Ness. Ask me anything about using NessaHub — booking, therapy, payments,
+                  our policies, or joining as a doctor, therapist, pharmacy, lab or scan centre. I can't see accounts or give medical advice.
                 </div>
                 {thread.length === 0 ? (
                   <div className="ph-chips">
@@ -152,12 +155,17 @@ export default function PublicHelp() {
                 {thread.map((m, i) => (
                   <div key={i} className={`ph-bubble ${m.role}`}>
                     {m.text}
+                    {m.sources?.length ? (
+                      <p className="ph-sources">Read more: {m.sources.map((x, n) => (
+                        <React.Fragment key={x.url}>{n ? ', ' : ''}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a></React.Fragment>
+                      ))}</p>
+                    ) : null}
                     {m.related?.length ? (
                       <div className="ph-chips">
                         {m.related.map((r) => <button key={r.id} type="button" className="ph-chip" onClick={() => setTab('faq')}>{r.question}</button>)}
                       </div>
                     ) : null}
-                    {m.limited ? <p className="ph-note">You've asked a lot today, so this is the closest FAQ answer.</p> : null}
+                    {m.limited ? <p className="ph-note">You've asked a lot today, so this is the closest answer in our help pages.</p> : null}
                   </div>
                 ))}
                 {busy ? <div className="ph-bubble ness ph-typing"><span /><span /><span /></div> : null}

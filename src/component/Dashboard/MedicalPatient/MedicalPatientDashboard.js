@@ -34,9 +34,9 @@ import {
   Home, Calendar, MessageSquare, FileText, Settings,
   LogOut, Activity, ChevronLeft, ChevronRight, Send, Clock,
   CheckCircle, Video, Phone, MessageCircle, Pill,
-  Bell, CreditCard, AlertCircle, TrendingUp, User,
-  BarChart2, Heart, Star, Shield, Download, Plus, Smile, AlertTriangle, Search,
-  Mic, MicOff, Paperclip, Microscope, Minus, Sparkles, Leaf, ClipboardList, PenLine, Users,
+  Bell, CreditCard, AlertCircle, User,
+  Heart, Star, Shield, Download, Plus, Smile, AlertTriangle, Search,
+  Mic, MicOff, Paperclip, Microscope, Minus, Sparkles, Leaf, ClipboardList, PenLine, Users, Store,
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend, PieChart, Pie, Cell } from 'recharts';
 import { signOut } from '../../../services/authShim';
@@ -72,6 +72,7 @@ import { payForBooking, filePayment } from '../../../services/paystack';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
 import FaqSection from '../../Common/FaqSection';
+import { Card, Kpis, Launcher, Pill as StatusPill, Avatar, DateTile, Blank, MonthCalendar, eventsByDay } from '../../Common/dashboard/HomeKit';
 import ConsentHistory from '../../Common/ConsentHistory';
 import { TwoStepSignIn } from '../../Common/AccountSecurityCards';
 import EmergencyContactsEditor from '../../Common/EmergencyContactsEditor';
@@ -85,18 +86,6 @@ import PaymentsAndRefunds from '../../Common/PaymentsAndRefunds';
 /** Local YYYY-MM-DD — toISOString() would shift the day across UTC. */
 function ymdLocal(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-/** One-line summary of a vitals reading, for the dashboard card. */
-function summariseVitals(v) {
-  if (!v) return '';
-  const bits = [];
-  if (v.bpSystolic && v.bpDiastolic) bits.push(`BP ${v.bpSystolic}/${v.bpDiastolic}`);
-  if (v.heartRate) bits.push(`HR ${v.heartRate}`);
-  if (v.spo2) bits.push(`SpO2 ${v.spo2}%`);
-  if (v.temperature) bits.push(`${v.temperature}°${v.tempUnit || 'C'}`);
-  if (v.respiratoryRate) bits.push(`RR ${v.respiratoryRate}`);
-  return bits.length ? bits.join(' · ') : 'Recorded';
 }
 
 /**
@@ -133,19 +122,6 @@ function tsMillis(ts) {
 const MOOD_PROMPT_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const MOOD_SNOOZE_MS = 4 * 60 * 60 * 1000;
 
-/** The 6x7 grid for a month, padded with the surrounding days. */
-function getCalendarDays(monthDate) {
-  const first = new Date(monthDate.getFullYear(), monthDate.getMonth(), 1);
-  const start = new Date(first);
-  start.setDate(first.getDate() - first.getDay());
-  return Array.from({ length: 42 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
-}
-
-
 function getInitials(name) {
   if (!name) return 'P';
   const parts = name.trim().split(' ').filter(Boolean);
@@ -169,20 +145,6 @@ function MedPatHome({ profile }) {
   const navigate = useNavigate();
   const [appts, setAppts] = useState([]);
   const [calendarMonth, setCalendarMonth] = useState(new Date());
-  // Days with an appointment. `date` is already a local YYYY-MM-DD string, so it
-  // is used as-is — parsing it through Date would shift the day across UTC.
-  const appointmentDates = useMemo(() => {
-    const set = new Set();
-    (appts || []).forEach((a) => {
-      if (String(a.status || '').toLowerCase() === 'cancelled') return;
-      const raw = a.date || a.scheduledAt || a.appointmentDate;
-      if (!raw) return;
-      if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) { set.add(raw.slice(0, 10)); return; }
-      const d = raw?.toDate ? raw.toDate() : new Date(raw);
-      if (!Number.isNaN(d.getTime())) set.add(ymdLocal(d));
-    });
-    return set;
-  }, [appts]);
   const [allAppts, setAllAppts] = useState([]);
   const [prescriptions, setPrescriptions] = useState([]);
   const [moodHistory, setMoodHistory] = useState([]);
@@ -446,581 +408,273 @@ function MedPatHome({ profile }) {
   // today's date is not the same as being joinable at 6am.
   const hasConfirmedToday = todayAppts.some(a => a.status === 'confirmed' && getJoinWindow(a).canJoin);
 
+  const nextWait = nextAppt ? getJoinWindow(nextAppt) : null;
+  const nextDay = nextAppt ? (nextAppt.date === ymdLocal(new Date()) ? 'today' : nextAppt.date === ymdLocal(new Date(Date.now() + 86400000)) ? 'tomorrow' : `on ${new Date(`${nextAppt.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`) : '';
+  const heroLine = loading ? 'Getting your care ready…'
+    : todayAppts.length > 1 ? `You have ${todayAppts.length} appointments today, with ${todayAppts.map((a) => `Dr. ${a.doctorName}`).join(' and ')}.`
+      : nextAppt ? `Your next appointment is ${nextDay}${nextAppt.time ? ` at ${nextAppt.time}` : ''} with Dr. ${nextAppt.doctorName}.`
+        : primaryDoctor ? 'You have no appointments booked. Book one whenever you need to see your doctor.'
+          : 'Find a licensed doctor and book your first consultation.';
+  const book = () => navigate('/dashboard/appointments', { state: { book: true } });
+  const kind = (a) => String(a.consultationType || 'video').toLowerCase();
+  const careTeam = [...new Map(allAppts.filter((a) => a.doctorId).map((a) => [a.doctorId, { id: a.doctorId, name: a.doctorName, spec: a.doctorSpecialization }])).values()];
+  const skeleton = <div aria-label="Loading"><div className="hk-skel" /><div className="hk-skel" /><div className="hk-skel" /></div>;
+  const countOf = (...names) => allAppts.filter((a) => names.includes(String(a.status || 'pending').toLowerCase())).length;
+  const breakdown = [
+    { name: 'Completed', value: countOf('completed'), color: '#2563eb' },
+    { name: 'Confirmed', value: countOf('confirmed'), color: '#16a34a' },
+    { name: 'Pending', value: countOf('pending'), color: '#d97706' },
+    { name: 'Cancelled', value: countOf('cancelled', 'canceled', 'declined'), color: '#ef4444' },
+  ].filter((x) => x.value > 0);
+  const vitals = latestVitals ? [
+    latestVitals.bpSystolic && latestVitals.bpDiastolic ? ['Blood pressure', `${latestVitals.bpSystolic}/${latestVitals.bpDiastolic}`, 'mmHg'] : null,
+    latestVitals.heartRate ? ['Heart rate', latestVitals.heartRate, 'bpm'] : null,
+    latestVitals.spo2 ? ['Oxygen (SpO2)', latestVitals.spo2, '%'] : null,
+    latestVitals.temperature ? ['Temperature', latestVitals.temperature, `°${latestVitals.tempUnit || 'C'}`] : null,
+    latestVitals.respiratoryRate ? ['Breathing rate', latestVitals.respiratoryRate, '/min'] : null,
+  ].filter(Boolean) : [];
+  const vitalsOn = latestVitals?.recordedAt ? new Date(latestVitals.recordedAt) : null;
+
   return (
-    <div className="mp-page mp-home">
+    <div className="mp-page mp-home hk-home">
       {/* A transfer of this patient's care waiting for their consent. */}
       <TransferConsentCard kind="MEDICAL" />
       {featureOn(platformFeatures, 'intakeForms') && <MyIntakeForms />}
       {featureOn(platformFeatures, 'scoredMeasures') && <MyQuestionnaires />}
-      {/* ── Welcome hero ──────────────────────────────────────────────────
-          Was a single cramped row: avatar and greeting squeezed against a
-          red-outlined vitals box and a button, with no room for any of them.
-          Now the first thing on the page, full width, with the three things
-          a patient opens this for — who they are, what their last reading
-          was, and how to book — each given its own space. ── */}
-      <section className="mp-hero">
-        <div className="mp-hero-main">
-          <div className="mp-hero-id">
-            <div className="mp-hero-avatar">{getInitials(profile?.name)}</div>
-            <div className="mp-hero-who">
-              <h1 className="mp-hero-greet">
-                Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'},{' '}
-                <span className="mp-hero-name">{profile?.name?.split(' ')[0] || 'Patient'}</span>
-              </h1>
-              <p className="mp-hero-date">
-                {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-              </p>
-              <span className={`mp-hero-badge ${patientStatus === 'discharged' ? 'is-discharged' : 'is-active'}`}>
-                {patientStatus === 'discharged' ? 'Discharged' : 'Active patient'}
-              </span>
-            </div>
+
+      <section className="hk-hero">
+        <div className="hk-hero-copy">
+          <div className="hk-hero-date">
+            {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            <span className={`mp-hero-badge ${patientStatus === 'discharged' ? 'is-discharged' : 'is-active'}`}>{patientStatus === 'discharged' ? 'Discharged' : 'Active patient'}</span>
           </div>
-
-          <div className="mp-hero-cards">
-            {latestVitals ? (
-              /* Something is on file — offer the reading back rather than
-                 asking again. The red outline is gone: a normal reading is
-                 not a warning, and colouring it like one taught patients to
-                 ignore the colour. */
-              <div className="mp-hero-card">
-                <span className="mp-hero-card-icon mp-tint-rose"><Heart size={18} /></span>
-                <span className="mp-hero-card-text">
-                  <span className="mp-hero-card-title">Your vitals</span>
-                  <span className="mp-hero-card-sub">{summariseVitals(latestVitals)}</span>
-                </span>
-                <span className="mp-hero-card-actions">
-                  <button type="button" className="mp-hero-mini" onClick={() => openVitals('view')}>View</button>
-                  <button type="button" className="mp-hero-mini is-solid" onClick={() => openVitals('edit')}>Edit</button>
-                </span>
-              </div>
-            ) : (
-              <button className="mp-hero-card is-button" onClick={() => openVitals('edit')}>
-                <span className="mp-hero-card-icon mp-tint-rose"><Heart size={18} /></span>
-                <span className="mp-hero-card-text">
-                  <span className="mp-hero-card-title">Record your vitals</span>
-                  <span className="mp-hero-card-sub">Blood pressure, heart rate, SpO2 and more</span>
-                </span>
-              </button>
-            )}
-
-            {showIntakeBtn && (
-              <button className="mp-hero-card is-button" onClick={() => setShowIntakeModal(true)}>
-                <span className="mp-hero-card-icon mp-tint-amber"><AlertTriangle size={18} /></span>
-                <span className="mp-hero-card-text">
-                  <span className="mp-hero-card-title">Tell your doctor what's wrong</span>
-                  <span className="mp-hero-card-sub">Describe your symptoms before your consultation</span>
-                </span>
-              </button>
-            )}
-          </div>
-
-          <div className="mp-hero-cta">
+          <h1>Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, <span>{profile?.name?.split(' ')[0] || 'Patient'}</span></h1>
+          <p className="hk-hero-line">{heroLine}</p>
+          <div className="hk-hero-actions">
             {hasConfirmedToday ? (
-              <button className="mp-hero-primary" onClick={() => navigate('/dashboard/video')}>
-                <Video size={16} /> Join today's call
-              </button>
+              <button type="button" className="hk-btn" onClick={() => navigate('/dashboard/video')}><Video size={17} /> Join today's call</button>
             ) : !loading && !primaryDoctor ? (
-              <button className="mp-hero-primary" onClick={() => navigate('/doctors')}>
-                <Plus size={16} /> Find a doctor
-              </button>
+              <button type="button" className="hk-btn" onClick={() => navigate('/doctors')}><Search size={17} /> Find a doctor</button>
             ) : (
-              <button className="mp-hero-primary" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>
-                <Calendar size={16} /> Book appointment
-              </button>
+              <button type="button" className="hk-btn" onClick={book}><Calendar size={17} /> Book appointment</button>
+            )}
+            {showIntakeBtn ? (
+              <button type="button" className="hk-btn is-quiet" onClick={() => setShowIntakeModal(true)}><PenLine size={17} /> Tell your doctor what's wrong</button>
+            ) : (
+              <button type="button" className="hk-btn is-quiet" onClick={() => navigate('/dashboard/messages')}><MessageSquare size={17} /> Messages</button>
             )}
           </div>
         </div>
-
         {/* Decorative, last in the DOM and hidden from assistive tech. */}
-        <img className="mp-hero-art" src={patientHero} alt="" aria-hidden="true" />
+        <img className="hk-hero-art" src={patientHero} alt="" aria-hidden="true" />
       </section>
 
-      {/* New booking banner (shown right after signup before Firestore loads) */}
+      {/* Shown right after sign-up, before the booking itself has loaded. */}
       {lastBookedDoctor && (
-        <div className="mp-new-booking-banner">
-          <div className="mp-new-booking-icon"><CheckCircle size={20} color="#16a34a" /></div>
-          <div className="mp-new-booking-info">
-            <p className="mp-new-booking-title">Appointment booked with Dr. {lastBookedDoctor.doctorName}</p>
-            <p className="mp-new-booking-sub">
-              {lastBookedDoctor.date ? `${fmtDate(lastBookedDoctor.date)}${lastBookedDoctor.time ? ' at ' + lastBookedDoctor.time : ''}` : 'Date TBD'} &bull; Awaiting confirmation
-            </p>
-          </div>
-          <span className="mp-badge mp-badge-pending">Pending</span>
-        </div>
+        <section className="hk-card"><div className="hk-row" style={{ padding: 0, border: 0 }}>
+          <span className="hk-ico hk-green"><CheckCircle size={19} /></span>
+          <span className="hk-row-text">
+            <span className="hk-row-title">Appointment booked with Dr. {lastBookedDoctor.doctorName}</span>
+            <span className="hk-row-sub">{lastBookedDoctor.date ? `${fmtDate(lastBookedDoctor.date)}${lastBookedDoctor.time ? ` at ${lastBookedDoctor.time}` : ''}` : 'Date to be agreed'}, waiting for the doctor to confirm</span>
+          </span>
+          <StatusPill status="pending" />
+        </div></section>
       )}
 
-      {/* Alert: appointment today */}
-      {todayAppts.length > 0 && (
-        <div className="mp-alert-banner mp-alert-blue">
-          <Bell size={16} />
-          <span>You have <strong>{todayAppts.length}</strong> appointment{todayAppts.length > 1 ? 's' : ''} today — {todayAppts.map(a => `Dr. ${a.doctorName}`).join(', ')}</span>
-          <button className="mp-alert-action" onClick={() => navigate('/dashboard/appointments')}>View</button>
-        </div>
-      )}
+      <Kpis label="Your care in numbers" items={[
+        { Icon: Calendar, tone: 'blue', label: 'Upcoming', note: 'appointments', value: loading ? '–' : stats.upcoming, onClick: () => navigate('/dashboard/appointments') },
+        { Icon: Clock, tone: 'amber', label: 'Awaiting confirmation', note: 'from your doctor', value: loading ? '–' : stats.pending, onClick: () => navigate('/dashboard/appointments') },
+        { Icon: CheckCircle, tone: 'green', label: 'Completed', note: 'visits so far', value: loading ? '–' : stats.completed, onClick: () => navigate('/dashboard/appointments') },
+        { Icon: Pill, tone: 'violet', label: 'Prescriptions', note: 'on your record', value: loading ? '–' : stats.prescriptions, onClick: () => navigate('/dashboard/prescriptions') },
+      ]} />
 
-      {/* Stats Row */}
-      <div className="mp-stats-grid-4">
-        <div className="mp-stat-card mp-stat-blue" onClick={() => navigate('/dashboard/appointments')} style={{ cursor: 'pointer' }}>
-          <div className="mp-stat-icon-wrap"><Calendar size={20} /></div>
-          <div className="mp-stat-body">
-            <p className="mp-stat-number">{loading ? '–' : stats.upcoming}</p>
-            <p className="mp-stat-label">Upcoming</p>
-          </div>
-          <div className="mp-stat-trend"><TrendingUp size={14} /> Active</div>
-        </div>
-        <div className="mp-stat-card mp-stat-amber">
-          <div className="mp-stat-icon-wrap"><Clock size={20} /></div>
-          <div className="mp-stat-body">
-            <p className="mp-stat-number">{loading ? '–' : stats.pending}</p>
-            <p className="mp-stat-label">Awaiting Confirm</p>
-          </div>
-          <div className="mp-stat-trend"><AlertCircle size={14} /> Pending</div>
-        </div>
-        <div className="mp-stat-card mp-stat-green">
-          <div className="mp-stat-icon-wrap"><CheckCircle size={20} /></div>
-          <div className="mp-stat-body">
-            <p className="mp-stat-number">{loading ? '–' : stats.completed}</p>
-            <p className="mp-stat-label">Completed</p>
-          </div>
-          <div className="mp-stat-trend"><BarChart2 size={14} /> Total</div>
-        </div>
-        <div className="mp-stat-card mp-stat-purple" onClick={() => navigate('/dashboard/prescriptions')} style={{ cursor: 'pointer' }}>
-          <div className="mp-stat-icon-wrap"><Pill size={20} /></div>
-          <div className="mp-stat-body">
-            <p className="mp-stat-number">{loading ? '–' : stats.prescriptions}</p>
-            <p className="mp-stat-label">Prescriptions</p>
-          </div>
-          <div className="mp-stat-trend"><Activity size={14} /> Active</div>
-        </div>
-      </div>
-
-      {/* ── Top strip ────────────────────────────────────────────────────
-          Where you are, what it is like there, and who your doctor is. The
-          doctor card came up from the sidebar: it is identity, not a widget,
-          and belonged beside the other "about you" cards rather than above a
-          calendar. ── */}
-      <div className="mp-top-strip">
-        <LocationSummaryCard profile={liveProfile} compact onEdit={() => navigate('/dashboard/settings')} />
-        {/* Compact, like the client row: the full card was twice the height of
-            its neighbours and left the row lopsided. */}
-        <WeatherCard profile={liveProfile} compact />
-        {/* Your Doctor Card */}
-        {primaryDoctor && (
-          <div className="mp-your-doctor-card">
-            <div className="mp-yd-label"><Heart size={14} /> Your Doctor</div>
-            <div className="mp-yd-body">
-              <div className="mp-yd-avatar" style={{ overflow: 'hidden', padding: 0 }}>
-                {primaryDoctor.photoURL ? (
-                  <img src={resolveFileUrl(primaryDoctor.photoURL)} alt={primaryDoctor.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} onError={e => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }} />
-                ) : null}
-                <span style={{ display: primaryDoctor.photoURL ? 'none' : 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>{getInitials(primaryDoctor.name)}</span>
-              </div>
-              <div className="mp-yd-info">
-                <p className="mp-yd-name">Dr. {primaryDoctor.name}</p>
-                <p className="mp-yd-spec">{primaryDoctor.spec}</p>
-              </div>
-              <div className="mp-yd-actions">
-                <button className="mp-btn mp-btn-primary mp-btn-sm" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>
-                  <Calendar size={13} /> Schedule
-                </button>
-                <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => navigate('/dashboard/messages')}>
-                  <MessageSquare size={13} /> Message
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-      {/* No-doctor CTA banner */}
-      {!loading && !primaryDoctor && !lastBookedDoctor && (
-        <div className="mp-find-doctor-banner">
-          <div className="mp-fdb-icon"><User size={28} color="#1e6bb8" /></div>
-          <div className="mp-fdb-body">
-            <p className="mp-fdb-title">You haven't found a doctor yet</p>
-            <p className="mp-fdb-sub">Search our network of licensed physicians and book your first consultation.</p>
-          </div>
-          <button className="mp-btn mp-btn-primary" onClick={() => navigate('/doctors')}>
-            <Plus size={15} /> Find a Doctor
-          </button>
-        </div>
-      )}
-
-      {/* Quick Actions */}
-      <div className="mp-quick-panel">
-        <div className="mp-card-header" style={{ marginBottom: '1rem' }}><h3>Quick Actions</h3></div>
-        <div className="mp-quick-actions-grid">
-          {[
-            primaryDoctor
-              ? { icon: Calendar, label: 'Book Appointment', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/dashboard/appointments', { state: { book: true } }) }
-              : { icon: Plus, label: 'Find a Doctor', color: '#1e6bb8', bg: '#eff6ff', action: () => navigate('/doctors') },
-            { icon: Video, label: 'Video Calls', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/video') },
-            { icon: MessageSquare, label: 'Messages', color: '#0891b2', bg: '#ecfeff', action: () => navigate('/dashboard/messages') },
-            { icon: Pill, label: 'Prescriptions', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/prescriptions') },
-            { icon: FileText, label: 'Medical History', color: '#d97706', bg: '#fffbeb', action: () => navigate('/dashboard/history') },
-            { icon: Shield, label: 'Insurance', color: '#0e7490', bg: '#ecfeff', action: () => navigate('/dashboard/insurance') },
-            { icon: Phone, label: 'Emergency Contacts', color: '#ea580c', bg: '#fff7ed', action: () => navigate('/dashboard/emergency') },
-            { icon: Download, label: 'Health Records', color: '#059669', bg: '#f0fdf4', action: () => navigate('/dashboard/records') },
-            { icon: Heart, label: 'Record Vitals', color: '#dc2626', bg: '#fef2f2', action: () => setShowVitalsModal(true) },
-            { icon: Pill, label: 'E-Pharmacy', color: '#7c3aed', bg: '#f3e8ff', action: () => navigate('/dashboard/epharmacy') },
-            { icon: Settings, label: 'My Profile', color: '#64748b', bg: '#f1f5f9', action: () => navigate('/dashboard/settings') },
-            { icon: AlertCircle, label: 'Support', color: '#dc2626', bg: '#fef2f2', action: () => navigate('/dashboard/support') },
-          ].map(({ icon: Icon, label, color, bg, action }) => (
-            <button key={label} className="mp-quick-action-btn" onClick={action} style={{ '--qa-color': color, '--qa-bg': bg }}>
-              <div className="mp-qa-icon"><Icon size={20} /></div>
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-          {/* Next Appointment Spotlight */}
-          {nextAppt && (
-            <div className="mp-next-appt-spotlight">
-              <div className="mp-next-appt-label"><Calendar size={14} /> Next Appointment</div>
-              <div className="mp-next-appt-body">
-                <div className="mp-next-appt-date-block">
-                  <span className="mp-next-appt-day">{new Date(nextAppt.date + 'T00:00:00').toLocaleDateString('en-US', { day: 'numeric' })}</span>
-                  <span className="mp-next-appt-mon">{new Date(nextAppt.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}</span>
-                  <span className="mp-next-appt-yr">{new Date(nextAppt.date + 'T00:00:00').getFullYear()}</span>
-                </div>
-                <div className="mp-next-appt-divider" />
-                <div className="mp-next-appt-info">
-                  <div className="mp-next-appt-avatar">{getInitials(nextAppt.doctorName)}</div>
-                  <div>
-                    <p className="mp-next-appt-doctor">Dr. {nextAppt.doctorName}</p>
-                    <p className="mp-next-appt-meta">{nextAppt.doctorSpecialization || 'Medical Doctor'}</p>
-                    <p className="mp-next-appt-time">
-                      <Clock size={13} /> {nextAppt.time || 'TBD'} &nbsp;·&nbsp;
-                      {nextAppt.consultationType === 'video' ? <><Video size={13} /> Video</> : nextAppt.consultationType === 'audio' ? <><Phone size={13} /> Audio</> : <><MessageCircle size={13} /> Chat</>}
-                    </p>
+      <div className="hk-cols">
+        <div className="hk-col">
+          {nextAppt ? (
+            <section className="hk-card hk-next" aria-label="Next appointment">
+              <div className="hk-next-row">
+                <DateTile date={nextAppt.date} />
+                <div className="hk-next-main">
+                  <span className="hk-next-eyebrow">Next appointment</span>
+                  <h2>Dr. {nextAppt.doctorName}</h2>
+                  <div className="hk-next-meta">
+                    <span><Clock size={15} /> {nextAppt.time || 'Time to be agreed'}</span>
+                    <span>{kind(nextAppt) === 'audio' ? <><Phone size={15} /> Audio call</> : kind(nextAppt) === 'chat' ? <><MessageCircle size={15} /> Chat</> : <><Video size={15} /> Video call</>}</span>
+                    <StatusPill status={nextAppt.status} />
                   </div>
                 </div>
-                <div className="mp-next-appt-actions">
-                  <StatusBadge status={nextAppt.status} />
-                  {/* Joinable only inside the scheduled window — a patient
-                      offered "Join Call" days early has nothing to join. */}
-                  {nextAppt.status === 'confirmed' && (getJoinWindow(nextAppt).canJoin ? (
-                    <button className="mp-btn mp-btn-primary" onClick={() => navigate('/dashboard/video')}>
-                      <Video size={14} /> Join Call
-                    </button>
-                  ) : (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.78rem', color: '#64748b' }}>
-                      <Clock size={13} /> Opens {getJoinWindow(nextAppt).waitLabel}
-                    </span>
-                  ))}
-                  <button className="mp-btn mp-btn-outline" onClick={() => navigate('/dashboard/messages')}>
-                    <MessageSquare size={14} /> Message
-                  </button>
+                <div className="hk-next-actions">
+                  {/* Joinable only inside the scheduled window: a patient offered "Join" days early has nothing to join. */}
+                  {String(nextAppt.status).toLowerCase() === 'confirmed' ? (nextWait.canJoin
+                    ? <button type="button" className="hk-btn" onClick={() => navigate('/dashboard/video')}><Video size={16} /> Join call</button>
+                    : <span className="hk-next-eyebrow">Opens {nextWait.waitLabel}</span>) : null}
+                  <button type="button" className="hk-btn is-quiet" onClick={() => navigate('/dashboard/messages')}><MessageSquare size={16} /> Message</button>
                 </div>
               </div>
-            </div>
-          )}
+            </section>
+          ) : null}
 
-      {/* Level-of-care suggestion before booking. The pattern-based safety layer
-          on the server outranks the model, so an emergency cannot be talked down
-          into an appointment — and this hides the booking button when it fires. */}
-      <SymptomTriage />
-
-      {/* Medication reminders set in My Care, with today's doses. */}
-      <TodaysMedsCard accent="#1e6bb8" />
-      {/* Everything below runs full width in one grid. The calendar and
-          quick actions are cards in it rather than a 340px rail — that rail
-          ran far taller than the cards beside it, which is what produced the
-          empty band down the page. */}
-      <div className="mp-home-body">
-
-          {/* Upcoming Appointments list + Prescriptions stacked */}
-          <div className="mp-home-grid">
-            {/* Upcoming Appointments */}
-        <div className="mp-card">
-          <div className="mp-card-header">
-            <h3>Upcoming Appointments</h3>
-            <button className="mp-card-link" onClick={() => navigate('/dashboard/appointments')}>View all</button>
-          </div>
-          {loading ? <p className="mp-loading-text">Loading…</p> : appts.length === 0 ? (
-            <div className="mp-empty-small">
-              <Calendar size={32} />
-              <p>No upcoming appointments</p>
-              {!primaryDoctor && <button className="mp-btn mp-btn-primary" onClick={() => navigate('/doctors')}>Find a Doctor</button>}
-              {primaryDoctor && <button className="mp-btn mp-btn-primary" onClick={() => navigate('/dashboard/appointments', { state: { book: true } })}>Book Appointment</button>}
-            </div>
-          ) : (
-            <div className="mp-appt-list">
-              {appts.map(a => (
-                <div key={a.id} className="mp-appt-row">
-                  <div className="mp-appt-date-badge">
-                    <span className="mp-appt-day">{new Date(a.date + 'T00:00:00').toLocaleDateString('en-US', { day: 'numeric' })}</span>
-                    <span className="mp-appt-mon">{new Date(a.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short' })}</span>
-                  </div>
-                  <div className="mp-appt-info">
-                    <p className="mp-appt-doctor">Dr. {a.doctorName || 'Doctor'}</p>
-                    <p className="mp-appt-meta">{a.time || 'TBD'} &bull; {a.consultationType || 'Video'}</p>
-                  </div>
-                  <StatusBadge status={a.status} />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Recent Prescriptions */}
-        <div className="mp-card">
-          <div className="mp-card-header">
-            <h3>Prescriptions</h3>
-            <button className="mp-card-link" onClick={() => navigate('/dashboard/prescriptions')}>View all</button>
-          </div>
-          {loading ? <p className="mp-loading-text">Loading…</p> : prescriptions.length === 0 ? (
-            <div className="mp-empty-small"><IconBubble icon={HI.Medicines} tone="emerald" size={34} /><p>No prescriptions yet</p></div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {prescriptions.map(rx => (
-                <div key={rx.id} className="mp-rx-row">
-                  <div className="mp-rx-icon"><Pill size={16} /></div>
-                  <div className="mp-rx-info">
-                    <p className="mp-rx-name">{rx.medication || rx.medicationName || 'Medication'}</p>
-                    <p className="mp-rx-meta">{rx.dosage || ''}{rx.frequency ? ' · ' + plainFrequency(rx.frequency) : ''}</p>
-                    <p className="mp-rx-doctor">Dr. {rx.doctorName || 'Doctor'}</p>
-                  </div>
-                  <span className="mp-rx-badge">Active</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        {/* Care Team */}
-        <div className="mp-card">
-          <div className="mp-card-header"><h3>My Care Team</h3></div>
-          {loading ? <p className="mp-loading-text">Loading…</p> : (() => {
-            const seen = new Set();
-            const doctors = [];
-            allAppts.forEach(a => {
-              if (a.doctorId && !seen.has(a.doctorId)) {
-                seen.add(a.doctorId);
-                doctors.push({ id: a.doctorId, name: a.doctorName, spec: a.doctorSpecialization });
-              }
-            });
-            return doctors.length === 0 ? (
-              <div className="mp-empty-small"><IconBubble icon={HI.Doctor} tone="blue" size={34} /><p>No doctors assigned yet</p></div>
+          <Card title="Your vitals" sub={vitalsOn && !Number.isNaN(vitalsOn.getTime()) ? `Last recorded ${vitalsOn.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}` : 'Shared with your doctor'}
+            tools={latestVitals ? <span style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="hk-btn is-quiet is-small" onClick={() => openVitals('view')}>View</button>
+              <button type="button" className="hk-btn is-small" onClick={() => openVitals('edit')}>Update</button>
+            </span> : null}>
+            {vitals.length ? (
+              <div className="hk-vitals">{vitals.map(([name, value, unit]) => <div key={name} className="hk-vital"><span>{name}</span><strong>{value}<small>{unit}</small></strong></div>)}</div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                {doctors.map(d => (
-                  <div key={d.id} className="mp-care-team-row">
-                    <div className="mp-care-avatar">{getInitials(d.name)}</div>
-                    <div>
-                      <p className="mp-care-name">Dr. {d.name}</p>
-                      <p className="mp-care-spec">{d.spec || 'Medical Doctor'}</p>
-                    </div>
-                    <button className="mp-btn mp-btn-outline mp-btn-sm" onClick={() => navigate('/dashboard/messages')}>
-                      <MessageSquare size={12} /> Message
-                    </button>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
+              <Blank icon={HI.HeartCardiogram} tone="rose" text="Record your blood pressure, heart rate, oxygen and temperature so your doctor can follow them."
+                action={{ label: 'Record your vitals', onClick: () => openVitals('edit') }} />
+            )}
+          </Card>
+
+          <Card title="Quick actions">
+            <Launcher items={[
+              primaryDoctor
+                ? { Icon: Calendar, label: 'Book appointment', tone: 'blue', onClick: book }
+                : { Icon: Search, label: 'Find a doctor', tone: 'blue', onClick: () => navigate('/doctors') },
+              { Icon: Video, label: 'Video calls', tone: 'violet', onClick: () => navigate('/dashboard/video') },
+              { Icon: MessageSquare, label: 'Messages', tone: 'teal', onClick: () => navigate('/dashboard/messages') },
+              { Icon: Pill, label: 'Prescriptions', tone: 'green', onClick: () => navigate('/dashboard/prescriptions') },
+              { Icon: FileText, label: 'Medical history', tone: 'amber', onClick: () => navigate('/dashboard/history') },
+              { Icon: Download, label: 'Health records', tone: 'green', onClick: () => navigate('/dashboard/records') },
+              { Icon: Heart, label: 'Record vitals', tone: 'rose', onClick: () => openVitals('edit') },
+              { Icon: Store, label: 'E-Pharmacy', tone: 'violet', onClick: () => navigate('/dashboard/epharmacy') },
+              { Icon: Shield, label: 'Insurance', tone: 'teal', onClick: () => navigate('/dashboard/insurance') },
+              { Icon: Phone, label: 'Emergency contacts', tone: 'amber', onClick: () => navigate('/dashboard/emergency') },
+              { Icon: Settings, label: 'My profile', tone: 'slate', onClick: () => navigate('/dashboard/settings') },
+              { Icon: AlertCircle, label: 'Support', tone: 'rose', onClick: () => navigate('/dashboard/support') },
+            ]} />
+          </Card>
+
+          <div className="hk-pair">
+            <Card title="Upcoming appointments" action={{ onClick: () => navigate('/dashboard/appointments') }}>
+              {loading ? skeleton : appts.length === 0 ? (
+                <Blank icon={HI.Calendar} tone="blue" text={primaryDoctor ? 'Nothing booked yet.' : "You haven't found a doctor yet. Search our licensed doctors to book your first visit."}
+                  action={primaryDoctor ? { label: 'Book appointment', onClick: book } : { label: 'Find a doctor', onClick: () => navigate('/doctors') }} />
+              ) : (
+                <div className="hk-rows">{appts.map((a) => (
+                  <button type="button" key={a.id} className="hk-row" onClick={() => navigate('/dashboard/appointments', { state: { focusDate: a.date } })}>
+                    <DateTile date={a.date} />
+                    <span className="hk-row-text"><span className="hk-row-title">Dr. {a.doctorName || 'Doctor'}</span><span className="hk-row-sub">{a.time || 'Time to be agreed'}, {kind(a)} call</span></span>
+                    <StatusPill status={a.status} />
+                  </button>
+                ))}</div>
+              )}
+            </Card>
+            <Card title="Prescriptions" action={{ onClick: () => navigate('/dashboard/prescriptions') }}>
+              {loading ? skeleton : prescriptions.length === 0 ? <Blank icon={HI.Medicines} tone="emerald" text="No prescriptions yet. They appear here as soon as your doctor writes one." /> : (
+                <div className="hk-rows">{prescriptions.map((rx) => (
+                  <button type="button" key={rx.id} className="hk-row" onClick={() => navigate('/dashboard/prescriptions')}>
+                    <span className="hk-ico hk-green"><Pill size={18} /></span>
+                    <span className="hk-row-text">
+                      <span className="hk-row-title">{rx.medication || rx.medicationName || 'Medication'}</span>
+                      <span className="hk-row-sub">{[rx.dosage, rx.frequency && plainFrequency(rx.frequency)].filter(Boolean).join(', ') || `Dr. ${rx.doctorName || 'Doctor'}`}</span>
+                    </span>
+                    <StatusPill status="active" />
+                  </button>
+                ))}</div>
+              )}
+            </Card>
+          </div>
+
+          {/* Level-of-care suggestion before booking. The pattern-based safety layer on the
+              server outranks the model, so an emergency cannot be talked down into an
+              appointment, and this hides the booking button when it fires. */}
+          <SymptomTriage />
+
+          <Card className="hk-grow" title="Mood and pain" sub="From your daily check-ins"
+            tools={<button type="button" className="hk-btn is-quiet is-small" onClick={() => setShowMoodModal(true)}><Smile size={15} /> Check in</button>}>
+            {moodHistory.length === 0 ? <Blank icon={HI.Heartbeat} tone="rose" text="Complete a daily check-in to see how you have been feeling." /> : (
+              <div className="hk-fill"><div><ResponsiveContainer width="100%" height="100%">
+                <LineChart data={moodHistory} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
+                  <CartesianGrid stroke="#edf1f6" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#5a677a' }} axisLine={false} tickLine={false} />
+                  <YAxis yAxisId="mood" domain={[0, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fontSize: 12, fill: '#5a677a' }} axisLine={false} tickLine={false}
+                    tickFormatter={(v) => ['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'][v] || v} />
+                  {/* Pain runs 0 to 10; on the mood scale anything above 5 left the chart. */}
+                  <YAxis yAxisId="pain" orientation="right" domain={[0, 10]} ticks={[0, 5, 10]} width={26} tick={{ fontSize: 12, fill: '#7c3aed' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e6ebf2', fontSize: '0.84rem', boxShadow: '0 8px 24px rgba(15,31,51,0.12)' }}
+                    formatter={(v, name) => (name === 'Mood' ? [['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'][v] || v, 'Mood'] : [`${v} of 10`, name])} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '0.84rem', paddingTop: 10 }} />
+                  <Line yAxisId="mood" type="monotone" dataKey="mood" name="Mood" stroke="#2563eb" strokeWidth={2.5} dot={{ r: 4, fill: '#2563eb', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
+                  <Line yAxisId="pain" type="monotone" dataKey="pain" name="Pain (0 to 10)" stroke="#7c3aed" strokeWidth={2} dot={{ r: 4, fill: '#7c3aed', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 5 }} />
+                </LineChart>
+              </ResponsiveContainer></div></div>
+            )}
+          </Card>
         </div>
 
-        {/* Activity Feed */}
-        <div className="mp-card">
-          <div className="mp-card-header"><h3>Recent Activity</h3></div>
-          {loading ? <p className="mp-loading-text">Loading…</p> : allAppts.length === 0 ? (
-            <div className="mp-empty-small"><IconBubble icon={HI.Heartbeat} tone="rose" size={34} /><p>No activity yet</p></div>
-          ) : (
-            <div className="mp-activity-feed">
-              {allAppts.slice(0, 5).map((a, i) => {
-                const iconMap = { confirmed: CheckCircle, pending: Clock, completed: Star, cancelled: AlertCircle };
-                const colorMap = { confirmed: '#16a34a', pending: '#d97706', completed: '#2563eb', cancelled: '#dc2626' };
-                const Icon = iconMap[a.status] || Clock;
-                const color = colorMap[a.status] || '#94a3b8';
+        <div className="hk-col">
+          {primaryDoctor ? (
+            <Card title="Your doctor">
+              <div className="hk-doctor">
+                <Avatar name={primaryDoctor.name} src={primaryDoctor.photoURL ? resolveFileUrl(primaryDoctor.photoURL) : null} />
+                <div><strong>Dr. {primaryDoctor.name}</strong><span className="hk-sub">{primaryDoctor.spec}</span></div>
+              </div>
+              <div className="hk-two">
+                <button type="button" className="hk-btn is-small" onClick={book}><Calendar size={15} /> Schedule</button>
+                <button type="button" className="hk-btn is-quiet is-small" onClick={() => navigate('/dashboard/messages')}><MessageSquare size={15} /> Message</button>
+              </div>
+            </Card>
+          ) : null}
+
+          {/* Medication reminders set in My Care, with today's doses. */}
+          <TodaysMedsCard accent="#1e6bb8" />
+
+          <Card title="My calendar" sub="Pick a free day to book">
+            {/* A booked day shows its appointment; a free day from today on opens the booking form on that date. */}
+            <MonthCalendar month={calendarMonth} onMonth={setCalendarMonth} events={eventsByDay(allAppts, (a) => a.doctorName)}
+              onDay={(key, booked) => { if (booked || key >= ymdLocal(new Date())) navigate('/dashboard/appointments', { state: { focusDate: key } }); }} />
+          </Card>
+
+          {/* With one doctor, the card above already is the care team. */}
+          {!loading && careTeam.length === 1 && primaryDoctor ? null : <Card title="My care team">
+            {loading ? skeleton : careTeam.length === 0 ? <Blank icon={HI.Doctor} tone="blue" text="The doctors who treat you will appear here." /> : (
+              <div className="hk-rows">{careTeam.map((d) => (
+                <button type="button" key={d.id} className="hk-row" onClick={() => navigate('/dashboard/messages')} aria-label={`Message Dr. ${d.name}`}>
+                  <Avatar name={d.name} />
+                  <span className="hk-row-text"><span className="hk-row-title">Dr. {d.name}</span><span className="hk-row-sub">{d.spec || 'Medical Doctor'}</span></span>
+                  <MessageSquare size={18} color="#1e6bb8" />
+                </button>
+              ))}</div>
+            )}
+          </Card>}
+
+          <Card title="Visits" sub="All your appointments">
+            {breakdown.length === 0 ? <Blank icon={HI.HeartCardiogram} tone="sky" text="Your visits will be counted here." /> : <>
+              <div className="hk-donut">
+                <ResponsiveContainer width="100%" height={170}>
+                  <PieChart><Pie data={breakdown} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={3} cornerRadius={5} dataKey="value" strokeWidth={0}>
+                    {breakdown.map((x) => <Cell key={x.name} fill={x.color} />)}
+                  </Pie><Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e6ebf2', fontSize: '0.84rem' }} /></PieChart>
+                </ResponsiveContainer>
+                <div className="hk-donut-total"><strong>{allAppts.length}</strong><span>in total</span></div>
+              </div>
+              <div className="hk-legend">{breakdown.map((x) => <div key={x.name}><i style={{ background: x.color }} />{x.name}<strong>{x.value}</strong></div>)}</div>
+            </>}
+          </Card>
+
+          <div className="hk-place">
+            <LocationSummaryCard profile={liveProfile} compact onEdit={() => navigate('/dashboard/settings')} />
+            <WeatherCard profile={liveProfile} compact />
+          </div>
+          <Card className="hk-grow" title="Recent activity">
+            {loading ? skeleton : allAppts.length === 0 ? <Blank icon={HI.Heartbeat} tone="rose" text="Nothing yet." /> : (
+              <div className="hk-rows">{allAppts.slice(0, 4).map((a) => {
+                const st = String(a.status || 'pending').toLowerCase();
+                const [Icon, tone, text] = { confirmed: [CheckCircle, 'green', 'Appointment confirmed'], completed: [Star, 'blue', 'Visit completed'], cancelled: [AlertCircle, 'rose', 'Appointment cancelled'] }[st] || [Clock, 'amber', 'Appointment requested'];
                 return (
-                  <div key={a.id} className="mp-activity-item">
-                    <div className="mp-activity-icon" style={{ color }}><Icon size={16} /></div>
-                    <div className="mp-activity-body">
-                      <p className="mp-activity-text">
-                        {a.status === 'confirmed' ? 'Appointment confirmed' : a.status === 'completed' ? 'Visit completed' : a.status === 'cancelled' ? 'Appointment cancelled' : 'Appointment booked'} with Dr. {a.doctorName}
-                      </p>
-                      <p className="mp-activity-time">{fmtDate(a.date)}</p>
-                    </div>
+                  <div key={a.id} className="hk-row">
+                    <span className={`hk-ico hk-${tone}`}><Icon size={17} /></span>
+                    <span className="hk-row-text"><span className="hk-row-title">{text}</span><span className="hk-row-sub">Dr. {a.doctorName}</span></span>
+                    <span className="hk-row-end">{new Date(`${a.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
                   </div>
                 );
-              })}
-            </div>
-          )}
+              })}</div>
+            )}
+          </Card>
         </div>
-      {/* Appointments calendar — the dashboard had no calendar, so a patient
-          could not see their scheduled dates without opening another page.
-          Mirrors the mobile medical home. */}
-      <div className="mp-card mp-cal-card">
-        <div className="mp-card-header">
-          <h3>My Appointments Calendar</h3>
-          <div className="mp-cal-nav">
-            <button
-              type="button"
-              className="mp-cal-nav-btn"
-              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1))}
-              aria-label="Previous month"
-            >‹</button>
-            <span className="mp-cal-month">
-              {calendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-            </span>
-            <button
-              type="button"
-              className="mp-cal-nav-btn"
-              onClick={() => setCalendarMonth(new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1))}
-              aria-label="Next month"
-            >›</button>
-          </div>
-        </div>
-
-        <div className="mp-cal-weekdays">
-          {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <span key={d}>{d}</span>)}
-        </div>
-        <div className="mp-cal-grid">
-          {getCalendarDays(calendarMonth).map((day, i) => {
-            const key = ymdLocal(day);
-            const booked = appointmentDates.has(key);
-            const inMonth = day.getMonth() === calendarMonth.getMonth();
-            const isToday = ymdLocal(new Date()) === key;
-            const past = key < ymdLocal(new Date());
-            const usable = booked || !past;
-            return (
-              <button
-                type="button"
-                key={i}
-                className={[
-                  'mp-cal-day',
-                  !inMonth ? 'mp-cal-day--other' : '',
-                  isToday ? 'mp-cal-day--today' : '',
-                  booked ? 'mp-cal-day--booked' : '',
-                  usable ? 'mp-cal-day--open' : 'mp-cal-day--past',
-                ].filter(Boolean).join(' ')}
-                title={booked ? 'View this appointment' : past ? undefined : 'Book an appointment on this day'}
-                onClick={() => {
-                  // A booked day shows its appointment; a free day from today on opens the
-                  // booking form on that date — as on the therapist home.
-                  if (!usable) { window.alert('You cannot book appointments in the past.'); return; }
-                  navigate('/dashboard/appointments', { state: { focusDate: key } });
-                }}
-              >
-                {day.getDate()}
-              </button>
-            );
-          })}
-        </div>
-        <p className="mp-cal-legend">
-          {appointmentDates.size > 0
-            ? 'Highlighted days have an appointment. Click a free day to book.'
-            : 'No appointments yet — tap a day to book one.'}
-        </p>
       </div>
-      </div>{/* end mp-home-grid */}
-
-      {/* ── Health Overview ──────────────────────────────────────────────
-          Lives at the foot of the LEFT column, not below the whole grid.
-          The right column (doctor, calendar, quick actions, vitals) is far
-          taller than the cards above, so as a full-width trailer these two
-          started only after it ended — leaving a screen-high empty band down
-          the left side. Inside the column they simply fill it. ── */}
-      <div className="mp-health-overview-grid">
-
-      {/* LEFT card: Mood & Pain Trend — line chart style */}
-      <div className="mp-card" style={{ padding: '1.75rem' }}>
-        <div style={{ marginBottom: '1.5rem' }}>
-          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700, color: '#1e293b' }}>Mood &amp; Pain Trend</h3>
-          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Based on your daily check-ins</span>
-        </div>
-        {moodHistory.length === 0 ? (
-          <div style={{ height: 220, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', gap: '0.5rem' }}>
-            <Smile size={36} color="#cbd5e1" />
-            <p style={{ margin: 0, fontSize: '0.875rem' }}>Complete a daily check-in to see your trend</p>
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height={230}>
-            <LineChart data={moodHistory} margin={{ top: 8, right: 16, bottom: 0, left: -10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-              <YAxis
-                domain={[0, 5]}
-                ticks={[0, 1, 2, 3, 4, 5]}
-                tick={{ fontSize: 11, fill: '#94a3b8' }}
-                axisLine={false}
-                tickLine={false}
-                tickFormatter={v => ['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'][v] || v}
-              />
-              <Tooltip
-                contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: '0.8rem', boxShadow: '0 4px 16px rgba(0,0,0,0.08)', padding: '0.6rem 1rem' }}
-                labelStyle={{ fontWeight: 700, marginBottom: 4, color: '#1e293b' }}
-                formatter={(v, name) => name === 'Mood' ? [['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'][v] || v, 'Mood'] : [v, 'Pain Level']}
-              />
-              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '0.78rem', paddingTop: '0.75rem' }} />
-              <Line type="monotone" dataKey="mood" name="Mood" stroke="#2563eb" strokeWidth={2.5} dot={{ r: 4, fill: '#2563eb', strokeWidth: 2, stroke: 'white' }} activeDot={{ r: 6 }} />
-              <Line type="monotone" dataKey="pain" name="Pain Level" stroke="#7c3aed" strokeWidth={2} dot={{ r: 4, fill: '#7c3aed', strokeWidth: 2, stroke: 'white' }} activeDot={{ r: 5 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        )}
-      </div>
-
-      {/* RIGHT card: Session Breakdown — donut pie */}
-      <div className="mp-card" style={{ padding: '1.75rem' }}>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <h3 style={{ margin: '0 0 0.25rem', fontSize: '1rem', fontWeight: 700, color: '#1e293b' }}>Session Breakdown</h3>
-          <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>All appointments</span>
-        </div>
-        {(stats.completed + stats.upcoming + stats.pending) === 0 ? (
-          <div style={{ height: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', gap: '0.5rem' }}>
-            <IconBubble icon={HI.HeartCardiogram} tone="sky" size={36} />
-            <p style={{ margin: 0, fontSize: '0.875rem' }}>No appointment data yet</p>
-          </div>
-        ) : (
-          <>
-            <div style={{ overflow: 'hidden' }}>
-              <ResponsiveContainer width="100%" height={180}>
-                <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-                  <Pie
-                    data={[
-                      { name: 'Completed', value: stats.completed, color: '#2563eb' },
-                      { name: 'Upcoming', value: stats.upcoming, color: '#16a34a' },
-                      { name: 'Pending', value: stats.pending, color: '#d97706' },
-                    ].filter(d => d.value > 0)}
-                    cx="50%" cy="50%"
-                    innerRadius={58} outerRadius={84}
-                    paddingAngle={3}
-                    dataKey="value"
-                    strokeWidth={0}
-                  >
-                    {[
-                      { name: 'Completed', value: stats.completed, color: '#2563eb' },
-                      { name: 'Upcoming', value: stats.upcoming, color: '#16a34a' },
-                      { name: 'Pending', value: stats.pending, color: '#d97706' },
-                    ].filter(d => d.value > 0).map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: '0.78rem', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginTop: '0.5rem' }}>
-              {[
-                { name: 'Completed', value: stats.completed, color: '#2563eb' },
-                { name: 'Upcoming', value: stats.upcoming, color: '#16a34a' },
-                { name: 'Pending', value: stats.pending, color: '#d97706' },
-              ].map(s => (
-                <div key={s.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', color: '#475569' }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 2, background: s.color, flexShrink: 0 }} />
-                    {s.name}
-                  </div>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0f172a' }}>{s.value}</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-
-    </div>
-      </div>{/* end mp-home-body */}
-
 
       <ModalHost>
         {/* Daily Mood Popup Modal */}
