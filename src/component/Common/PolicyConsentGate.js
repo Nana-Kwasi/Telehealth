@@ -20,6 +20,10 @@ const DEVICE_KEY = 'nessaHubDeviceId';
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
+/** For anything that must wait its turn behind the policies, such as the welcome tour. */
+export const POLICIES_ACCEPTED_EVENT = 'nessa:policies-accepted';
+export const policiesAccepted = () => read(VERSION_KEY) === POLICY_VERSION;
+
 export function webDeviceId() {
   let id = read(DEVICE_KEY);
   if (!id) {
@@ -39,7 +43,7 @@ export function linkPolicyConsentToAccount() {
 export default function PolicyConsentGate() {
   const location = useLocation();
   // Asked again whenever POLICY_VERSION changes, not just on the first visit.
-  const [needed, setNeeded] = useState(() => read(VERSION_KEY) !== POLICY_VERSION);
+  const [needed, setNeeded] = useState(() => !policiesAccepted());
   const updated = read(ACCEPTED_KEY) === 'true';
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -74,6 +78,7 @@ export default function PolicyConsentGate() {
       write(VERSION_KEY, POLICY_VERSION);
       linkPolicyConsentToAccount();
       setNeeded(false);
+      window.dispatchEvent(new Event(POLICIES_ACCEPTED_EVENT));
     } catch (e) {
       setError('Your acceptance could not be saved. Please check your connection and try again.');
     } finally {

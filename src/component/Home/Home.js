@@ -8,6 +8,7 @@ import {
 import '../../styles/public-premium.css';
 import FaqSection from '../Common/FaqSection';
 import SiteFooter from './SiteFooter';
+import VillageTour from './VillageTour';
 import useCareStart from './useCareStart';
 import { PROVIDER_PORTAL_LINKS } from '../../constants/providerPortal';
 import callPhoto from '../../assets/home-call.webp';
@@ -65,6 +66,7 @@ export default function Home() {
 
   return (
     <div className="px hx">
+      <VillageTour onFinish={() => go('care')} />
       <section className="hx-hero">
         <div className="hx-wrap hx-hero-grid">
           <div>
