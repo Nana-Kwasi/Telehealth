@@ -15,44 +15,45 @@ export default function SiteFooter() {
   return (
     <footer className="sf">
       <div className="sf-inner">
-        <div className="sf-top">
-          <div>
-            <HeartLogo width={230} light />
+        <div className="sf-main">
+          <div className="sf-brand">
+            <HeartLogo width={230} />
             <p className="sf-line">Doctors, therapists, pharmacies and labs, connected around you.</p>
+            <Link to="/#care" className="sf-cta">Get care now <ArrowRight size={19} aria-hidden="true" /></Link>
           </div>
-          <Link to="/#care" className="sf-cta">Get care now <ArrowRight size={19} aria-hidden="true" /></Link>
+          <nav className="sf-cols" aria-label="Footer">
+            <div>
+              <h2>Care</h2>
+              <button type="button" onClick={care.goMedical}>See a doctor</button>
+              <button type="button" onClick={care.openTherapy}>Therapy and counselling</button>
+              <button type="button" onClick={care.openPsychiatry}>Psychiatry</button>
+              <button type="button" onClick={care.goSecondOpinion}>Second opinion</button>
+            </div>
+            <div>
+              <h2>NessaHub</h2>
+              <Link to="/about">About us</Link>
+              <Link to="/advice">Resources</Link>
+              <Link to="/faqs">FAQs</Link>
+              <Link to="/help">Help centre</Link>
+              <Link to="/contact">Contact</Link>
+            </div>
+            <div>
+              <h2>For professionals</h2>
+              <a href={PROVIDER_PORTAL_LINKS.apply} {...out}>Apply to join</a>
+              <a href={PROVIDER_PORTAL_LINKS.track} {...out}>Track an application</a>
+              <a href={PROVIDER_PORTAL_LINKS.paperForms} {...out}>Paper forms</a>
+              <Link to="/login">Log in</Link>
+            </div>
+          </nav>
         </div>
 
-        <nav className="sf-cols" aria-label="Footer">
-          <div>
-            <h2>Care</h2>
-            <button type="button" onClick={care.goMedical}>See a doctor</button>
-            <button type="button" onClick={care.openTherapy}>Therapy and counselling</button>
-            <button type="button" onClick={care.openPsychiatry}>Psychiatry</button>
-            <button type="button" onClick={care.goSecondOpinion}>Second opinion</button>
-          </div>
-          <div>
-            <h2>NessaHub</h2>
-            <Link to="/about">About us</Link>
-            <Link to="/advice">Resources</Link>
-            <Link to="/faqs">FAQs</Link>
-            <Link to="/help">Help centre</Link>
-            <Link to="/contact">Contact</Link>
-          </div>
-          <div>
-            <h2>For professionals</h2>
-            <a href={PROVIDER_PORTAL_LINKS.apply} {...out}>Apply to join</a>
-            <a href={PROVIDER_PORTAL_LINKS.track} {...out}>Track an application</a>
-            <a href={PROVIDER_PORTAL_LINKS.paperForms} {...out}>Paper forms</a>
-            <Link to="/login">Log in</Link>
-          </div>
-          <div className="sf-urgent">
-            <h2>In an emergency</h2>
-            <p>NessaHub is not an emergency service.</p>
-            <a href="tel:112" className="sf-112"><Phone size={18} aria-hidden="true" /> Call 112</a>
+        <div className="sf-urgent">
+          <p><strong>In an emergency, call 112.</strong> NessaHub is not an emergency service.</p>
+          <span>
             <Link to="/crisis-support">Crisis support</Link>
-          </div>
-        </nav>
+            <a href="tel:112" className="sf-112"><Phone size={18} aria-hidden="true" /> Call 112</a>
+          </span>
+        </div>
 
         <div className="sf-bottom">
           <span>&copy; {new Date().getFullYear()} NessaHub, Accra, Ghana</span>
@@ -63,7 +64,6 @@ export default function SiteFooter() {
           </span>
         </div>
       </div>
-      <div className="sf-word" aria-hidden="true">NessaHub</div>
       {care.modals}
     </footer>
   );

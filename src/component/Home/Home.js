@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, Stethoscope, HeartHandshake, Brain, FileSearch, Video, Pill, FlaskConical, Store, CalendarCheck,
@@ -11,8 +11,11 @@ import SiteFooter from './SiteFooter';
 import useCareStart from './useCareStart';
 import { PROVIDER_PORTAL_LINKS } from '../../constants/providerPortal';
 import callPhoto from '../../assets/home-call.webp';
-import patientScreen from '../../assets/home-patient-screen.webp';
-import doctorScreen from '../../assets/home-doctor-screen.webp';
+import callPhone from '../../assets/phone-call.webp';
+import clientPhone from '../../assets/phone-client.webp';
+import doctorPhone from '../../assets/phone-doctor.webp';
+import patientPhone from '../../assets/phone-patient.webp';
+import therapistPhone from '../../assets/phone-therapist.webp';
 
 /** Every line on this page describes something the system does today. */
 const JOURNEY = [
@@ -23,16 +26,14 @@ const JOURNEY = [
   [CalendarCheck, 'Follow-up', 'Results, notes and your next visit stay together.'],
 ];
 
-const SCREENS = {
-  patient: {
-    label: 'For patients', img: patientScreen, alt: 'The patient home screen, with the next appointment, vitals and quick actions',
-    title: 'Your health on one screen', points: ['Your next visit, with one tap to join', 'Vitals, medicines and mood over time', 'Prescriptions, results and messages together'],
-  },
-  doctor: {
-    label: 'For doctors', img: doctorScreen, alt: 'The doctor home screen, with today\u2019s brief and schedule',
-    title: 'A full clinic without the paperwork', points: ['Today\u2019s patients, notes and prescriptions', 'Lab and scan orders, referrals and transfers', 'You set your own fees and hours'],
-  },
-};
+/** The phone app itself, photographed with sample people. The call sits in the middle. */
+const PHONES = [
+  [clientPhone, 'Therapy client', 'Your next session, mood and goals', 'The therapy client home screen on a phone'],
+  [doctorPhone, 'Doctor', 'Today\u2019s patients and prescriptions', 'The doctor home screen on a phone'],
+  [callPhone, 'Video call', 'Face to face, wherever you are', 'A video call between a doctor and a patient on a phone'],
+  [patientPhone, 'Patient', 'Appointments, vitals and medicines', 'The patient home screen on a phone'],
+  [therapistPhone, 'Therapist', 'Clients, sessions and notes', 'The therapist home screen on a phone'],
+];
 
 const PROVIDERS = [
   [Stethoscope, 'Doctors', 'General practitioners and specialists'],
@@ -45,7 +46,6 @@ const PROVIDERS = [
 export default function Home() {
   const care = useCareStart();
   const { hash, key } = useLocation();
-  const [screen, setScreen] = useState('patient');
 
   // "Get care now" links here from other pages and from the menu.
   useEffect(() => {
@@ -55,7 +55,6 @@ export default function Home() {
   }, [hash, key]);
 
   const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const show = SCREENS[screen];
 
   const CARE = [
     [Stethoscope, 'blue', 'See a doctor', 'Diagnosis, prescriptions and follow-up from a licensed doctor.', 'Find a doctor', care.goMedical],
@@ -144,19 +143,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="hx-show">
+      <section className="hx-show" aria-labelledby="show-title">
         <div className="hx-wrap">
-          <div className="hx-show-top">
-            <div>
-              <div className="hx-tabs" role="tablist" aria-label="See the app">
-                {Object.entries(SCREENS).map(([k, v]) => <button key={k} type="button" role="tab" aria-selected={screen === k} className={screen === k ? 'on' : ''} onClick={() => setScreen(k)}>{v.label}</button>)}
-              </div>
-              <h2>{show.title}</h2>
-            </div>
-            <ul>{show.points.map((t) => <li key={t}><Check size={19} aria-hidden="true" /> {t}</li>)}</ul>
-          </div>
-          <div className="hx-frame"><img src={show.img} alt={show.alt} width="1440" height="900" loading="lazy" /></div>
+          <div className="hx-head"><h2 id="show-title">One app for everyone in your care</h2><p>Patients, doctors and therapists each get a home built for them, and meet in the same call.</p></div>
         </div>
+        <ul className="hx-phones">
+          {PHONES.map(([img, title, body, alt]) => (
+            <li key={title}>
+              <div className="hx-phone"><img src={img} alt={alt} width="600" height="1304" loading="lazy" /></div>
+              <strong>{title}</strong><span>{body}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="hx-section">
