@@ -84,20 +84,19 @@ function attemptTokenRefresh() {
 async function doTokenRefresh() {
   const refreshToken = getStoredRefreshToken();
   if (!refreshToken) return null;
-  try {
-    const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ refreshToken }),
-    });
-    if (!res.ok) { clearSession(); return null; }
-    const data = await res.json();
-    sessionStorage.setItem(KEYS.token, data.token);
-    if (data.refreshToken) sessionStorage.setItem(KEYS.refreshToken, data.refreshToken);
-    return data.token;
-  } catch {
-    return null;
-  }
+  // No internet throws here on purpose: the request fails like any other, and the
+  // person stays signed in. Only the server refusing the token ends a session.
+  const res = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ refreshToken }),
+  });
+  if (res.status >= 500 || res.status === 429) throw new Error('The server is busy. Please try again.');
+  if (!res.ok) { clearSession(); return null; }
+  const data = await res.json();
+  sessionStorage.setItem(KEYS.token, data.token);
+  if (data.refreshToken) sessionStorage.setItem(KEYS.refreshToken, data.refreshToken);
+  return data.token;
 }
 
 /**
@@ -110,7 +109,7 @@ async function doTokenRefresh() {
  * not be reached". The assistant was reachable; the request was unauthenticated.
  */
 export async function refreshAccessToken() {
-  return attemptTokenRefresh();
+  return attemptTokenRefresh().catch(() => null);
 }
 
 // ── Core request helper ───────────────────────────────────────────────────────
