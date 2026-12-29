@@ -234,7 +234,7 @@ export default function AdminDashboard({ profile }) {
           <Route path="/system-pdf-export"   element={<AdminSystemPdfExport />} />
           <Route path="/reports-center"      element={<AdminReportsCenter />} />
           <Route path="/insurance-verification" element={<AdminInsuranceVerification />} />
-          <Route path="/formulary" element={<FormularyManager />} />
+          <Route path="/formulary" element={<FormularyManager isAdmin />} />
           <Route path="/risk-alerts" element={<AdminRiskAlerts />} />
           <Route path="/community-moderation" element={<CommunityModeration admin />} />
           <Route path="/engagement" element={<AdminEngagement />} />

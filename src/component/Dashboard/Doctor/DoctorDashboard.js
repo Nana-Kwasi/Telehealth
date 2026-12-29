@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import PageGuard from '../../Common/PageGuard';
 import { ProviderPreauthList, LicencePanel } from '../../Common/ProviderInsurance';
 import AiAssistantFab from '../../Common/AiAssistantFab';
+import { api } from '../../../services/apiClient';
+import FormularyManager from '../../Common/FormularyManager';
 import CarePlanComposer from '../../Common/CarePlanComposer';
 import ReferralComposer from '../../Common/ReferralComposer';
 import TransfersPage from '../../Common/TransfersPage';
@@ -65,6 +67,12 @@ export default function DoctorDashboard({ profile }) {
       .catch(() => {});
   }, [profile?.id]);
 
+  // Only doctors an administrator appointed as medicine list reviewers see that page in the menu.
+  const [reviewsMedicines, setReviewsMedicines] = useState(false);
+  useEffect(() => {
+    api('/api/v1/ai/prescriptions/formulary/access').then((r) => setReviewsMedicines(Boolean(r?.canReview))).catch(() => {});
+  }, [profile?.id]);
+
   const features = usePlatformFeatures();
   const navigationItems = [
     { path: '/dashboard', icon: Home, label: 'Home' },
@@ -78,6 +86,7 @@ export default function DoctorDashboard({ profile }) {
     { path: '/dashboard/notes', icon: FileText, label: 'Notes' },
     { path: '/dashboard/prescriptions', icon: Pill, label: 'Prescriptions' },
     { path: '/dashboard/prescription-requests', icon: Pill, label: 'Prescription Requests' },
+    ...(reviewsMedicines ? [{ path: '/dashboard/formulary', icon: Pill, label: 'Medicine List' }] : []),
     { path: '/dashboard/care-plans', icon: ClipboardList, label: 'Care Plans' },
     { path: '/dashboard/documents', icon: FileSignature, label: 'Documents' },
     { path: '/dashboard/referrals', icon: Share2, label: 'Referrals' },
@@ -178,6 +187,7 @@ export default function DoctorDashboard({ profile }) {
           <Route path="/notes" element={<DoctorNotes profile={profile} />} />
           <Route path="/prescriptions" element={<DoctorPrescriptions profile={profile} />} />
           <Route path="/prescription-requests" element={<PrescriptionRequestsInbox />} />
+          <Route path="/formulary" element={<FormularyManager />} />
           <Route path="/care-plans" element={<CarePlanComposer role="DOCTOR" />} />
           <Route path="/documents" element={<AdminDocComposer role="DOCTOR" />} />
           <Route path="/referrals" element={<ReferralComposer role="DOCTOR" />} />
