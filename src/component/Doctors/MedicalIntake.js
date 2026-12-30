@@ -37,7 +37,7 @@ const URGENCY = [
 
 const STEP_LABELS = ['Your concern', 'Details', 'Timing'];
 
-export default function MedicalIntake() {
+export default function MedicalIntake({ guide = null }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(1); // 1 = category, 2 = describe, 3 = urgency
   const [selected, setSelected] = useState(null);
@@ -107,6 +107,7 @@ export default function MedicalIntake() {
   const SelectedIcon = selected?.Icon || Stethoscope;
 
   return (
+    <>
     <div className="mi-page">
       <div className="mi-card">
 
@@ -246,5 +247,7 @@ export default function MedicalIntake() {
         </div>
       </div>
     </div>
+    {step === 1 ? guide : null}
+    </>
   );
 }

@@ -24,10 +24,10 @@ export default function SiteFooter() {
           <nav className="sf-cols" aria-label="Footer">
             <div>
               <h2>Care</h2>
-              <button type="button" onClick={care.goMedical}>See a doctor</button>
+              <Link to="/medical">See a doctor</Link>
               <Link to="/therapy">Therapy and counselling</Link>
               <button type="button" onClick={care.openPsychiatry}>Psychiatry</button>
-              <button type="button" onClick={care.goSecondOpinion}>Second opinion</button>
+              <Link to="/second-opinion">Second opinion</Link>
             </div>
             <div>
               <h2>NessaHub</h2>

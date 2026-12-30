@@ -3,13 +3,14 @@ import {
   HeartHandshake, Stethoscope, Brain, FileSearch, Pill, FlaskConical, ShieldCheck, Lock, Users, Building2,
   Sparkles, CheckCircle2, Globe, Video,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import PublicPageShell from './PublicPageShell';
 
 const SERVICES = [
-  { Icon: HeartHandshake, tone: 'teal', title: 'Therapy & counselling', body: 'Individual, couples and teen therapy with licensed therapists, by video, voice or chat.' },
-  { Icon: Stethoscope, tone: 'blue', title: 'Medical consultations', body: 'See a doctor online, get a diagnosis, prescriptions and follow-up care without the queue.' },
+  { Icon: HeartHandshake, tone: 'teal', title: 'Therapy & counselling', to: '/therapy', body: 'Individual, couples and teen therapy with licensed therapists, by video, voice or chat.' },
+  { Icon: Stethoscope, tone: 'blue', title: 'Medical consultations', to: '/medical', body: 'See a doctor online, get a diagnosis, prescriptions and follow-up care without the queue.' },
   { Icon: Brain, tone: 'violet', title: 'Psychiatry', body: 'Assessment and medication-led care from psychiatrists, for adults, teens and couples.' },
-  { Icon: FileSearch, tone: 'amber', title: 'Second opinion', body: 'An independent specialist review of a diagnosis or treatment plan before you decide.' },
+  { Icon: FileSearch, tone: 'amber', title: 'Second opinion', to: '/second-opinion', body: 'An independent specialist review of a diagnosis or treatment plan before you decide.' },
   { Icon: Pill, tone: 'rose', title: 'E-prescriptions & pharmacies', body: 'Prescriptions go straight to a partner pharmacy branch, with a secure pickup code.' },
   { Icon: FlaskConical, tone: 'slate', title: 'Labs & scans', body: 'Doctors order tests digitally; results come back to your doctor, who shares them with you.' },
 ];
@@ -73,10 +74,10 @@ export default function AboutPage() {
           <h2 className="pp-h2">Everything your care needs, together</h2>
         </div>
         <div className="pp-grid">
-          {SERVICES.map(({ Icon, tone, title, body }) => (
+          {SERVICES.map(({ Icon, tone, title, body, to }) => (
             <div key={title} className="pp-card">
               <span className={`pp-icon pp-tone-${tone}`}><Icon size={20} /></span>
-              <h3>{title}</h3>
+              <h3>{to ? <Link to={to}>{title}</Link> : title}</h3>
               <p>{body}</p>
             </div>
           ))}

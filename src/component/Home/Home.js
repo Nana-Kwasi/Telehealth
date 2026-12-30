@@ -93,7 +93,7 @@ export default function Home() {
 
       <section className="hx-section" id="care">
         <div className="hx-wrap">
-          <div className="hx-head"><h2>What do you need today?</h2><p>Choose one to begin. We guide you through the rest.</p></div>
+          <div className="hx-head"><h2>What do you need today?</h2><p>Choose one to begin, or read about <Link to="/therapy">online therapy</Link> and <Link to="/medical">seeing a doctor online</Link> in Ghana first.</p></div>
           <div className="hx-care">
             {CARE.map(([Icon, tone, title, body, cta, onClick]) => (
               <button type="button" key={title} className={`hx-care-card t-${tone}`} onClick={onClick}>

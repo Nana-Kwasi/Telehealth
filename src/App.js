@@ -1,9 +1,7 @@
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { Suspense, useEffect, useState, useRef, useCallback } from 'react';
 import PageGuard from './component/Common/PageGuard';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Home from './component/Home/Home';
-import Questionnaire from './component/Questionnaire/Questionnaire';
-import Payment from './component/Payment/Payment';
 import Navbar from './component/Layout/Navbar';
 import { resolveRole, onAuthStateChanged, performLogout, justSignedOut } from './component/Auth/authService';
 import { hasActiveSession } from './services/apiClient';
@@ -12,77 +10,84 @@ import IncomingCall from './component/Common/IncomingCall';
 import { refreshCurrentLocation } from './services/liveLocation';
 import useSystemConfig, { cfg, useFeatureFlagsConfig } from './hooks/useSystemConfig';
 import { logAction, A } from './utils/auditLogger';
-import Login from './component/Auth/Login';
-import SignUp from './component/Auth/SignUp';
-import ClientDashboard from './component/Dashboard/Client/ClientDashboard';
-import MedicalPatientDashboard from './component/Dashboard/MedicalPatient/MedicalPatientDashboard';
-import TherapistDashboard from './component/Dashboard/Therapist/TherapistDashboard';
-import DoctorDashboard from './component/Dashboard/Doctor/DoctorDashboard';
-import RxLinkPage from './component/Common/RxLinkPage';
-import DxLinkPage from './component/Common/DxLinkPage';
-import AdminDashboard from './component/Dashboard/Admin/AdminDashboard';
-import InsurerDashboard from './component/Dashboard/Insurer/InsurerDashboard';
-import FacilityDashboard from './component/Dashboard/Facility/FacilityDashboard';
-import PharmacyDashboard from './component/Dashboard/Pharmacy/PharmacyDashboard';
-import BranchDashboard from './component/Dashboard/Pharmacy/BranchDashboard';
-import LabDashboard from './component/Dashboard/Lab/LabDashboard';
-import ScanDashboard from './component/Dashboard/Scan/ScanDashboard';
-import LabBranchDashboard from './component/Dashboard/Lab/LabBranchDashboard';
-import ScanBranchDashboard from './component/Dashboard/Scan/ScanBranchDashboard';
-import VideoCallPage from './component/VideoCall/VideoCallPage';
 import Terms from './component/Home/Terms';
 import Privacy from './component/Home/Privacy';
 import AboutPage from './component/Home/AboutPage';
 import TherapyPage from './component/Home/TherapyPage';
+import CareGuide from './component/Home/CareGuide';
 import ContactPage from './component/Home/ContactPage';
 import FaqsPage from './component/Home/FaqsPage';
 import ResourcesPage from './component/Home/ResourcesPage';
 import HelpCenterPage from './component/Home/HelpCenterPage';
 import CrisisSupportPage from './component/Home/CrisisSupportPage';
 import DoctorSearch from './component/Doctors/DoctorSearch';
-import DoctorProfilePage from './component/Doctors/DoctorProfilePage';
 import MedicalIntake from './component/Doctors/MedicalIntake';
-import HomeCarePatientDashboard from './component/HomeCare/HomeCarePatientDashboard';
-import HomeCarePatientShell from './component/HomeCare/HomeCarePatientShell';
-import HomeCareHome from './component/HomeCare/HomeCareHome';
-import HomeCareSearch from './component/HomeCare/HomeCareSearch';
-import HomeCareNurseProfile from './component/HomeCare/HomeCareNurseProfile';
-import HomeCareBook from './component/HomeCare/HomeCareBook';
-import HomeCareBookingStatus from './component/HomeCare/HomeCareBookingStatus';
-import HomeCareHistory from './component/HomeCare/HomeCareHistory';
-import HomeCareOngoingCare from './component/HomeCare/HomeCareOngoingCare';
-import HomeCareEmergency from './component/HomeCare/HomeCareEmergency';
-import HomeCareFeedback from './component/HomeCare/HomeCareFeedback';
-import HomeCareReport from './component/HomeCare/HomeCareReport';
-import HomeCareVisitSummary from './component/HomeCare/HomeCareVisitSummary';
-import HomeCareSignUp from './component/HomeCare/HomeCareSignUp';
-import ParentGuardianInfo from './component/TeenTherapy/ParentGuardianInfo';
-import ChildInfo from './component/TeenTherapy/ChildInfo';
-import ParentConsent from './component/TeenTherapy/ParentConsent';
-import CoupleInitiation from './component/CoupleTherapy/CoupleInitiation';
-import CoupleInviteEntry from './component/CoupleTherapy/CoupleInviteEntry';
-import CouplePartnerBWelcome from './component/CoupleTherapy/CouplePartnerBWelcome';
-import CoupleAccept from './component/CoupleTherapy/CoupleAccept';
-import CoupleIntake from './component/CoupleTherapy/CoupleIntake';
-import CoupleWaitingPartner from './component/CoupleTherapy/CoupleWaitingPartner';
-import CoupleDashboard from './component/CoupleTherapy/CoupleDashboard';
-import MatchTherapist from './component/Match/MatchTherapist';
-import HomeCareNurseDashboard from './component/Dashboard/HomeCare/HomeCareNurseDashboard';
 import DashboardLocationGate from './component/Common/DashboardLocationGate';
 import AuthenticatedLandingRedirect from './component/Common/AuthenticatedLandingRedirect';
-import SecondOpinionIntake from './component/SecondOpinion/SecondOpinionIntake';
 import MedPsychSignUp from './component/MedPsych/MedPsychSignUp';
-import MedPsychPsychiatrists from './component/MedPsych/MedPsychPsychiatrists';
-import MedPsychBooking from './component/MedPsych/MedPsychBooking';
 import { NotificationMount } from './component/Common/NotificationCenter';
 
 import PolicyConsentGate, { linkPolicyConsentToAccount } from './component/Common/PolicyConsentGate';
 import Seo from './component/Common/Seo';
 import PublicHelp from './component/Common/PublicHelp';
-import ResetPassword from './component/Auth/ResetPassword';
 import ResponsiveNav from './component/Common/ResponsiveNav';
 import VerifyEmail, { VerifyEmailGate } from './component/Auth/VerifyEmail';
 import { recordPendingConsents } from './utils/pendingConsents';
+import lazyPage from './utils/lazyPage';
+
+// Downloaded when opened. Styles are the exception: see styles/inOrder.js.
+const Questionnaire = lazyPage(() => import('./component/Questionnaire/Questionnaire'));
+const Payment = lazyPage(() => import('./component/Payment/Payment'));
+const Login = lazyPage(() => import('./component/Auth/Login'));
+const SignUp = lazyPage(() => import('./component/Auth/SignUp'));
+const ClientDashboard = lazyPage(() => import('./component/Dashboard/Client/ClientDashboard'));
+const MedicalPatientDashboard = lazyPage(() => import('./component/Dashboard/MedicalPatient/MedicalPatientDashboard'));
+const TherapistDashboard = lazyPage(() => import('./component/Dashboard/Therapist/TherapistDashboard'));
+const DoctorDashboard = lazyPage(() => import('./component/Dashboard/Doctor/DoctorDashboard'));
+const RxLinkPage = lazyPage(() => import('./component/Common/RxLinkPage'));
+const DxLinkPage = lazyPage(() => import('./component/Common/DxLinkPage'));
+const AdminDashboard = lazyPage(() => import('./component/Dashboard/Admin/AdminDashboard'));
+const InsurerDashboard = lazyPage(() => import('./component/Dashboard/Insurer/InsurerDashboard'));
+const FacilityDashboard = lazyPage(() => import('./component/Dashboard/Facility/FacilityDashboard'));
+const PharmacyDashboard = lazyPage(() => import('./component/Dashboard/Pharmacy/PharmacyDashboard'));
+const BranchDashboard = lazyPage(() => import('./component/Dashboard/Pharmacy/BranchDashboard'));
+const LabDashboard = lazyPage(() => import('./component/Dashboard/Lab/LabDashboard'));
+const ScanDashboard = lazyPage(() => import('./component/Dashboard/Scan/ScanDashboard'));
+const LabBranchDashboard = lazyPage(() => import('./component/Dashboard/Lab/LabBranchDashboard'));
+const ScanBranchDashboard = lazyPage(() => import('./component/Dashboard/Scan/ScanBranchDashboard'));
+const VideoCallPage = lazyPage(() => import('./component/VideoCall/VideoCallPage'));
+const DoctorProfilePage = lazyPage(() => import('./component/Doctors/DoctorProfilePage'));
+const HomeCarePatientDashboard = lazyPage(() => import('./component/HomeCare/HomeCarePatientDashboard'));
+const HomeCarePatientShell = lazyPage(() => import('./component/HomeCare/HomeCarePatientShell'));
+const HomeCareHome = lazyPage(() => import('./component/HomeCare/HomeCareHome'));
+const HomeCareSearch = lazyPage(() => import('./component/HomeCare/HomeCareSearch'));
+const HomeCareNurseProfile = lazyPage(() => import('./component/HomeCare/HomeCareNurseProfile'));
+const HomeCareBook = lazyPage(() => import('./component/HomeCare/HomeCareBook'));
+const HomeCareBookingStatus = lazyPage(() => import('./component/HomeCare/HomeCareBookingStatus'));
+const HomeCareHistory = lazyPage(() => import('./component/HomeCare/HomeCareHistory'));
+const HomeCareOngoingCare = lazyPage(() => import('./component/HomeCare/HomeCareOngoingCare'));
+const HomeCareEmergency = lazyPage(() => import('./component/HomeCare/HomeCareEmergency'));
+const HomeCareFeedback = lazyPage(() => import('./component/HomeCare/HomeCareFeedback'));
+const HomeCareReport = lazyPage(() => import('./component/HomeCare/HomeCareReport'));
+const HomeCareVisitSummary = lazyPage(() => import('./component/HomeCare/HomeCareVisitSummary'));
+const HomeCareSignUp = lazyPage(() => import('./component/HomeCare/HomeCareSignUp'));
+const ParentGuardianInfo = lazyPage(() => import('./component/TeenTherapy/ParentGuardianInfo'));
+const ChildInfo = lazyPage(() => import('./component/TeenTherapy/ChildInfo'));
+const ParentConsent = lazyPage(() => import('./component/TeenTherapy/ParentConsent'));
+const CoupleInitiation = lazyPage(() => import('./component/CoupleTherapy/CoupleInitiation'));
+const CoupleInviteEntry = lazyPage(() => import('./component/CoupleTherapy/CoupleInviteEntry'));
+const CouplePartnerBWelcome = lazyPage(() => import('./component/CoupleTherapy/CouplePartnerBWelcome'));
+const CoupleAccept = lazyPage(() => import('./component/CoupleTherapy/CoupleAccept'));
+const CoupleIntake = lazyPage(() => import('./component/CoupleTherapy/CoupleIntake'));
+const CoupleWaitingPartner = lazyPage(() => import('./component/CoupleTherapy/CoupleWaitingPartner'));
+const CoupleDashboard = lazyPage(() => import('./component/CoupleTherapy/CoupleDashboard'));
+const MatchTherapist = lazyPage(() => import('./component/Match/MatchTherapist'));
+const HomeCareNurseDashboard = lazyPage(() => import('./component/Dashboard/HomeCare/HomeCareNurseDashboard'));
+const SecondOpinionIntake = lazyPage(() => import('./component/SecondOpinion/SecondOpinionIntake'));
+const MedPsychPsychiatrists = lazyPage(() => import('./component/MedPsych/MedPsychPsychiatrists'));
+const MedPsychBooking = lazyPage(() => import('./component/MedPsych/MedPsychBooking'));
+const ResetPassword = lazyPage(() => import('./component/Auth/ResetPassword'));
+
 function LoadingScreen() {
   return (
     <div style={{
@@ -292,6 +297,7 @@ export default function App() {
 
   const hideNavbar =
     location.pathname.startsWith('/home-care') && location.pathname !== '/home-care/sign-up';
+  const guest = !session.role;
   // The call page is full-screen: no site navbar or bell over the video.
   const inCall = location.pathname.startsWith('/video-call');
 
@@ -319,7 +325,7 @@ export default function App() {
         <DashboardLocationGate role={session.role} profile={session.profile} activePath={location.pathname} />
         {/* ☰ menu for dashboards on phones and tablets */}
         <ResponsiveNav />
-        <PageGuard><Routes>
+        <PageGuard><Suspense fallback={<LoadingScreen />}><Routes>
           {/* ── Public ── */}
           <Route path="/"              element={<Home />} />
           <Route path="/teen/parent-guardian" element={<ParentGuardianInfo />} />
@@ -339,7 +345,7 @@ export default function App() {
           {/* Second Opinion shares the sign-up gate and the specialist/booking
               screens; only the intake differs, so it enters at the same policy
               gate carrying its own service type. */}
-          <Route path="/second-opinion" element={<MedPsychSignUp service="second_opinion" />} />
+          <Route path="/second-opinion" element={<><MedPsychSignUp service="second_opinion" />{guest ? <CareGuide page="secondOpinion" /> : null}</>} />
           <Route path="/second-opinion/intake" element={<SecondOpinionIntake />} />
           <Route path="/medpsych/psychiatrists" element={<MedPsychPsychiatrists />} />
           <Route path="/medpsych/booking" element={<MedPsychBooking />} />
@@ -360,8 +366,8 @@ export default function App() {
           <Route path="/crisis-support" element={<CrisisSupportPage />} />
 
           {/* ── Doctor Discovery (public) ── */}
-          <Route path="/medical"           element={<MedicalIntake />} />
-          <Route path="/doctors"           element={<DoctorSearch session={session} />} />
+          <Route path="/medical"           element={<MedicalIntake guide={guest ? <CareGuide page="medical" /> : null} />} />
+          <Route path="/doctors"           element={<><DoctorSearch session={session} />{guest ? <CareGuide page="doctors" /> : null}</>} />
           <Route path="/doctors/:doctorId" element={<DoctorProfilePage session={session} />} />
 
           {/* ── Home Care (sidebar shell on web; sign-up stays full-page) ── */}
@@ -396,7 +402,7 @@ export default function App() {
           } />
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes></PageGuard>
+        </Routes></Suspense></PageGuard>
       </div>
     </div>
   );

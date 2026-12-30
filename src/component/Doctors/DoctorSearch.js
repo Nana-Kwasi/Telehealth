@@ -228,7 +228,7 @@ export default function DoctorSearch({ session }) {
           </div>
 
           <div className="ds-filter-group">
-            <div className="ds-filter-label">Max Fee (USD)</div>
+            <div className="ds-filter-label">Max Fee (GHS)</div>
             <input
               className="ds-filter-input"
               type="number"
@@ -264,7 +264,7 @@ export default function DoctorSearch({ session }) {
             <span className="ds-results-count">
               {loading
                 ? 'Finding doctors…'
-                : `${filtered.length} doctor${filtered.length !== 1 ? 's' : ''} available`}
+                : filtered.length ? 'Available doctors' : ''}
             </span>
           </div>
 

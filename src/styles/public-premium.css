@@ -241,3 +241,4 @@
   .hx-chip.c1 { top: 45%; } .hx-chip.c2 { top: 64%; } .hx-chip.c3 { bottom: -18px; left: -4px; }
 }
 @media (max-width: 560px) { .hx-chip.c2 { top: 64%; } }
+.hx-head p a { color: var(--gd); font-weight: 600; text-underline-offset: 4px; }
