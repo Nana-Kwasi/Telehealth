@@ -25,7 +25,7 @@ export default function SiteFooter() {
             <div>
               <h2>Care</h2>
               <button type="button" onClick={care.goMedical}>See a doctor</button>
-              <button type="button" onClick={care.openTherapy}>Therapy and counselling</button>
+              <Link to="/therapy">Therapy and counselling</Link>
               <button type="button" onClick={care.openPsychiatry}>Psychiatry</button>
               <button type="button" onClick={care.goSecondOpinion}>Second opinion</button>
             </div>

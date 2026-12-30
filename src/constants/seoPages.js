@@ -4,7 +4,7 @@ const seo = {
   "siteName": "NessaHub",
   "image": "/brand/nessahub-share.png",
   "imageAlt": "NessaHub: your doctor, therapist, pharmacy and lab in one place",
-  "logo": "/brand/nessahub-logo.png",
+  "logo": "/brand/nessahub-heart-logo.png",
   "supportEmail": "support@nessahub.com",
   "pages": [
     {
@@ -12,6 +12,13 @@ const seo = {
       "name": "Home",
       "title": "NessaHub | Online Doctors, Therapy, Pharmacy & Lab in Ghana",
       "description": "See a licensed doctor or therapist online in Ghana. NessaHub keeps your consultations, prescriptions, lab tests and results together in one private place."
+    },
+    {
+      "path": "/therapy",
+      "name": "Therapy and counselling",
+      "title": "Online Therapy in Ghana | Talk to a Therapist | NessaHub",
+      "description": "Talk to a licensed therapist online in Ghana by video, audio or chat. Individual, couples and teen therapy for anxiety, low mood, stress, grief and more.",
+      "service": { "name": "Online therapy and counselling" }
     },
     {
       "path": "/medical",

@@ -27,7 +27,7 @@ function structuredData(page) {
       '@id': orgId,
       name: seo.siteName,
       url: abs('/'),
-      logo: { '@type': 'ImageObject', url: abs(seo.logo), width: 540, height: 125 },
+      logo: { '@type': 'ImageObject', url: abs(seo.logo), width: 660, height: 240 },
       image: abs(seo.image),
       description: seo.pages[0].description,
       email: seo.supportEmail,

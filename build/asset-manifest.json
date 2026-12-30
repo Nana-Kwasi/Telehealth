@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.d1f43be0.css",
-    "main.js": "/static/js/main.c43ed252.js",
+    "main.css": "/static/css/main.633c26c9.css",
+    "main.js": "/static/js/main.459c2aef.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
     "static/js/455.bad2450b.chunk.js": "/static/js/455.bad2450b.chunk.js",
@@ -17,18 +17,19 @@
     "static/media/phone-call.webp": "/static/media/phone-call.8fa94a1c08a102560a6c.webp",
     "static/media/nessahub-logo-white.png": "/static/media/nessahub-logo-white.56e89d91b32ab7a1c770.png",
     "static/media/phone-doctor.webp": "/static/media/phone-doctor.73f5091dce7f47e1e475.webp",
+    "static/media/therapy-stones.webp": "/static/media/therapy-stones.f8f644d6ef1649c8fb0a.webp",
     "static/media/home-call.webp": "/static/media/home-call.9d1329d3fd8725a0bb97.webp",
     "static/media/login-waves.webp": "/static/media/login-waves.c1b1c86d8519b297cd99.webp",
     "static/media/therapy-drawer.jpg": "/static/media/therapy-drawer.321a1e4765cc1367f758.jpg",
     "index.html": "/index.html",
-    "main.d1f43be0.css.map": "/static/css/main.d1f43be0.css.map",
-    "main.c43ed252.js.map": "/static/js/main.c43ed252.js.map",
+    "main.633c26c9.css.map": "/static/css/main.633c26c9.css.map",
+    "main.459c2aef.js.map": "/static/js/main.459c2aef.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
     "455.bad2450b.chunk.js.map": "/static/js/455.bad2450b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.d1f43be0.css",
-    "static/js/main.c43ed252.js"
+    "static/css/main.633c26c9.css",
+    "static/js/main.459c2aef.js"
   ]
 }

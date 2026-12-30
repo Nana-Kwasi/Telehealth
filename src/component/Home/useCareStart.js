@@ -59,6 +59,7 @@ export default function useCareStart() {
 
   return {
     openTherapy: () => setOpen('therapy'),
+    startTherapy: start,
     openPsychiatry: () => setOpen('psychiatry'),
     goMedical: () => navigate('/medical'),
     goSecondOpinion: () => navigate('/second-opinion'),
