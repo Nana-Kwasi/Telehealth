@@ -97,6 +97,7 @@ import '../component/Home/Privacy.css';
 import '../component/Home/PublicPages.css';
 import '../component/Home/TherapyPage.css';
 import '../component/Home/CareGuide.css';
+import '../component/Home/HealthPages.css';
 import '../component/Doctors/DoctorSearch.css';
 import '../component/Doctors/DoctorProfilePage.css';
 import '../component/Doctors/MedicalIntake.css';

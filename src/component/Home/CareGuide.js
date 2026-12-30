@@ -28,7 +28,7 @@ const GUIDES = {
       ['Read the profile', 'Look at their specialty, experience, languages and fee in Ghana cedis before you decide.'],
       ['Pick how you meet', 'Choose video, audio or chat, then a time that suits you. You get a reminder 24 hours and 1 hour before.'],
     ],
-    links: [['/medical', 'Tell us what is wrong'], ['/therapy', 'Online therapy'], ['/second-opinion', 'Get a second opinion'], ['/help', 'Help centre']],
+    links: [['/medical', 'Tell us what is wrong'], ['/therapy', 'Online therapy'], ['/psychiatry', 'See a psychiatrist'], ['/second-opinion', 'Get a second opinion'], ['/help', 'Help centre']],
   },
   secondOpinion: {
     title: 'When a second opinion helps',
@@ -38,7 +38,7 @@ const GUIDES = {
       ['You are about to start or change medicine', 'Ask what the choices are before you decide. Do not stop a medicine on your own while you wait.'],
       ['Treatment is not helping', 'Share your records and what you have tried, and hear a fresh view on what could come next.'],
     ],
-    links: [['/therapy', 'Online therapy'], ['/medical', 'See a doctor'], ['/faqs', 'Common questions'], ['/crisis-support', 'Urgent help']],
+    links: [['/psychiatry', 'See a psychiatrist'], ['/therapy', 'Online therapy'], ['/medical', 'See a doctor'], ['/faqs', 'Common questions'], ['/crisis-support', 'Urgent help']],
   },
 };
 

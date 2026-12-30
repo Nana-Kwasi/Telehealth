@@ -18,7 +18,7 @@ export default function Terms() {
       </div>
 
       <div className="terms-content">
-        <p className="last-updated"><strong>Last updated:</strong> {new Date().toLocaleDateString()}</p>
+        <p className="last-updated"><strong>Last updated:</strong> 30 December 2026</p>
         
         <section className="terms-section">
           <h2>Acceptance of Terms</h2>
@@ -47,7 +47,7 @@ export default function Terms() {
 
         <section className="terms-section">
           <h2>Contact Us</h2>
-          <p>For questions about these Terms and Conditions, please contact us at legal@therapyconnect.com</p>
+          <p>For questions about these Terms and Conditions, please contact us at <a href="mailto:support@nessahub.com">support@nessahub.com</a></p>
         </section>
       </div>
     </div>

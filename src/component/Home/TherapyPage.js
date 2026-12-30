@@ -42,7 +42,7 @@ const QUESTIONS = [
   ['Is what I say private?', 'Yes. Your information travels over encrypted connections, and only the people involved in your care can see it. Therapy notes stay between you and your therapist. In couples therapy, your private answers are not shared with your partner unless you agree.'],
   ['What do I need for a session?', 'A phone or computer, a steady internet connection and a quiet, private place. Earphones help. You will get a reminder 24 hours before, and again 1 hour before.'],
   ['Can my teenager use NessaHub?', 'Yes. A parent or legal guardian must give consent and provide contact and emergency details first.'],
-  ['Do I need therapy or a psychiatrist?', 'Therapy is talking with a therapist to work through what you are facing. A psychiatrist assesses your mental health and can prescribe medicine. If you are not sure, start with therapy: your therapist can talk with you about whether you need other care.'],
+  ['Do I need therapy or a psychiatrist?', 'Therapy is talking with a therapist to work through what you are facing. A psychiatrist assesses your mental health and can prescribe medicine. If you are not sure, start with therapy: your therapist can talk with you about whether you need other care.', '/psychiatry', 'Read about seeing a psychiatrist'],
 ];
 
 export default function TherapyPage() {
@@ -120,10 +120,10 @@ export default function TherapyPage() {
             <p>More in our <Link to="/faqs">full list of questions</Link>, or <Link to="/contact">write to us</Link>.</p>
           </div>
           <div>
-            {QUESTIONS.map(([q, a]) => (
+            {QUESTIONS.map(([q, a, to, label]) => (
               <details key={q} className="pp-acc">
                 <summary>{q}<ChevronDown size={20} aria-hidden="true" /></summary>
-                <div className="pp-acc-body">{a}</div>
+                <div className="pp-acc-body">{a}{to ? <> <Link to={to}>{label}</Link>.</> : null}</div>
               </details>
             ))}
           </div>

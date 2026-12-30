@@ -21,6 +21,13 @@ const seo = {
       "service": { "name": "Online therapy and counselling" }
     },
     {
+      "path": "/psychiatry",
+      "name": "Psychiatry",
+      "title": "See a Psychiatrist Online in Ghana | NessaHub",
+      "description": "Book a licensed psychiatrist online in Ghana for an assessment, diagnosis and treatment plan. Care for adults, teens and couples, with prices in cedis.",
+      "service": { "name": "Online psychiatry" }
+    },
+    {
       "path": "/medical",
       "name": "Medical care",
       "title": "See a Doctor Online in Ghana | NessaHub Medical Care",

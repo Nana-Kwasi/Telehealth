@@ -36,3 +36,7 @@
   .tp-ways { grid-template-columns: minmax(0, 1fr); margin-top: 36px; } .tp-faq { padding-bottom: 64px; } .tp-visual .hx-phone { left: 0; }
 }
 @media (max-width: 560px) { .tp-reasons ul, .tp .tp-steps { grid-template-columns: minmax(0, 1fr); } }
+.tp .hx-photo.tp-hill { object-position: 22% 50%; }
+.tp-visual:has(.tp-hill) .hx-phone { left: auto; right: -30px; }
+.tp-ways a { color: var(--gd); font-weight: 600; }
+@media (max-width: 1180px) { .tp-visual:has(.tp-hill) .hx-phone { right: 0; } }

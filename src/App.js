@@ -14,6 +14,8 @@ import Terms from './component/Home/Terms';
 import Privacy from './component/Home/Privacy';
 import AboutPage from './component/Home/AboutPage';
 import TherapyPage from './component/Home/TherapyPage';
+import PsychiatryPage from './component/Home/PsychiatryPage';
+import { HealthArticle, HealthIndex } from './component/Home/HealthPages';
 import CareGuide from './component/Home/CareGuide';
 import ContactPage from './component/Home/ContactPage';
 import FaqsPage from './component/Home/FaqsPage';
@@ -359,6 +361,9 @@ export default function App() {
           <Route path="/privacy"       element={<Privacy />} />
           <Route path="/about"         element={<AboutPage />} />
           <Route path="/therapy"       element={<TherapyPage />} />
+          <Route path="/psychiatry"    element={<PsychiatryPage />} />
+          <Route path="/health"        element={<HealthIndex />} />
+          <Route path="/health/:slug"  element={<HealthArticle />} />
           <Route path="/contact"       element={<ContactPage />} />
           <Route path="/faqs"          element={<FaqsPage />} />
           <Route path="/advice"        element={<ResourcesPage />} />

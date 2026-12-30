@@ -4,14 +4,12 @@ import { ArrowRight, Phone } from 'lucide-react';
 import HeartLogo from '../Common/HeartLogo';
 import { NESSA_HUB_POLICY_LINKS } from '../../constants/nessaHubPolicies';
 import { PROVIDER_PORTAL_LINKS } from '../../constants/providerPortal';
-import useCareStart from './useCareStart';
 import '../../styles/public-premium.css';
 
 const out = { target: '_blank', rel: 'noopener noreferrer' };
 
 /** The footer of the home page and of every page in the top menu. */
 export default function SiteFooter() {
-  const care = useCareStart();
   return (
     <footer className="sf">
       <div className="sf-inner">
@@ -26,7 +24,7 @@ export default function SiteFooter() {
               <h2>Care</h2>
               <Link to="/medical">See a doctor</Link>
               <Link to="/therapy">Therapy and counselling</Link>
-              <button type="button" onClick={care.openPsychiatry}>Psychiatry</button>
+              <Link to="/psychiatry">Psychiatry</Link>
               <Link to="/second-opinion">Second opinion</Link>
             </div>
             <div>
@@ -64,7 +62,6 @@ export default function SiteFooter() {
           </span>
         </div>
       </div>
-      {care.modals}
     </footer>
   );
 }

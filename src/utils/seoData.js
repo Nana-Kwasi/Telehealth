@@ -6,7 +6,19 @@
  *
  * A page that is not listed in constants/seoPages.js is private: noindex.
  */
-import seo from '../constants/seoPages.js';
+import base from '../constants/seoPages.js';
+import articles from '../content/articles.js';
+
+articles.forEach((a) => {
+  if (!a.reviewedBy || !/^\d{4}-\d{2}-\d{2}$/.test(a.reviewedOn || '')) throw new Error(`Article "${a.slug}" has not been reviewed by a clinician`);
+});
+
+const healthPages = articles.length ? [{
+  path: '/health', name: 'Health articles', type: 'CollectionPage', title: 'Health Articles for Ghana | NessaHub',
+  description: 'Clear answers to common health questions in Ghana, each one checked by a clinician.',
+}, ...articles.map((a) => ({ path: `/health/${a.slug}`, name: a.title, type: 'MedicalWebPage', title: `${a.title} | NessaHub`, description: a.description, article: a }))] : [];
+
+const seo = Object.assign({}, base, { pages: base.pages.concat(healthPages) });
 
 const abs = (path) => `${seo.siteUrl}${path}`;
 
@@ -46,7 +58,11 @@ function structuredData(page) {
       description: page.description,
       inLanguage: 'en',
       isPartOf: { '@id': siteId },
-      about: { '@id': orgId },
+      ...(page.article ? {
+        lastReviewed: page.article.reviewedOn,
+        reviewedBy: { '@type': 'Person', name: page.article.reviewedBy },
+        publisher: { '@id': orgId },
+      } : { about: { '@id': orgId } }),
       primaryImageOfPage: { '@type': 'ImageObject', url: abs(seo.image) },
       ...(home ? {} : { breadcrumb: { '@id': `${url}#breadcrumb` } }),
     },

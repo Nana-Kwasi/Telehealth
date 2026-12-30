@@ -1,0 +1,10 @@
+.ha { max-width: 720px; padding: 44px 48px; border-radius: 30px; background: #fff; box-shadow: var(--sh); }
+.ha .ha-by { margin: 0 0 30px; font-size: 1rem; font-weight: 600; color: var(--gd); }
+.ha h2 { margin: 34px 0 10px; font-size: 1.55rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
+.ha p, .ha li { font-size: 1.1rem; line-height: 1.68; color: #33473b; }
+.ha p { margin: 0 0 14px; } .ha ul { margin: 0 0 14px; padding-left: 1.3rem; } .ha li { margin-bottom: 6px; }
+.ha-care { display: flex; flex-wrap: wrap; gap: 12px; margin: 34px 0 22px; }
+.px .public-page-body .ha .public-btn-primary { color: #fff; }
+.ha .ha-note, .ha .ha-src + ul li { font-size: 1rem; } .ha .ha-src { font-size: 1.15rem; }
+.ha-card { text-decoration: none; } .ha-card h2 { margin: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; color: var(--ink); }
+@media (max-width: 720px) { .ha { padding: 28px 22px; border-radius: 24px; } }

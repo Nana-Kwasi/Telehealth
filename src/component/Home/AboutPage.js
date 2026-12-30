@@ -9,7 +9,7 @@ import PublicPageShell from './PublicPageShell';
 const SERVICES = [
   { Icon: HeartHandshake, tone: 'teal', title: 'Therapy & counselling', to: '/therapy', body: 'Individual, couples and teen therapy with licensed therapists, by video, voice or chat.' },
   { Icon: Stethoscope, tone: 'blue', title: 'Medical consultations', to: '/medical', body: 'See a doctor online, get a diagnosis, prescriptions and follow-up care without the queue.' },
-  { Icon: Brain, tone: 'violet', title: 'Psychiatry', body: 'Assessment and medication-led care from psychiatrists, for adults, teens and couples.' },
+  { Icon: Brain, tone: 'violet', title: 'Psychiatry', to: '/psychiatry', body: 'Assessment and medication-led care from psychiatrists, for adults, teens and couples.' },
   { Icon: FileSearch, tone: 'amber', title: 'Second opinion', to: '/second-opinion', body: 'An independent specialist review of a diagnosis or treatment plan before you decide.' },
   { Icon: Pill, tone: 'rose', title: 'E-prescriptions & pharmacies', body: 'Prescriptions go straight to a partner pharmacy branch, with a secure pickup code.' },
   { Icon: FlaskConical, tone: 'slate', title: 'Labs & scans', body: 'Doctors order tests digitally; results come back to your doctor, who shares them with you.' },

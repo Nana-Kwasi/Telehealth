@@ -1,10 +1,11 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   HeartHandshake, Stethoscope, Brain, FileSearch, HelpCircle, LifeBuoy, ArrowRight, Video, Pill, FlaskConical,
   ClipboardList, ShieldAlert,
 } from 'lucide-react';
 import PublicPageShell from './PublicPageShell';
+import articles from '../../content/articles';
 import useCareStart from './useCareStart';
 
 /**
@@ -76,6 +77,16 @@ export default function ResourcesPage() {
           ))}
         </div>
       </section>
+
+      {articles.length ? (
+        <section className="pp-section">
+          <div className="pp-section-head"><h2 className="pp-h2">Health articles</h2></div>
+          <div className="pp-grid">
+            {articles.slice(0, 3).map((a) => <div key={a.slug} className="pp-card"><h3><Link to={`/health/${a.slug}`}>{a.title}</Link></h3><p>{a.description}</p></div>)}
+          </div>
+          <p className="pp-sub"><Link to="/health">See all health articles</Link></p>
+        </section>
+      ) : null}
 
       <section className="pp-section">
         <div className="pp-section-head">

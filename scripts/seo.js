@@ -52,7 +52,10 @@ function render(page) {
 
 const pages = seo.pages.map((p) => [fileFor(p), render(p)]);
 pages.push(['app.html', render(null)]);
-pages.forEach(([f, html]) => fs.writeFileSync(path.join(out, f), html));
+pages.forEach(([f, html]) => {
+  fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true });
+  fs.writeFileSync(path.join(out, f), html);
+});
 
 fs.writeFileSync(path.join(out, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${

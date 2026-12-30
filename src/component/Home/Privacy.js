@@ -17,7 +17,7 @@ export default function Privacy() {
       </div>
 
       <div className="privacy-content">
-        <p className="last-updated"><strong>Last updated:</strong> {new Date().toLocaleDateString()}</p>
+        <p className="last-updated"><strong>Last updated:</strong> 30 December 2026</p>
         
         <section className="privacy-section">
           <h2>Information We Collect</h2>
@@ -41,7 +41,7 @@ export default function Privacy() {
 
         <section className="privacy-section">
           <h2>Contact Us</h2>
-          <p>If you have any questions about this Privacy Policy, please contact us at privacy@therapyconnect.com</p>
+          <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:privacy@nessahub.com">privacy@nessahub.com</a></p>
         </section>
       </div>
     </div>
