@@ -21,15 +21,20 @@
   ],
   "hosting": {
     "public": "build",
+    "predeploy": [
+      "node scripts/seo.js --check"
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
+    "cleanUrls": true,
+    "trailingSlash": false,
     "rewrites": [
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/app.html"
       }
     ],
     "headers": [
@@ -57,6 +62,15 @@
           {
             "key": "Cache-Control",
             "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "regex": "^/(app|dashboard|login|signup|reset-password|verify-email|video-call|rx|dx|payment|questionnaire|match-therapist|medpsych|teen|couple|home-care|second-opinion/intake|doctors/.+)(/.*)?$",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex, nofollow"
           }
         ]
       }

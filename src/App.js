@@ -76,6 +76,7 @@ import MedPsychBooking from './component/MedPsych/MedPsychBooking';
 import { NotificationMount } from './component/Common/NotificationCenter';
 
 import PolicyConsentGate, { linkPolicyConsentToAccount } from './component/Common/PolicyConsentGate';
+import Seo from './component/Common/Seo';
 import PublicHelp from './component/Common/PublicHelp';
 import ResetPassword from './component/Auth/ResetPassword';
 import ResponsiveNav from './component/Common/ResponsiveNav';
@@ -241,13 +242,6 @@ export default function App() {
 
   if (session.loading) return <LoadingScreen />;
 
-  // Browser tab carries the platform name set in System Config → General.
-  // (Plain assignment, not an effect: this runs after the early returns above.)
-  if (typeof document !== 'undefined') {
-    const name = cfg(sysConfig, 'general', 'platformName', 'NessaHub');
-    if (name && !document.title.startsWith(name)) document.title = name;
-  }
-
   // Confirm-your-email (System Config → Sign-in security): a new self sign-up
   // confirms before using NessaHub. The server refuses their requests until then.
   if (session.role && session.role !== 'admin' && session.profile?.emailVerified === false
@@ -302,6 +296,8 @@ export default function App() {
 
   return (
     <div>
+      {/* Page title and search tags; private pages are kept out of search engines. */}
+      <Seo siteName={cfg(sysConfig, 'general', 'platformName', 'NessaHub') || 'NessaHub'} />
       {/* First-visit acceptance of the policies (recorded; the app asks on its first screen too). */}
       <PolicyConsentGate />
       {inCall ? null : <Navbar session={session} />}

@@ -1,0 +1,6 @@
+# Private pages are not listed here on purpose. They answer "noindex", and a
+# search engine has to be allowed to open a page to see that.
+User-agent: *
+Allow: /
+
+Sitemap: https://nessahub.com/sitemap.xml

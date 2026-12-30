@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.d1f43be0.css",
-    "main.js": "/static/js/main.704fdc53.js",
+    "main.js": "/static/js/main.c43ed252.js",
     "static/js/239.021ed72c.chunk.js": "/static/js/239.021ed72c.chunk.js",
     "static/js/213.a73fa5e0.chunk.js": "/static/js/213.a73fa5e0.chunk.js",
     "static/js/455.bad2450b.chunk.js": "/static/js/455.bad2450b.chunk.js",
@@ -22,13 +22,13 @@
     "static/media/therapy-drawer.jpg": "/static/media/therapy-drawer.321a1e4765cc1367f758.jpg",
     "index.html": "/index.html",
     "main.d1f43be0.css.map": "/static/css/main.d1f43be0.css.map",
-    "main.704fdc53.js.map": "/static/js/main.704fdc53.js.map",
+    "main.c43ed252.js.map": "/static/js/main.c43ed252.js.map",
     "239.021ed72c.chunk.js.map": "/static/js/239.021ed72c.chunk.js.map",
     "213.a73fa5e0.chunk.js.map": "/static/js/213.a73fa5e0.chunk.js.map",
     "455.bad2450b.chunk.js.map": "/static/js/455.bad2450b.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.d1f43be0.css",
-    "static/js/main.704fdc53.js"
+    "static/js/main.c43ed252.js"
   ]
 }
