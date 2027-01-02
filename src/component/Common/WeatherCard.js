@@ -4,6 +4,7 @@ import {
   CloudLightning, CloudSnow, Droplets, Wind, Sunrise, Sunset, Umbrella, Thermometer, MapPin,
 } from 'lucide-react';
 import { pickLocation } from './LocationSummaryCard';
+import { useLiveProfile } from '../../utils/locationBus';
 import { fetchCurrentWeather, weatherTheme } from '../../services/weatherService';
 import './WeatherCard.css';
 
@@ -88,7 +89,7 @@ function useWeather(latitude, longitude) {
 }
 
 export default function WeatherCard({ profile, compact = false }) {
-  const { latitude, longitude, city, area, region, country } = pickLocation(profile);
+  const { latitude, longitude, city, area, region, country } = pickLocation(useLiveProfile(profile));
   const weather = useWeather(latitude, longitude);
   if (!weather) return null;
 

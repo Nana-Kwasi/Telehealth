@@ -9,8 +9,17 @@
 // saving screen already holds the new values, and a refetch would race the
 // PATCH it just issued.
 
+import { useEffect, useMemo, useState } from 'react';
+
 const EVENT = 'nessa:location-updated';
 const PROFILE_KEY = 'nessa.profile';
+
+// The last place announced in this tab, for cards that open afterwards. Kept with
+// the account it belongs to, so the next person to sign in never sees it.
+let latest = null;
+function signedInId() {
+  try { return JSON.parse(sessionStorage.getItem(PROFILE_KEY) || '{}').id || null; } catch { return null; }
+}
 
 /** Fields that make up a location, in the shapes the profile carries them. */
 function locationPatch(source = {}) {
@@ -30,6 +39,12 @@ function locationPatch(source = {}) {
     if (patch[k] === undefined) delete patch[k];
   });
   patch.locationMeta = { ...patch };
+  // The newest place wins over the address on file (see pickLocation).
+  patch.currentLocation = {
+    ...patch.locationMeta,
+    ...(source.manual ? { manual: true, deviceLatitude: source.deviceLatitude, deviceLongitude: source.deviceLongitude } : {}),
+    updatedAt: source.updatedAt && typeof source.updatedAt === 'string' ? source.updatedAt : new Date().toISOString(),
+  };
   return patch;
 }
 
@@ -40,6 +55,7 @@ function locationPatch(source = {}) {
  */
 export function publishLocationUpdate(source) {
   const patch = locationPatch(source);
+  latest = { patch, who: signedInId() };
   try {
     const stored = JSON.parse(sessionStorage.getItem(PROFILE_KEY) || '{}');
     sessionStorage.setItem(PROFILE_KEY, JSON.stringify({
@@ -69,4 +85,14 @@ export function applyLocationPatch(profile, patch) {
     ...patch,
     locationMeta: { ...(profile?.locationMeta || {}), ...(patch.locationMeta || {}) },
   };
+}
+
+/**
+ * The profile with the newest location on it. Any card that shows a place reads
+ * it through this, so it follows the person whichever dashboard it sits on.
+ */
+export function useLiveProfile(profile) {
+  const [patch, setPatch] = useState(() => (latest && latest.who === signedInId() ? latest.patch : null));
+  useEffect(() => subscribeLocationUpdate(setPatch), []);
+  return useMemo(() => (patch ? applyLocationPatch(profile, patch) : profile), [profile, patch]);
 }

@@ -52,7 +52,7 @@ import useAddressAutofill from '../../../hooks/useAddressAutofill';
 import LocationSummaryCard from '../../Common/LocationSummaryCard';
 import TodaysMedsCard from '../../Common/TodaysMedsCard';
 import WeatherCard from '../../Common/WeatherCard';
-import { subscribeLocationUpdate, applyLocationPatch, publishLocationUpdate } from '../../../utils/locationBus';
+import { announceTypedLocation } from '../../../services/liveLocation';
 import { patientPharmacyKey, removePatientPharmacyByKey, hasPatientPharmacy, dedupePatientPharmacies, pharmacyEntryFromDirectory } from '../../../utils/patientPharmacyDedupe';
 import { normalizeDiagnosticOrderStatus } from '../../../utils/diagnosticOrderStatus';
 import { parseCoords as parseGeo, attachDistance, formatDistanceKm as formatGeoDistance } from '../../../utils/homeCareGeo';
@@ -72,6 +72,8 @@ import { payForBooking, filePayment } from '../../../services/paystack';
 import { resolveFileUrl } from '../../../utils/fileUrl';
 
 import FaqSection from '../../Common/FaqSection';
+import CareCard from '../../Common/CareCard';
+import ClinicianDetail from '../../Common/ClinicianDetail';
 import { Card, Kpis, Launcher, Pill as StatusPill, Avatar, DateTile, Blank, MonthCalendar, eventsByDay } from '../../Common/dashboard/HomeKit';
 import ConsentHistory from '../../Common/ConsentHistory';
 import { TwoStepSignIn } from '../../Common/AccountSecurityCards';
@@ -149,15 +151,6 @@ function MedPatHome({ profile }) {
   const [prescriptions, setPrescriptions] = useState([]);
   const [moodHistory, setMoodHistory] = useState([]);
 
-  // `profile` is resolved once at login and never changes for the rest of the
-  // session, so a location saved in Settings left this page showing the old one
-  // until the patient signed out. Track a live copy that location saves patch.
-  const [liveProfile, setLiveProfile] = useState(profile);
-  useEffect(() => { setLiveProfile(profile); }, [profile]);
-  useEffect(
-    () => subscribeLocationUpdate(patch => setLiveProfile(p => applyLocationPatch(p, patch))),
-    [],
-  );
   const [stats, setStats] = useState({ upcoming: 0, completed: 0, pending: 0, prescriptions: 0 });
   const [loading, setLoading] = useState(true);
   const [primaryDoctor, setPrimaryDoctor] = useState(null);
@@ -259,7 +252,12 @@ function MedPatHome({ profile }) {
         const pd = { id: withDoc[0].doctorId, name: withDoc[0].doctorName, spec: withDoc[0].doctorSpecialization || 'Medical Doctor', photoURL: null };
         try {
           const drSnap = await getDoc(doc(db, 'doctors', pd.id));
-          if (drSnap.exists()) pd.photoURL = drSnap.data().photoURL || null;
+          if (drSnap.exists()) {
+            const d = drSnap.data();
+            pd.photoURL = d.photoURL || null;
+            pd.spec = d.specialization || pd.spec;
+            pd.status = d.availabilityStatus;
+          }
         } catch (_) {}
         setPrimaryDoctor(pd);
         sessionStorage.removeItem('th.lastBookedDoctor');
@@ -529,20 +527,20 @@ function MedPatHome({ profile }) {
 
           <Card title="Quick actions">
             <Launcher items={[
+              { Icon: Store, label: 'E-Pharmacy', tone: 'violet', onClick: () => navigate('/dashboard/epharmacy') },
+              { Icon: Heart, label: 'Record vitals', tone: 'rose', onClick: () => openVitals('edit') },
+              { Icon: Phone, label: 'Emergency contacts', tone: 'amber', onClick: () => navigate('/dashboard/emergency') },
+              { Icon: FileText, label: 'Medical history', tone: 'amber', onClick: () => navigate('/dashboard/history') },
+              { Icon: Pill, label: 'Prescriptions', tone: 'green', onClick: () => navigate('/dashboard/prescriptions') },
+              { Icon: AlertCircle, label: 'Support', tone: 'rose', onClick: () => navigate('/dashboard/support') },
               primaryDoctor
                 ? { Icon: Calendar, label: 'Book appointment', tone: 'blue', onClick: book }
                 : { Icon: Search, label: 'Find a doctor', tone: 'blue', onClick: () => navigate('/doctors') },
               { Icon: Video, label: 'Video calls', tone: 'violet', onClick: () => navigate('/dashboard/video') },
               { Icon: MessageSquare, label: 'Messages', tone: 'teal', onClick: () => navigate('/dashboard/messages') },
-              { Icon: Pill, label: 'Prescriptions', tone: 'green', onClick: () => navigate('/dashboard/prescriptions') },
-              { Icon: FileText, label: 'Medical history', tone: 'amber', onClick: () => navigate('/dashboard/history') },
               { Icon: Download, label: 'Health records', tone: 'green', onClick: () => navigate('/dashboard/records') },
-              { Icon: Heart, label: 'Record vitals', tone: 'rose', onClick: () => openVitals('edit') },
-              { Icon: Store, label: 'E-Pharmacy', tone: 'violet', onClick: () => navigate('/dashboard/epharmacy') },
               { Icon: Shield, label: 'Insurance', tone: 'teal', onClick: () => navigate('/dashboard/insurance') },
-              { Icon: Phone, label: 'Emergency contacts', tone: 'amber', onClick: () => navigate('/dashboard/emergency') },
               { Icon: Settings, label: 'My profile', tone: 'slate', onClick: () => navigate('/dashboard/settings') },
-              { Icon: AlertCircle, label: 'Support', tone: 'rose', onClick: () => navigate('/dashboard/support') },
             ]} />
           </Card>
 
@@ -606,16 +604,13 @@ function MedPatHome({ profile }) {
 
         <div className="hk-col">
           {primaryDoctor ? (
-            <Card title="Your doctor">
-              <div className="hk-doctor">
-                <Avatar name={primaryDoctor.name} src={primaryDoctor.photoURL ? resolveFileUrl(primaryDoctor.photoURL) : null} />
-                <div><strong>Dr. {primaryDoctor.name}</strong><span className="hk-sub">{primaryDoctor.spec}</span></div>
-              </div>
-              <div className="hk-two">
-                <button type="button" className="hk-btn is-small" onClick={book}><Calendar size={15} /> Schedule</button>
-                <button type="button" className="hk-btn is-quiet is-small" onClick={() => navigate('/dashboard/messages')}><MessageSquare size={15} /> Message</button>
-              </div>
-            </Card>
+            <CareCard label="Your doctor" name={`Dr. ${primaryDoctor.name}`} role={primaryDoctor.spec} status={primaryDoctor.status}
+              photo={primaryDoctor.photoURL ? resolveFileUrl(primaryDoctor.photoURL) : null} onOpen={() => navigate(`/dashboard/doctor/${primaryDoctor.id}`)}
+              actions={[
+                { Icon: Calendar, label: 'Schedule', onClick: book },
+                { Icon: MessageSquare, label: 'Message', onClick: () => navigate('/dashboard/messages') },
+                { Icon: Smile, label: 'Check in', onClick: () => setShowMoodModal(true) },
+              ]} />
           ) : null}
 
           {/* Medication reminders set in My Care, with today's doses. */}
@@ -655,8 +650,8 @@ function MedPatHome({ profile }) {
           </Card>
 
           <div className="hk-place">
-            <LocationSummaryCard profile={liveProfile} compact onEdit={() => navigate('/dashboard/settings')} />
-            <WeatherCard profile={liveProfile} compact />
+            <LocationSummaryCard profile={profile} compact onEdit={() => navigate('/dashboard/settings')} />
+            <WeatherCard profile={profile} compact />
           </div>
           <Card className="hk-grow" title="Recent activity">
             {loading ? skeleton : allAppts.length === 0 ? <Blank icon={HI.Heartbeat} tone="rose" text="Nothing yet." /> : (
@@ -3131,6 +3126,8 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
     longitude: null,
   });
   const [saving, setSaving] = useState(false);
+  // The address as loaded, to tell a changed one from a save of something else.
+  const addressOnFile = useRef(null);
   const [savedMsg, setSavedMsg] = useState('');
   const { detectAddress, loading: locating, message: locationMsg } = useAddressAutofill();
 
@@ -3219,7 +3216,7 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
           if (d.status === 'self-discharged') setAlreadyDischarged(true);
         }
       } catch (err) { console.error(err); }
-      finally { setLoading(false); }
+      finally { setLoading(false); setForm(f => { addressOnFile.current = f; return f; }); }
     })();
   }, [profile]);
 
@@ -3277,16 +3274,8 @@ export function MedPatSettings({ profile, variant = 'medical' }) {
       // Tell the rest of the dashboard the location moved. Without this the
       // card on home kept showing whatever login resolved, so a patient who
       // corrected their city here saw the old one until they signed out.
-      publishLocationUpdate({
-        country: form.country || '',
-        city: form.city || '',
-        area: form.area || '',
-        region: form.region || '',
-        street: form.street || '',
-        ghanaDigitalAddress: form.ghanaDigitalAddress || '',
-        latitude,
-        longitude,
-      });
+      announceTypedLocation({ ...form, latitude, longitude }, addressOnFile.current);
+      addressOnFile.current = { ...form, latitude, longitude };
       flash('Profile saved successfully.');
     } catch { flash('Failed to save. Please try again.'); }
     finally { setSaving(false); }
@@ -4895,6 +4884,7 @@ export default function MedicalPatientDashboard({ profile }) {
           <Route path="/"              element={<MedPatHome          profile={profile} />} />
           <Route path="/appointments"  element={<MedPatAppointments  profile={profile} />} />
           <Route path="/video"         element={<MedPatVideoCalls    profile={profile} />} />
+          <Route path="/doctor/:clinicianId" element={<ClinicianDetail kind="doctor" />} />
           <Route path="/messages"      element={<MedPatMessages      profile={profile} />} />
           <Route path="/prescriptions" element={<MedPatPrescriptions profile={profile} />} />
           <Route path="/timeline"      element={<MedPatTimeline      profile={profile} />} />

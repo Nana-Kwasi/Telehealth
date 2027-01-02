@@ -43,7 +43,8 @@ import {
 import { Line, Bar, Pie, Doughnut } from 'react-chartjs-2';
 import { mergeLocationProfile, fetchAuthLocationProfile } from '../../../utils/locationProfile';
 import LocationSummaryCard from '../../Common/LocationSummaryCard';
-import ClinicianStatus from '../../Common/ClinicianStatus';
+import { therapistRole } from '../../../utils/clinicianDetail';
+import CareCard from '../../Common/CareCard';
 import WeatherCard from '../../Common/WeatherCard';
 import TodaysMedsCard from '../../Common/TodaysMedsCard';
 import { api, getStoredUserId } from '../../../services/apiClient';
@@ -2008,24 +2009,19 @@ export default function ClientHome({ profile }) {
         ))}
       </div>
 
-      {/* The therapist, then place, weather, mood and crisis help. */}
+      {therapistData ? (
+        <CareCard label="Your therapist" name={therapistData.name || 'Assigned'} accent="#2f7d43"
+          role={therapistRole(therapistData)}
+          photo={therapistData.photoURL ? resolveFileUrl(therapistData.photoURL) : null} status={therapistData}
+          onOpen={() => navigate(`/dashboard/therapist/${therapistData.id}`)}
+          actions={[
+            { Icon: Calendar, label: 'Schedule', onClick: () => navigate('/dashboard/video') },
+            { Icon: MessageSquare, label: 'Message', onClick: () => navigate('/dashboard/messages') },
+          ]} />
+      ) : null}
+
+      {/* Place, weather, mood and crisis help. */}
       <div className="tc-care">
-        {therapistData ? (
-          <div className="tc-therapist">
-            <span className="ch-therapist-avatar">
-              {therapistData.photoURL
-                ? <img src={resolveFileUrl(therapistData.photoURL)} alt="" />
-                : (therapistData.name || 'T').replace(/^dr\.?\s+/i, '').charAt(0).toUpperCase()}
-            </span>
-            <span className="ch-therapist-who">
-              <em>Your therapist</em>
-              <strong>{therapistData.name || 'Assigned'}</strong>
-              {/* Their own declared availability; nothing when never set. */}
-              <ClinicianStatus status={therapistData} />
-            </span>
-            <button type="button" className="ch-therapist-msg" onClick={() => navigate('/dashboard/messages')}>Message</button>
-          </div>
-        ) : null}
         <div className="tc-care-cell">
           <LocationSummaryCard
             compact

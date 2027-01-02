@@ -4,7 +4,9 @@ import { EmptyLine } from '../../Common/EmptyState';
 import { useNavigate } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { api } from '../../../services/apiClient';
-import LocationSummaryCard from '../../Common/LocationSummaryCard';
+import { AlertTriangle, BarChart3, Building2, CheckCircle, ClipboardCheck, ClipboardList, Clock, Inbox, RefreshCw, Settings, Shield, Tags, UploadCloud, Wallet } from 'lucide-react';
+import { Avatar, Blank, Card, DateTile, Kpis, Launcher, ymd } from '../../Common/dashboard/HomeKit';
+import { Bars, CentreHead, Facts, PlaceAndWeather, Steps, TwoLines } from '../../Common/dashboard/CentreKit';
 import { STAGES, PRIORITY, priorityOf, fmtHours, fmtDateTime, money } from './diagUi';
 import './diagnostics.css';
 import Paged from '../../Common/Paged';
@@ -200,134 +202,187 @@ export function RangeSeg({ value, onChange, options = [7, 14, 30, 90] }) {
   );
 }
 
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Today's opening hours, from the centre's own settings. */
+function hoursToday({ open24h, hours } = {}) {
+  if (open24h) return 'All day';
+  const d = hours?.[['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][new Date().getDay()]];
+  if (!d) return null;
+  return d.closed ? 'Closed today' : d.open && d.close ? `${d.open} to ${d.close}` : null;
+}
+
 export default function DiagOverview({ type = 'lab', profile, mode = 'branch' }) {
   const navigate = useNavigate();
   const [days, setDays] = useState(14);
+  const [centre, setCentre] = useState(null);
   const { data, loading, error, reload } = useDiagDashboard(days);
   const isParent = mode === 'parent';
+  const lab = type === 'lab';
   const name = isParent ? (profile?.labName || profile?.centerName || profile?.name) : profile?.branchName;
   const ordersPath = '/dashboard/orders';
   const openOrder = (r) => navigate(`${ordersPath}/${r.orderId}`);
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const list = (tab) => navigate(ordersPath, tab ? { state: { tab } } : undefined);
+  useEffect(() => { api('/api/v1/diagnostics/operations/settings').then(setCentre).catch(() => {}); }, []);
+
   const t = data?.totals || {};
   const currency = data?.revenue?.currency || 'GHS';
+  const nextUp = data?.nextUp || [];
+  const upload = data?.toUpload || { count: 0, rows: [] };
+  const results = data?.recentResults || [];
+  const criticals = data?.critical || [];
+  const noun = lab ? 'test' : 'scan';
+  const series = (data?.series || []).map((r) => ({ ...r, day: new Date(`${r.date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) }));
+  const before = data?.previous;
+  const compared = before ? (t.inRange === before.received ? 'Same as the period before'
+    : `${Math.abs(t.inRange - before.received)} ${t.inRange > before.received ? 'more' : 'fewer'} than the ${days} days before`) : `Last ${days} days`;
+  const hourly = data?.hourly || [];
+  const peak = hourly.some(Boolean) ? hourly.indexOf(Math.max(...hourly)) : null;
+  const settings = centre?.settings || {};
+  const hours = hoursToday(settings);
+  const catalogue = centre?.stats?.catalogItems;
+
+  const line = !data ? (error || 'Getting today’s work…')
+    : !t.open ? `No ${noun}s are waiting. New orders appear here as doctors send them.`
+      : `${plural(t.open, `${noun} is`, `${noun}s are`)} open${t.urgentOpen ? `, ${t.urgentOpen} urgent` : ''}${t.overdue ? `, ${t.overdue} running late` : ', all on time'}.`;
+  const blank = <div aria-label="Loading"><div className="hk-skel" /><div className="hk-skel" /><div className="hk-skel" /></div>;
+  const stage = (k) => data?.stages?.[k] ?? 0;
+  const steps = lab
+    ? [['PENDING', 'To collect', 'sample not taken', 'amber'], ['SAMPLE_COLLECTED', 'Collected', 'ready to test', 'blue'], ['IN_PROGRESS', 'Testing', 'on the bench', 'violet'], ['COMPLETED', 'Done', 'finished', 'green']]
+    : [['PENDING', 'To book', 'no time yet', 'amber'], ['SCHEDULED', 'Booked', 'has a time', 'violet'], ['IN_PROGRESS', 'Scanning', 'in the room', 'blue'], ['COMPLETED', 'Done', 'finished', 'green']];
+
+  const actions = [
+    { Icon: ClipboardList, label: isParent ? 'All orders' : 'Worklist', tone: 'blue', badge: t.open, onClick: () => list() },
+    { Icon: UploadCloud, label: 'Results', tone: 'green', badge: upload.count, onClick: () => navigate('/dashboard/results') },
+    { Icon: Clock, label: 'Running late', tone: 'rose', badge: t.overdue, onClick: () => list('overdue') },
+    { Icon: Tags, label: lab ? 'Test prices' : 'Scan prices', tone: 'amber', onClick: () => navigate('/dashboard/catalog') },
+    ...(isParent ? [{ Icon: Building2, label: 'Branches', tone: 'violet', onClick: () => navigate('/dashboard/branches') }] : []),
+    { Icon: Shield, label: 'Claims', tone: 'teal', onClick: () => navigate('/dashboard/insurance-claims') },
+    { Icon: ClipboardCheck, label: 'Approvals', tone: 'green', onClick: () => navigate('/dashboard/preauth') },
+    { Icon: BarChart3, label: 'Reports', tone: 'blue', onClick: () => navigate('/dashboard/reports') },
+    { Icon: Settings, label: 'Settings', tone: 'slate', onClick: () => navigate('/dashboard/settings') },
+  ];
 
   return (
-    <div className={`pharmacy-page dx ${type === 'scan' ? 'dx--scan' : ''}`}>
-      <div className="dx-hero">
-        <div>
-          <h1>{greet}{name ? `, ${name}` : ''}</h1>
-          <p>{isParent
-            ? `Your ${type === 'lab' ? 'laboratory' : 'imaging'} network at a glance — every branch, live.`
-            : `Today's ${type === 'lab' ? 'lab' : 'scan'} queue, turnaround and results at this branch.`}</p>
-          <span className="dx-hero-date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}{data ? ` · updated ${fmtDateTime(data.generatedAt)}` : ''}</span>
+    <div className={`pharmacy-page dx hk-home ct-home ${lab ? 'is-lab' : 'is-scan dx--scan'}`}>
+      <CentreHead name={name} line={line} tools={<RangeSeg value={days} onChange={setDays} />} actions={[
+        { label: isParent ? 'All orders' : 'Open worklist', Icon: ClipboardList, onClick: () => list() },
+        { label: loading ? 'Refreshing…' : 'Refresh', Icon: RefreshCw, onClick: reload },
+      ]} />
+
+      {criticals.length > 0 ? (
+        <div className="ct-alert" role="status"><AlertTriangle size={20} />
+          <p><strong>{plural(data.results.criticalInRange, 'critical result')} in the last {days} days.</strong> The doctor was told automatically. Call them too if your rules ask for it.</p>
+          <button type="button" className="hk-btn is-small" onClick={() => openOrder(criticals[0])}>Open latest</button>
         </div>
-        <div className="dx-toolbar">
-          <RangeSeg value={days} onChange={setDays} />
-          <button type="button" className="dx-btn" onClick={reload}>↻ Refresh</button>
-          <button type="button" className="dx-btn dx-btn--primary" onClick={() => navigate(ordersPath)}>{isParent ? 'All orders' : 'Open worklist'}</button>
+      ) : null}
+
+      <Kpis label="Today" items={[
+        { Icon: Inbox, tone: 'blue', label: 'Received today', note: `${t.inRange ?? 0} in ${days} days`, value: data?.today?.received ?? '—', onClick: () => list() },
+        { Icon: CheckCircle, tone: 'green', label: 'Finished today', note: `${t.completedInRange ?? 0} in ${days} days`, value: data?.today?.completed ?? '—', onClick: () => list('COMPLETED') },
+        { Icon: UploadCloud, tone: 'amber', label: 'Results to upload', note: 'finished, not sent', value: data ? upload.count : '—', onClick: () => navigate('/dashboard/results') },
+        { Icon: Clock, tone: 'violet', label: 'Usual time', note: data?.tat?.avgHours ? `${data.tat.withinTargetPct ?? 0}% on time` : 'nothing finished yet', value: fmtHours(data?.tat?.medianHours) },
+        { Icon: Wallet, tone: 'teal', label: 'Earned', note: `finished ${noun}s, ${days} days`, value: data ? money(data.revenue?.completedValue, currency).replace(/\.00$/, '') : '—', onClick: () => navigate('/dashboard/reports') },
+      ]} />
+
+      <div className="hk-cols">
+        <div className="hk-col">
+          <Card title="Where the work is" sub="Press a step to open the list">
+            <Steps items={steps.map(([k, label, note, tone]) => ({ label, note, tone, value: stage(k), onClick: () => list(k) }))} />
+          </Card>
+
+          <Card title="Do these next" sub="Urgent first, then the closest to running late" action={{ onClick: () => list() }}>
+            {!data ? blank : nextUp.length === 0 ? <Blank icon={lab ? HI.BloodDrop : HI.Radiology} tone="blue" text={`No open ${noun}s. You are up to date.`} /> : (
+              <div className="hk-rows">{nextUp.slice(0, 6).map((r) => {
+                const late = r.ageHours > r.targetHours;
+                return (
+                  <button type="button" key={r.orderId} className="hk-row ct-job" onClick={() => openOrder(r)}>
+                    <Avatar name={r.patientName || 'Patient'} />
+                    <span className="hk-row-text"><span className="hk-row-title">{r.patientName || 'Patient'}, {r.testType || noun}</span>
+                      <span className="hk-row-sub">{[STAGES[r.status]?.label, r.checkedIn && 'patient is here', r.scheduledAt && `booked ${fmtDateTime(r.scheduledAt)}`, isParent && r.branchName].filter(Boolean).join(', ')}</span></span>
+                    <PriorityPill priority={r.priority} />
+                    <span className={`hk-pill is-${late ? 'rose' : r.ageHours > r.targetHours * 0.75 ? 'amber' : 'green'}`}>{late ? `${fmtHours(r.ageHours - r.targetHours)} late` : `${fmtHours(r.targetHours - r.ageHours)} left`}</span>
+                  </button>
+                );
+              })}</div>
+            )}
+          </Card>
+
+          <Card title={`Orders, last ${days} days`} sub={compared}>
+            {series.some((d) => d.received || d.completed)
+              ? <TwoLines data={series} x="day" a={{ key: 'received', name: 'Received' }} b={{ key: 'completed', name: 'Finished' }} colour={lab ? '#0e7490' : '#6d3fd0'} />
+              : <Blank icon={HI.Calendar} tone="blue" text="Your daily numbers appear here after the first order." />}
+          </Card>
+
+          <div className="hk-pair">
+            <Card title={`Most asked-for ${noun}s`} sub={`Last ${days} days`}>
+              {data?.testMix?.length ? <Bars rows={data.testMix.slice(0, 6)} /> : <Blank icon={HI.MicroscopeWithSpecimen} tone="violet" text="What doctors ask for most appears here." />}
+            </Card>
+            <Card title="Doctors sending patients" sub={`Last ${days} days`}>
+              {data?.topDoctors?.length ? <Bars rows={data.topDoctors.map((d) => ({ ...d, name: `Dr. ${d.name.replace(/^dr\.?\s+/i, '')}` }))} /> : <Blank icon={HI.Stethoscope} tone="blue" text="The doctors who send you the most patients appear here." />}
+            </Card>
+          </div>
+
+          {isParent ? (
+            <Card title="Branches" sub="Press a branch to manage it" action={{ label: 'Manage', onClick: () => navigate('/dashboard/branches') }}>
+              <BranchTable branches={data?.branches} currency={currency} onOpen={(b) => navigate(`/dashboard/branches/${b.branchId}`)} />
+            </Card>
+          ) : null}
+        </div>
+
+        <div className="hk-col">
+          <Card title="Quick actions"><Launcher items={actions} /></Card>
+
+          <Card title={lab ? 'Results to upload' : 'Reports to upload'} sub="Finished, but the doctor cannot see them yet">
+            {!data ? blank : upload.rows.length === 0 ? <Blank icon={HI.ClinicalF} tone="emerald" text="Every finished result has been sent." /> : (
+              <div className="hk-rows">{upload.rows.slice(0, 4).map((r) => (
+                <button type="button" key={r.orderId} className="hk-row" onClick={() => openOrder(r)}>
+                  <span className="hk-ico hk-amber"><UploadCloud size={17} /></span>
+                  <span className="hk-row-text"><span className="hk-row-title">{r.patientName || 'Patient'}</span><span className="hk-row-sub">{r.testType}, done {fmtDateTime(r.completedAt)}</span></span>
+                </button>
+              ))}</div>
+            )}
+          </Card>
+
+          {lab ? null : (
+            <Card title="Coming up" sub="Booked scans">
+              {!data ? blank : data.upcoming?.length ? (
+                <div className="hk-rows">{data.upcoming.slice(0, 4).map((r) => (
+                  <button type="button" key={r.orderId} className="hk-row" onClick={() => openOrder(r)}>
+                    <DateTile date={ymd(new Date(r.scheduledAt))} />
+                    <span className="hk-row-text"><span className="hk-row-title">{r.patientName || 'Patient'}</span><span className="hk-row-sub">{r.testType}, {new Date(r.scheduledAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></span>
+                  </button>
+                ))}</div>
+              ) : <Blank icon={HI.Calendar} tone="violet" text="No scans booked. Give patients a time from the worklist." />}
+            </Card>
+          )}
+
+          <Card title="Latest results">
+            {!data ? blank : results.length === 0 ? <Blank icon={HI.MicroscopeWithSpecimen} tone="blue" text="Results you upload are listed here." /> : (
+              <div className="hk-rows">{results.slice(0, 5).map((r) => (
+                <button type="button" key={r.resultId} className="hk-row" onClick={() => openOrder(r)}>
+                  <span className="hk-row-text"><span className="hk-row-title">{r.patientName || 'Patient'}</span><span className="hk-row-sub">{r.testType}, {r.seenByDoctor ? 'seen by the doctor' : 'with the doctor'}</span></span>
+                  <span className={`hk-pill is-${r.critical ? 'rose' : r.abnormal ? 'amber' : 'green'}`}>{r.critical ? 'Critical' : r.abnormal ? 'Abnormal' : 'Sent'}</span>
+                </button>
+              ))}</div>
+            )}
+          </Card>
+
+          <Card title={isParent ? 'How the centre is doing' : 'How the branch is doing'}>
+            <Facts rows={[
+              ['Patients here now', data?.arrived ?? '—'],
+              ['On time', data?.tat?.avgHours ? `${data.tat.withinTargetPct ?? 0}%` : '—', data?.tat?.avgHours ? (data.tat.withinTargetPct >= 80 ? 'good' : 'bad') : ''],
+              ['Turned away', `${data?.rejectionRatePct ?? 0}%`, data?.rejectionRatePct > 10 ? 'bad' : ''],
+              ['Abnormal results', data?.results?.abnormalInRange ?? 0],
+              ['Busiest hour', peak == null ? '—' : `${String(peak).padStart(2, '0')}:00`],
+              ['Open today', hours || 'Not set'],
+              ...(catalogue == null ? [] : [[`${lab ? 'Tests' : 'Scans'} you offer`, catalogue]]),
+            ]} />
+          </Card>
+
+          <PlaceAndWeather profile={profile} onEdit={() => navigate('/dashboard/settings')} />
         </div>
       </div>
-
-      {error && <div className="dx-alert dx-alert--red"><div><strong>Could not load</strong><p>{error}</p></div></div>}
-      {loading && !data ? <p className="dx-empty">Loading dashboard…</p> : data && (
-        <>
-          {data.results?.criticalInRange > 0 && (
-            <div className="dx-alert dx-alert--red">
-              <span style={{ fontSize: '1.3rem' }}>🚨</span>
-              <div style={{ flex: 1 }}>
-                <strong>{data.results.criticalInRange} critical result{data.results.criticalInRange > 1 ? 's' : ''} in the last {days} days</strong>
-                <p>The ordering doctor was alerted automatically. Phone the doctor too if your protocol requires it.</p>
-              </div>
-            </div>
-          )}
-          {t.overdue > 0 && (
-            <div className="dx-alert dx-alert--amber">
-              <span style={{ fontSize: '1.3rem' }}>⏱️</span>
-              <div style={{ flex: 1 }}>
-                <strong>{t.overdue} order{t.overdue > 1 ? 's are' : ' is'} past the turnaround target</strong>
-                <p>Oldest first in “Overdue” below.{t.urgentOpen ? ` ${t.urgentOpen} open urgent/STAT order${t.urgentOpen > 1 ? 's' : ''}.` : ''}</p>
-              </div>
-              <button type="button" className="dx-btn" onClick={() => navigate(ordersPath, { state: { tab: 'overdue' } })}>View</button>
-            </div>
-          )}
-
-          <div className="dx-today">
-            <Kpi label="Received today" value={data.today?.received ?? 0} color="#3b82f6" sub={`${t.inRange ?? 0} in ${days} days`} />
-            <Kpi label="Completed today" value={data.today?.completed ?? 0} color="#22c55e" sub={`${t.completedInRange ?? 0} in ${days} days`} />
-            <Kpi label="Open queue" value={t.open ?? 0} color="#f59e0b" sub={t.urgentOpen ? `${t.urgentOpen} urgent / STAT` : 'No urgent orders'} onClick={() => navigate(ordersPath)} />
-            <Kpi label="Overdue" value={t.overdue ?? 0} color="#dc2626" sub="Past turnaround target" onClick={() => navigate(ordersPath, { state: { tab: 'overdue' } })} />
-            <Kpi label="Avg turnaround" value={fmtHours(data.tat?.avgHours)} color="#8b5cf6" sub={data.tat?.avgHours ? `${data.tat.withinTargetPct ?? 0}% within target` : 'Nothing finished yet'} />
-            <Kpi label={`Revenue (${days}d)`} value={money(data.revenue?.completedValue, currency)} color="#0f766e" sub="Completed tests at catalog price" />
-            <Kpi label="Rejection rate" value={`${data.rejectionRatePct ?? 0}%`} color="#be123c" sub={`${t.rejectedInRange ?? 0} rejected`} />
-            {isParent
-              ? <Kpi label="Branches" value={data.branches?.length ?? 0} color="#0369a1" sub={`${(data.branches || []).filter(b => b.status === 'active').length} active`} onClick={() => navigate('/dashboard/branches')} />
-              : <Kpi label="Abnormal results" value={data.results?.abnormalInRange ?? 0} color="#ea580c" sub={`${data.results?.criticalInRange ?? 0} critical`} />}
-          </div>
-
-          <div className="dx-grid">
-            <section className="dx-card dx-span-12">
-              <div className="dx-card-head"><h2 className="dx-card-title">Work pipeline</h2><span className="dx-card-hint">Tap a stage to open those orders</span></div>
-              <Pipeline stages={data.stages} type={type} onPick={(s) => navigate(ordersPath, { state: { tab: s } })} />
-            </section>
-
-            <section className="dx-card dx-span-8">
-              <div className="dx-card-head"><h2 className="dx-card-title">Orders received vs completed</h2><span className="dx-card-hint">Last {days} days</span></div>
-              <TrendChart series={data.series} />
-            </section>
-            <section className="dx-card dx-span-4">
-              <div className="dx-card-head"><h2 className="dx-card-title">Turnaround time</h2></div>
-              <TatGauge tat={data.tat} />
-              <div style={{ marginTop: '1rem' }}>
-                <div className="dx-card-head" style={{ marginBottom: '0.4rem' }}><h2 className="dx-card-title" style={{ fontSize: '0.84rem' }}>When orders arrive</h2></div>
-                <HourlyLoad hourly={data.hourly} />
-              </div>
-            </section>
-
-            <section className="dx-card dx-span-6">
-              <div className="dx-card-head"><h2 className="dx-card-title">⏱️ Overdue</h2><span className="dx-card-hint">Most late first</span></div>
-              {data.overdue?.length ? (
-                <OrderRows rows={data.overdue} onOpen={openOrder} extra={(r) => (
-                  <span className="dx-tat dx-tat--late">{fmtHours(r.ageHours)} / {fmtHours(r.targetHours)}</span>
-                )} />
-              ) : <p className="dx-empty">✓ Nothing overdue. Nice work.</p>}
-            </section>
-            <section className="dx-card dx-span-6">
-              {type === 'scan' ? (
-                <>
-                  <div className="dx-card-head"><h2 className="dx-card-title">📅 Upcoming scans</h2><span className="dx-card-hint">Booked appointments</span></div>
-                  {data.upcoming?.length ? (
-                    <OrderRows rows={data.upcoming} onOpen={openOrder} extra={(r) => <span className="dx-pill" style={{ background: STAGES.SCHEDULED.bg, color: STAGES.SCHEDULED.fg }}>{fmtDateTime(r.scheduledAt)}</span>} />
-                  ) : <p className="dx-empty"><EmptyLine icon={HI.MicroscopeWithSpecimen} tone="violet">No scans booked yet. Book patients from the worklist.</EmptyLine></p>}
-                </>
-              ) : (
-                <>
-                  <div className="dx-card-head"><h2 className="dx-card-title">🚨 Critical results</h2><span className="dx-card-hint">Doctor alerted automatically</span></div>
-                  {data.critical?.length ? (
-                    <OrderRows rows={data.critical.map(c => ({ ...c, priority: 'STAT' }))} onOpen={openOrder} extra={(r) => <span className="dx-card-hint">{fmtDateTime(r.createdAt)}</span>} />
-                  ) : <p className="dx-empty">No critical values in this period.</p>}
-                </>
-              )}
-            </section>
-
-            <section className={`dx-card ${isParent ? 'dx-span-5' : 'dx-span-12'}`}>
-              <div className="dx-card-head"><h2 className="dx-card-title">Most requested {type === 'lab' ? 'tests' : 'scans'}</h2><span className="dx-card-hint">Last {days} days</span></div>
-              <TestMix mix={data.testMix} />
-            </section>
-            {isParent && (
-              <section className="dx-card dx-span-7">
-                <div className="dx-card-head"><h2 className="dx-card-title">Branch performance</h2><span className="dx-card-hint">Tap a branch to manage it</span></div>
-                <BranchTable branches={data.branches} currency={currency} onOpen={(b) => navigate(`/dashboard/branches/${b.branchId}`)} />
-              </section>
-            )}
-          </div>
-
-          <div style={{ marginTop: '0.9rem' }}>
-            <LocationSummaryCard profile={profile} title={isParent ? `${type === 'lab' ? 'Lab' : 'Scan centre'} HQ location` : 'Branch location'} onEdit={isParent ? undefined : () => navigate('/dashboard/settings')} />
-          </div>
-        </>
-      )}
     </div>
   );
 }

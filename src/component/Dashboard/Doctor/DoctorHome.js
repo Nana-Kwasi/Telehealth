@@ -11,7 +11,7 @@ import InboxTriagePanel from '../../Common/InboxTriagePanel';
 import clinicianHero from '../../../assets/clinician-hero.jpg';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users, Calendar, Clock, CheckCircle, AlertCircle, FileText, Video, Activity, Pill, ChevronRight, Star, ShoppingBag, BarChart2, Search, X, FlaskConical, ClipboardList,
+  Users, Calendar, Clock, CheckCircle, AlertCircle, FileText, Video, Activity, Pill, ChevronRight, Star, MessageSquare, ShoppingBag, BarChart2, Search, X, FlaskConical, ClipboardList,
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -490,7 +490,7 @@ export default function DoctorHome({ profile }) {
           </Card>
 
           {/* Quick actions and the tools used between consultations, in one place. */}
-          <Card title="Quick actions">
+          <Card className="hk-glass hk-tiles" title="Quick actions">
             <Launcher items={[
               { Icon: AlertCircle, label: 'Pending', badge: stats.pending, tone: 'amber', onClick: () => navigate('/dashboard/appointments') },
               { Icon: Users, label: 'Patients', tone: 'blue', onClick: () => navigate('/dashboard/patients') },
@@ -500,7 +500,8 @@ export default function DoctorHome({ profile }) {
               { Icon: Video, label: 'Video calls', tone: 'blue', onClick: () => navigate('/dashboard/video') },
               { Icon: ClipboardList, label: 'Check-ins', tone: 'amber', onClick: () => navigate('/dashboard/check-ins') },
               { Icon: ShoppingBag, label: 'E-Pharmacy', tone: 'teal', onClick: openEPharmacy },
-              { Icon: Star, label: 'Reviews', tone: 'amber', onClick: () => navigate('/dashboard/reviews') },
+              { Icon: Star, label: 'Reviews', tone: 'rose', onClick: () => navigate('/dashboard/reviews') },
+              { Icon: MessageSquare, label: 'Messages', tone: 'green', onClick: () => navigate('/dashboard/messages') },
             ]} />
           </Card>
 

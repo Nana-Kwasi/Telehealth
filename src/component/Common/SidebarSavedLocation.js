@@ -1,8 +1,9 @@
 import React from 'react';
 import { formatDashboardLocationLine } from './LocationSummaryCard';
+import { useLiveProfile } from '../../utils/locationBus';
 
 export default function SidebarSavedLocation({ profile, tone = 'dark' }) {
-  const line = formatDashboardLocationLine(profile);
+  const line = formatDashboardLocationLine(useLiveProfile(profile));
   if (!line) return null;
   const color = tone === 'dark' ? 'rgba(255,255,255,0.72)' : 'rgba(15,23,42,0.58)';
   return (

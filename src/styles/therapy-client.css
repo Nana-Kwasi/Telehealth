@@ -35,7 +35,8 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 124px; padding: 0.9rem 0.4rem; border: none; border-radius: 20px;
   background: linear-gradient(180deg, #fff 30%, var(--tc-w)), #fff; box-shadow: var(--tc-shadow); font: inherit; color: var(--tc-ink); cursor: pointer; transition: transform 0.15s ease;
 }
-.zc-client .tc-quick button { min-height: 104px; gap: 0.55rem; font-weight: 600; font-size: 0.95rem; }
+.zc-client .tc-quick button { min-height: 76px; gap: 0.4rem; font-weight: 600; font-size: 0.9rem; }
+.zc-client .tc-quick svg { width: 24px; height: 24px; }
 .zc-client .tc-stats button:hover, .zc-client .tc-quick button:hover { transform: translateY(-2px); }
 .zc-client .tc-stats svg, .zc-client .tc-quick svg { color: var(--tc-i); }
 .zc-client .tc-stats strong { font-size: 1.6rem; line-height: 1.15; font-weight: 800; }
@@ -46,12 +47,14 @@
 .tc-care > * { flex: 1 1 0; min-width: 0; display: flex; align-items: center; padding: 0.3rem 0.9rem; }
 .tc-care > * + * { border-left: 1px solid #e6eee8; }
 .tc-care-cell > * { width: 100%; }
-.tc-therapist { gap: 0.8rem; flex-grow: 1.25 !important; }
 .tc-care-actions { flex: 0 0 auto !important; gap: 0.3rem; }
 .zc-client .tc-care-actions button { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.5rem 0.8rem; border: none; border-radius: 16px; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--tc-ink); cursor: pointer; white-space: nowrap; }
 .zc-client .tc-care-actions button:hover { background: var(--tc-soft); }
 .tc-care-actions svg { color: var(--tc-accent); }
 .tc-care-actions .tc-help svg { color: #dc2626; }
+/* The therapist's own glass card. */
+.zc-client .cc-glass { margin-bottom: 1rem; }
+@media (min-width: 900px) { .zc-client .cc-glass { flex-direction: row; align-items: center; } .zc-client .cc-glass .cc-who { flex: 1 1 auto; } .zc-client .cc-glass .cc-acts { flex: 0 0 240px; } }
 .zc-client .ch-therapist-avatar { background: var(--tc-wash); color: var(--tc-deep); box-shadow: none; }
 .zc-client .ch-therapist-who em { color: var(--tc-ink-2); text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 500; }
 .zc-client .ch-therapist-who strong { color: var(--tc-ink); white-space: normal; }

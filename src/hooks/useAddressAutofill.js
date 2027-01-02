@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { describePlace } from '../utils/homeCareGeo';
 
 export default function useAddressAutofill() {
   const [loading, setLoading] = useState(false);
@@ -15,26 +16,12 @@ export default function useAddressAutofill() {
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
-          const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
-          const data = await resp.json();
-          const addr = data?.address || {};
-          const country = addr?.country || '';
-          const countryCode = (addr?.country_code || '').toUpperCase();
-          const region = addr?.state || addr?.region || '';
-          const city = addr?.city || addr?.town || addr?.village || addr?.county || '';
-          const area = addr?.suburb || addr?.neighbourhood || addr?.city_district || '';
-          const street = addr?.road || addr?.pedestrian || '';
-          const display = data?.display_name || [street, area, city, region, country].filter(Boolean).join(', ');
+          const place = await describePlace(latitude, longitude);
+          if (!place) throw new Error('no address');
           onDetected?.({
-            address: display,
+            ...place,
             latitude,
             longitude,
-            country,
-            countryCode,
-            region,
-            city,
-            area,
-            street,
             geocodedAt: new Date().toISOString(),
           });
           setMessage('Location detected and address suggested.');

@@ -1,8 +1,8 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, ChevronDown, LocateFixed, Check, Loader } from 'lucide-react';
 import { auth, db, doc, setDoc, serverTimestamp } from '../../../services/firestoreShim';
 import useAddressAutofill from '../../../hooks/useAddressAutofill';
-import { publishLocationUpdate } from '../../../utils/locationBus';
 import { pickLocation, flagFromCountry } from '../../Common/LocationSummaryCard';
 
 /**
@@ -57,7 +57,7 @@ export default function AdminLocationCard({ profile, onSaved }) {
       updatedAt: serverTimestamp(),
     };
     await setDoc(doc(db, collection, id), payload, { merge: true });
-    publishLocationUpdate(payload);
+    announceTypedLocation(payload);
     onSaved?.(payload);
   };
 

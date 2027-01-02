@@ -1,5 +1,6 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import { coordinate } from '../../../utils/coordinate';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   User, 
   Mail, 
@@ -77,6 +78,8 @@ import { TwoStepSignIn, ChangePasswordCard, ClinicianAccountNote } from '../../C
 import ConsentHistory from '../../Common/ConsentHistory';
 export default function TherapistSettings() {
   const [activeTab, setActiveTab] = useState('profile');
+  // The address as loaded, to tell a changed one from a save of something else.
+  const addressOnFile = useRef(null);
   const [profile, setProfile] = useState({});
   // The form starts as all-empty strings and is only filled once the profile has
   // been read. Saving before that (or after a failed read) writes those blanks
@@ -171,6 +174,7 @@ export default function TherapistSettings() {
           const profileData = profileDoc.data();
           setProfileLoaded(true);
           setProfile(profileData);
+          addressOnFile.current = { ...profileData.locationMeta, ...Object.fromEntries(Object.entries(profileData).filter(([, v]) => v != null && v !== '')) };
           setProfileForm({
             name: profileData.name || '',
             email: profileData.email || currentUser.email || '',
@@ -414,6 +418,8 @@ export default function TherapistSettings() {
       };
 
       await updateDoc(doc(db, 'therapists', currentUser.uid), profileData);
+      announceTypedLocation(profileData, addressOnFile.current);
+      addressOnFile.current = profileData;
       setProfile({ ...profile, ...profileData });
       setSaveMessage('Profile saved successfully!');
       

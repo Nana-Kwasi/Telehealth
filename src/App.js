@@ -7,7 +7,7 @@ import { resolveRole, onAuthStateChanged, performLogout, justSignedOut } from '.
 import { hasActiveSession } from './services/apiClient';
 import { isContinuingJourney } from './utils/careServices';
 import IncomingCall from './component/Common/IncomingCall';
-import { refreshCurrentLocation } from './services/liveLocation';
+import { followLocation } from './services/liveLocation';
 import useSystemConfig, { cfg, useFeatureFlagsConfig } from './hooks/useSystemConfig';
 import { logAction, A } from './utils/auditLogger';
 import Terms from './component/Home/Terms';
@@ -173,9 +173,6 @@ export default function App() {
     }, ms);
   }, [sysConfig]);
 
-  // Re-detect the user's current location whenever an authenticated session is
-  // established (i.e. on every app open / login). Best-effort and non-blocking —
-  // a denied permission keeps the last known location.
   // Attach this browser's first-visit policy acceptance to the account once signed in.
   useEffect(() => {
     if (!session.role || session.role === 'guest') return;
@@ -183,12 +180,14 @@ export default function App() {
     recordPendingConsents();
   }, [session.role]);
 
+  // Follow where the person is while they are signed in, so every dashboard shows
+  // it without a visit to Settings. A refused permission keeps the last known place.
   useEffect(() => {
-    if (!session.role || session.role === 'guest') return;
+    if (!session.role || session.role === 'guest') return undefined;
     // Not inside a call: the phone app opens the call page in a web view, where
     // this surfaced a location prompt over the call.
-    if (window.location.pathname.startsWith('/video-call')) return;
-    refreshCurrentLocation().catch(() => {});
+    if (window.location.pathname.startsWith('/video-call')) return undefined;
+    return followLocation();
   }, [session.role]);
 
   useEffect(() => {

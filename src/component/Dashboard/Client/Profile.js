@@ -1,5 +1,6 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import { coordinate } from '../../../utils/coordinate';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { auth, db } from '../../../services/firestoreShim';
 import './Profile.css';
 import { 
@@ -32,6 +33,8 @@ import useAddressAutofill from '../../../hooks/useAddressAutofill';
 
 export default function ClientProfile() {
   const [profile, setProfile] = useState(null);
+  // The address as loaded, to tell a changed one from a save of something else.
+  const addressOnFile = useRef(null);
   const [saving, setSaving] = useState(false);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [passwordForm, setPasswordForm] = useState({
@@ -64,6 +67,7 @@ export default function ClientProfile() {
         const profileDoc = await getDoc(doc(db, 'clients', clientId));
         if (profileDoc.exists()) {
           const profileData = profileDoc.data();
+          addressOnFile.current = { ...profileData.locationMeta, ...Object.fromEntries(Object.entries(profileData).filter(([, v]) => v != null && v !== '')) };
           setProfile({ 
             id: profileDoc.id, 
             ...profileData,
@@ -164,6 +168,8 @@ export default function ClientProfile() {
       };
       
       await updateDoc(doc(db, 'clients', clientId), updateData);
+      announceTypedLocation(updateData, addressOnFile.current);
+      addressOnFile.current = updateData;
       
       setSuccessMessage('Profile updated successfully!');
       setTimeout(() => setSuccessMessage(''), 3000);

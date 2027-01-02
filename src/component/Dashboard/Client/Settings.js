@@ -1,5 +1,6 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import { coordinate } from '../../../utils/coordinate';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { auth, db, storage } from '../../../services/firestoreShim';
 import './Settings.css';
 import { uploadAvatar } from '../../../utils/profileImage';
@@ -52,6 +53,8 @@ import PhoneForSms from '../../Common/PhoneForSms';
 import { TwoStepSignIn } from '../../Common/AccountSecurityCards';
 export default function ClientSettings() {
   const [clientData, setClientData] = useState(null);
+  // The address as loaded, to tell a changed one from a save of something else.
+  const addressOnFile = useRef(null);
   const [authData, setAuthData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -186,6 +189,7 @@ export default function ClientSettings() {
         console.log('Setting authData to:', authProfile);
         
         setClientData(mergedData);
+        addressOnFile.current = mergedData;
         setAuthData(authProfile);
         
         console.log('=== STATE SET COMPLETE ===');
@@ -252,6 +256,8 @@ export default function ClientSettings() {
       }
       
       await updateDoc(doc(db, 'clients', clientId), updateData);
+      announceTypedLocation(updateData, addressOnFile.current);
+      addressOnFile.current = updateData;
       
       setSuccessMessage('Profile updated successfully!');
       setTimeout(() => setSuccessMessage(''), 3000);

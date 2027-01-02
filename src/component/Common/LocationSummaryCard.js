@@ -1,7 +1,9 @@
 import { coordinate } from '../../utils/coordinate';
-import React from 'react';
+import React, { useState } from 'react';
 import * as HI from '@healthicons/react';
 import { EmptyLine } from './EmptyState';
+import { useLiveProfile } from '../../utils/locationBus';
+import { isCentreAccount, refreshCurrentLocation } from '../../services/liveLocation';
 
 export function formatDashboardLocationLine(profile = {}) {
   const loc = pickLocation(profile);
@@ -35,8 +37,32 @@ function countryFromAddress(address = '') {
   return tail;
 }
 
+/**
+ * Where the person is now, when that is known. It wins over the address on file,
+ * which used to hide it: someone in Kumasi kept seeing their saved Accra. A
+ * centre (organizationId) is always at its own address.
+ */
+function livePlace(src) {
+  if (src.organizationId) return null;
+  const places = [src.currentLocation, src.metadata?.currentLocation].filter(Boolean)
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  const c = places.find((p) => p.city || p.area || p.country || p.address);
+  if (!c) return null;
+  return {
+    country: c.country || countryFromAddress(c.address) || '',
+    city: c.city || '', area: c.area || '', region: c.region || '', street: c.street || '',
+    address: String(c.address || '').trim(),
+    ghanaDigitalAddress: c.ghanaDigitalAddress || '',
+    latitude: coordinate(c.latitude),
+    longitude: coordinate(c.longitude),
+    live: !c.manual,
+  };
+}
+
 export function pickLocation(profile = {}) {
   const src = profile || {};
+  const live = livePlace(src);
+  if (live) return live;
   const locationMeta = src.locationMeta || {};
   // `location` may be a structured object OR a plain address string (the doctor /
   // staff profiles store it as a string). Live coords captured on app open land in
@@ -102,6 +128,13 @@ function normalizeCountryCode(country = '') {
   return table[key] || '';
 }
 
+/** "GH" reads as Ghana; a name is shown as it is. */
+export function countryName(country = '') {
+  const raw = String(country || '').trim();
+  if (!/^[A-Za-z]{2}$/.test(raw)) return raw;
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(raw.toUpperCase()) || raw; } catch { return raw; }
+}
+
 export function flagFromCountry(country = '') {
   const cc = normalizeCountryCode(country);
   if (!cc) return '🏳️';
@@ -110,7 +143,17 @@ export function flagFromCountry(country = '') {
 }
 
 export default function LocationSummaryCard({ profile, title = 'Your Saved Location', onEdit, compact = false }) {
-  const loc = pickLocation(profile);
+  const loc = pickLocation(useLiveProfile(profile));
+  const centre = isCentreAccount();
+  const [looking, setLooking] = useState(false);
+  const [note, setNote] = useState('');
+  const lookNow = async () => {
+    setLooking(true); setNote('');
+    const { reason } = await refreshCurrentLocation();
+    setLooking(false);
+    setNote(reason === 'blocked' ? 'Location is turned off for this site. Allow it in your browser, then try again.'
+      : reason ? 'Your location could not be found just now. Please try again.' : '');
+  };
   const composedAddress = [loc.area || loc.street, loc.city].filter(Boolean).join(', ');
   const rawFormatted = (loc.address || '').trim();
   const isDigitalCodeOnly = /^[A-Z]{2}-\d{3}-\d{4}$/i.test(rawFormatted);
@@ -158,7 +201,7 @@ export default function LocationSummaryCard({ profile, title = 'Your Saved Locat
             {flag}
           </span>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {loc.country || 'Location'}
+            {countryName(loc.country) || 'Location'}
           </span>
         </h3>
         <span style={{
@@ -170,7 +213,7 @@ export default function LocationSummaryCard({ profile, title = 'Your Saved Locat
           background: hasLocation ? '#dcfce7' : '#fee2e2',
           color: hasLocation ? '#166534' : '#991b1b',
         }}>
-          {hasLocation ? 'Saved' : 'Missing'}
+          {hasLocation ? (loc.live ? 'Live' : 'Saved') : 'Missing'}
         </span>
       </div>
       {hasLocation ? (
@@ -191,29 +234,23 @@ export default function LocationSummaryCard({ profile, title = 'Your Saved Locat
         </div>
       ) : (
         <p style={{ margin: '0.5rem 0 0', fontSize: '0.78rem', color: '#64748b', flex: compact ? 1 : undefined }}>
-          <EmptyLine icon={HI.PrescriptionDocument} tone="violet">No location on record yet. Open Settings and save your address/location to improve nearby matching.</EmptyLine>
+          <EmptyLine icon={HI.PrescriptionDocument} tone="violet">{centre ? 'No address on record yet. Add it in Settings so patients can find you.' : 'Allow location in your browser and your place appears here by itself.'}</EmptyLine>
         </p>
       )}
-      {onEdit ? (
-        <div style={{ marginTop: 8 }}>
-          <button
-            type="button"
-            onClick={onEdit}
-            style={{
-              border: '1px solid #cbd5e1',
-              background: '#fff',
-              color: '#0f172a',
-              borderRadius: 8,
-              padding: '0.35rem 0.6rem',
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            {compact ? 'Update' : 'Update Location'}
-          </button>
+      {note ? <p role="status" style={{ margin: '8px 0 0', fontSize: '0.76rem', color: '#92400e' }}>{note}</p> : null}
+      {centre ? (onEdit ? (
+        <div style={{ marginTop: 8 }}><button type="button" onClick={onEdit} style={cardButton}>Edit address</button></div>
+      ) : null) : (
+        <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" onClick={lookNow} disabled={looking} style={cardButton}>{looking ? 'Finding you…' : 'Refresh'}</button>
+          {onEdit ? <button type="button" onClick={onEdit} style={{ ...cardButton, border: 0, background: 'none', color: '#475569' }}>Edit address</button> : null}
         </div>
-      ) : null}
+      )}
     </section>
   );
 }
+
+const cardButton = {
+  border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', borderRadius: 8,
+  padding: '0.35rem 0.6rem', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer',
+};

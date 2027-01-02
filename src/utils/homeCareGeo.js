@@ -86,16 +86,38 @@ export function getBrowserCoords() {
   });
 }
 
-export async function reverseGeocodeWeb(latitude, longitude) {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  try {
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
-      { headers: { Accept: 'application/json' } },
-    );
-    const data = await res.json();
-    return data?.display_name || null;
-  } catch {
-    return null;
+const places = new Map();
+
+/**
+ * Where a point is, in words and in parts. Remembered per ~100 m, so several
+ * screens asking about the same spot make one request.
+ */
+export function describePlace(latitude, longitude) {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return Promise.resolve(null);
+  const key = `${latitude.toFixed(3)},${longitude.toFixed(3)}`;
+  if (!places.has(key)) {
+    places.set(key, (async () => {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+        { headers: { Accept: 'application/json' } },
+      );
+      const data = await res.json();
+      const a = data?.address || {};
+      const part = {
+        country: a.country || '',
+        countryCode: (a.country_code || '').toUpperCase(),
+        region: a.state || a.region || '',
+        city: a.city || a.town || a.village || a.county || '',
+        area: a.suburb || a.neighbourhood || a.city_district || '',
+        street: a.road || a.pedestrian || '',
+      };
+      const address = data?.display_name || [part.street, part.area, part.city, part.region, part.country].filter(Boolean).join(', ');
+      return address ? { address, ...part } : null;
+    })().catch(() => null).then((place) => { if (!place) places.delete(key); return place; }));
   }
+  return places.get(key);
+}
+
+export async function reverseGeocodeWeb(latitude, longitude) {
+  return (await describePlace(latitude, longitude))?.address || null;
 }

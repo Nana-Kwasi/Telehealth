@@ -1,5 +1,6 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import { coordinate } from '../../../utils/coordinate';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Save, Plus, Trash2, Clock } from 'lucide-react';
 import { db } from '../../../services/firestoreShim';
 import { doc, getDoc, updateDoc, collection, query, where, getDocs, addDoc, deleteDoc, serverTimestamp } from '../../../services/firestoreShim';
@@ -38,6 +39,8 @@ function mapDoctorToForm(src = {}) {
 
 export default function DoctorSettings({ profile }) {
   const [activeTab, setActiveTab] = useState('profile');
+  // The address as loaded, to tell a changed one from a save of something else.
+  const addressOnFile = useRef(null);
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -65,6 +68,7 @@ export default function DoctorSettings({ profile }) {
     // consultation types, languages and photo live in the doctor's metadataJson and
     // only come back from GET /doctors/{id}.
     setProfileForm(prev => ({ ...prev, ...mapDoctorToForm(profile) }));
+    addressOnFile.current = mapDoctorToForm(profile);
     loadAvailability();
     (async () => {
       try {
@@ -72,6 +76,7 @@ export default function DoctorSettings({ profile }) {
         if (snap.exists()) {
           const full = snap.data();
           setProfileForm(prev => ({ ...prev, ...mapDoctorToForm({ ...profile, ...full }) }));
+          addressOnFile.current = mapDoctorToForm({ ...profile, ...full });
         }
       } catch (error) {
         console.error('Error loading doctor profile:', error);
@@ -138,6 +143,8 @@ export default function DoctorSettings({ profile }) {
         updatedAt: serverTimestamp(),
       };
       await updateDoc(doc(db, 'doctors', profile.id), data);
+      announceTypedLocation(data, addressOnFile.current);
+      addressOnFile.current = data;
       // Re-resolve the session so the sidebar/dashboard reflect the change now.
       refreshSession();
       showSuccess('Profile updated successfully!');

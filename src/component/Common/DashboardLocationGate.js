@@ -6,7 +6,9 @@ import useAddressAutofill from '../../hooks/useAddressAutofill';
 import { publishLocationUpdate } from '../../utils/locationBus';
 
 function roleTarget(role, profile) {
-  const id = profile?.id || auth.currentUser?.uid || null;
+  const centre = ['pharmacy', 'lab', 'scan'].includes(role) ? profile?.organizationId
+    : ['branch_user', 'lab_branch', 'scan_branch'].includes(role) ? profile?.branchId : null;
+  const id = centre || profile?.id || auth.currentUser?.uid || null;
   if (!id) return null;
   if (role === 'admin') {
     return { collection: profile?.adminSource === 'therapists' ? 'therapists' : 'admins', id };
@@ -83,6 +85,10 @@ export default function DashboardLocationGate({ role, profile, activePath = '' }
             },
             updatedAt: serverTimestamp(),
           };
+          // Patients can read a clinician's record: the town is enough, never the street or the exact spot.
+          if (['doctor', 'therapist'].includes(role)) {
+            ['area', 'street', 'latitude', 'longitude', 'locationMeta'].forEach((k) => delete payload[k]);
+          }
           try {
             await setDoc(doc(db, target.collection, target.id), payload, { merge: true });
             if (role === 'client' || profile?.userIntent === 'medical') {

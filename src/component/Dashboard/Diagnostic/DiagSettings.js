@@ -1,3 +1,4 @@
+import { announceTypedLocation } from '../../../services/liveLocation';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../services/apiClient';
@@ -68,7 +69,9 @@ export default function DiagSettings({ type = 'lab', profile, mode = 'parent' })
   const flash = (t, ok, err = '') => { setMsg({ tab: t, ok, err }); if (ok) setTimeout(() => setMsg(m => (m.ok === ok ? { tab: '', ok: '', err: '' } : m)), 3500); };
   const save = async (t, body) => {
     setSaving(true); flash(t, '');
-    try { const d = await api('/api/v1/diagnostics/operations/settings', { method: 'PUT', body }); setData(d); flash(t, 'Saved.'); }
+    try { const d = await api('/api/v1/diagnostics/operations/settings', { method: 'PUT', body }); setData(d); flash(t, 'Saved.');
+      if (body.profile) announceTypedLocation({ ...body.profile, area: body.settings?.area, region: body.settings?.region, ghanaDigitalAddress: body.settings?.ghanaDigitalAddress });
+    }
     catch (e) { flash(t, '', e?.message || 'Could not save.'); }
     finally { setSaving(false); }
   };

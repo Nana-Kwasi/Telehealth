@@ -23,7 +23,7 @@ import ClientResources from './Resources';
 import ClientBilling from './Billing';
 import ClientSettings from './Settings';
 import ClientSupport from './Support';
-import TherapistDetails from './TherapistDetails';
+import ClinicianDetail from '../../Common/ClinicianDetail';
 import WorksheetView from './WorksheetView';
 import NoteView from './NoteView';
 import GlobalReportForm from '../Common/GlobalReportForm';
@@ -257,7 +257,7 @@ export default function ClientDashboard({ profile }) {
           <Route path="/settings" element={<MedPatSettings variant="therapy" profile={{ ...(profile || {}), id: getStoredUserId(), uid: getStoredUserId() }} />} />
           <Route path="/support" element={<ClientSupport />} />
           <Route path="/report-issue" element={<GlobalReportForm profile={profile} reporterType="client" />} />
-          <Route path="/therapist/:therapistId" element={<TherapistDetails />} />
+          <Route path="/therapist/:clinicianId" element={<ClinicianDetail kind="therapist" />} />
           <Route path="/resources/worksheet/:worksheetId" element={<WorksheetView />} />
           <Route path="/resources/note/:noteId" element={<NoteView />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

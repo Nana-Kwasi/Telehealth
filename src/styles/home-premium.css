@@ -94,10 +94,12 @@ button.hk-kpi:hover { background: #f7fafd; }
 .hk-vital small { margin-left: 4px; font-size: 0.78rem; font-weight: 500; letter-spacing: 0; color: var(--hk-soft); }
 
 /* Shortcuts */
-.hk-launch { display: grid; grid-template-columns: repeat(auto-fill, minmax(182px, 1fr)); gap: 10px; }
-.hk-launch-btn { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 12px; border: 1px solid var(--hk-line); border-radius: 14px; background: #fff; color: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.hk-launch { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hk-launch-btn { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 6px 9px; border: 1px solid var(--hk-line); border-radius: 14px; background: #fff; color: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
 .hk-launch-btn:hover { border-color: color-mix(in srgb, var(--hk-accent) 45%, #fff); box-shadow: 0 6px 16px -10px rgba(15, 31, 51, 0.35); }
-.hk-launch-label { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
+.hk-launch-btn .hk-ico { width: 30px; height: 30px; border-radius: 9px; }
+.hk-launch-btn .hk-ico svg { width: 16px; height: 16px; }
+.hk-launch-label { flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 600; line-height: 1.25; }
 .hk-badge { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #c02636; color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 22px; text-align: center; }
 
 /* Rows */
@@ -223,9 +225,6 @@ button.hk-row:hover .hk-row-title { color: var(--hk-accent); }
   .hk-hero-art { width: 100%; height: 190px; margin: 8px 0 0; object-position: center 20%; }
   .hk-hero-actions .hk-btn { flex: 1 1 100%; }
   .hk-launch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hk-launch-btn { gap: 9px; padding: 9px; }
-  .hk-launch-label { font-size: 0.84rem; }
-  .hk-launch-btn .hk-ico { width: 34px; height: 34px; }
   .hk-next-actions, .hk-next-actions .hk-btn { width: 100%; }
   .hk-vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hk-card-head { flex-wrap: wrap; }
@@ -242,3 +241,73 @@ button.hk-row:hover .hk-row-title { color: var(--hk-accent); }
   .hk-cal.is-roomy .hk-cal-dots { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .hk-skel { animation: none; } .hk-home * { transition: none !important; } }
+
+/* ── Pharmacy branch, lab and scan homes ───────────────────────────────── */
+.hk-home.ct-home { --hk-accent: #1e6bb8; --hk-accent-dark: #14508c; --ct-tint: #eaf4fc; }
+.hk-home.ct-home.is-lab { --hk-accent: #0e7490; --hk-accent-dark: #0b5a70; --ct-tint: #e6f5f7; }
+.hk-home.ct-home.is-scan { --hk-accent: #6d3fd0; --hk-accent-dark: #5630ab; --ct-tint: #f1ecfd; }
+.ct-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 28px; padding: 28px 30px; border: 1px solid var(--hk-line); border-radius: 24px; background: linear-gradient(112deg, var(--ct-tint), #fff 78%); box-shadow: var(--hk-shadow); }
+.ct-head-copy { flex: 1 1 340px; min-width: 0; }
+.ct-date { font-size: 0.88rem; font-weight: 600; color: var(--hk-soft); }
+.hk-home .ct-head h1 { margin: 6px 0; font-size: clamp(1.45rem, 2.3vw, 1.95rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.025em; color: var(--hk-ink); overflow-wrap: anywhere; }
+.hk-home .ct-head p { margin: 0; max-width: 62ch; font-size: 0.98rem; line-height: 1.5; color: #3c5065; }
+.ct-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.ct-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ct-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+.ct-step { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 16px; border: 1px solid transparent; border-radius: 15px; text-align: left; cursor: pointer; }
+.ct-step:hover { border-color: currentColor; }
+.ct-step strong { font-size: 1.6rem; font-weight: 750; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ct-step span { margin-top: 3px; font-size: 0.86rem; font-weight: 650; }
+.ct-step small { margin-top: 1px; font-size: 0.78rem; color: #44536a; }
+
+.ct-chart { width: 100%; height: 210px; }
+.ct-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 0.82rem; color: var(--hk-soft); }
+.ct-key span { display: inline-flex; align-items: center; gap: 7px; }
+.ct-key i { width: 14px; height: 3px; border-radius: 2px; }
+
+.ct-bars { display: flex; flex-direction: column; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.ct-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; font-size: 0.89rem; }
+.ct-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.ct-bar { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
+.ct-bar i { display: block; height: 100%; border-radius: 4px; background: var(--hk-accent); }
+
+.ct-facts { margin: -8px 0; }
+.ct-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--hk-line); font-size: 0.89rem; }
+.ct-facts div:first-child { border-top: 0; }
+.ct-facts dt { color: var(--hk-soft); } .ct-facts dd { margin: 0; font-weight: 650; text-align: right; }
+.ct-facts dd.is-bad { color: #b42332; } .ct-facts dd.is-good { color: #15803d; }
+.ct-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; border-radius: 16px; border: 1px solid #f6c9cd; background: #fef3f3; color: #8c1b28; font-size: 0.92rem; }
+.ct-alert p { flex: 1 1 240px; margin: 0; } .ct-alert .hk-btn { background: #b42332; }
+.hk-pill.is-rose { background: #fdebec; color: #9d1c2a; } .hk-pill.is-amber { background: #fdf2dc; color: #8a4b09; } .hk-pill.is-violet { background: #f0ebfd; color: #5630ab; } .hk-pill.is-green { background: #e6f6ec; color: #12602f; } .hk-pill.is-blue { background: #e8f1fb; color: #14508c; }
+.ct-home .hk-cols { align-items: start; }
+@media (max-width: 700px) {
+  .ct-head { padding: 20px 18px; border-radius: 20px; }
+  .ct-head-side { align-items: stretch; width: 100%; }
+  .ct-head-actions .hk-btn { flex: 1 1 130px; padding: 0 12px; }
+  .ct-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A count sits on the corner of its button, clear of the name. */
+.hk-launch-btn { position: relative; }
+.hk-launch-btn .hk-badge { position: absolute; top: -7px; right: -5px; box-shadow: 0 0 0 2px #fff; }
+
+/* An odd number of figures fills its last line; a job's badges go under its name on a phone. */
+.hk-kpi { justify-content: flex-start; line-height: inherit; }
+@media (max-width: 700px) {
+  .hk-kpis > .hk-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ct-job { flex-wrap: wrap; row-gap: 7px; }
+  .ct-job .hk-row-text { flex: 1 1 calc(100% - 60px); }
+  .ct-job .hk-row-text + * { margin-left: 55px; }
+}
+
+/* Quick actions as a grid of icons with their names under them, on a glass card. */
+.hk-home .hk-card.hk-glass.hk-glass { border: 1.5px solid #fff !important; background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.72) 60%, #d3e0f0) !important; box-shadow: 0 10px 30px -14px rgba(19, 50, 90, 0.28); }
+.hk-tiles .hk-launch { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; }
+.hk-tiles .hk-launch-btn { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 10px 4px; border-color: transparent; background: none; text-align: center; }
+.hk-tiles .hk-launch-btn:hover { background: #fff; }
+.hk-tiles .hk-launch-btn .hk-ico { width: 46px; height: 46px; border-radius: 14px; }
+.hk-tiles .hk-launch-btn .hk-ico svg { width: 21px; height: 21px; }
+.hk-tiles .hk-launch-label { flex: none; }
+.hk-tiles .hk-launch-btn .hk-badge { top: 3px; right: calc(50% - 32px); }
+@media (max-width: 700px) { .hk-tiles .hk-launch { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hk-tiles .hk-launch-label { font-size: 0.78rem; } }
